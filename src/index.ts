@@ -6,6 +6,7 @@
 import type { KyselyTypeError } from './util/type-error.js'
 
 export * from './kysely.js'
+export * from './type-config.js'
 export * from './query-creator.js'
 export * from './query-finalizer.js'
 
