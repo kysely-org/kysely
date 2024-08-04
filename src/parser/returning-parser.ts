@@ -21,4 +21,4 @@ export type ReturningCallbackRow<DB, TB extends keyof DB, O, CB> = O extends
 export type ReturningAllRow<DB, TB extends keyof DB, O> = O extends
   InsertResult | DeleteResult | UpdateResult | MergeResult
   ? AllSelection<DB, TB>
-  : O & AllSelection<DB, TB>
+  : AllSelection<DB, TB, O>
