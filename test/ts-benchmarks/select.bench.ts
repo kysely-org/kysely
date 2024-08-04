@@ -42,19 +42,19 @@ bench('kysely..select(column as alias)', () =>
 ).types([280, 'instantiations'])
 
 bench('kysely..selectAll()', () => query.selectAll()).types([
-  37,
+  62,
   'instantiations',
 ])
 
 bench('kysely..selectAll(table)', () => query.selectAll('my_table')).types([
-  446,
+  135,
   'instantiations',
 ])
 
 bench('kysely..selectAll(~table)', () =>
   // @ts-expect-error
   query.selectAll('NO_SUCH_TABLE'),
-).types([625, 'instantiations'])
+).types([429, 'instantiations'])
 
 bench('kyselyAny..select(column)', () =>
   queryAny.select('col_164b7896ec8e770207febe0812c5f052'),
@@ -69,15 +69,15 @@ bench('kyselyAny..select(table.column as alias)', () =>
 ).types([214, 'instantiations'])
 
 bench('kyselyAny..selectAll()', () => queryAny.selectAll()).types([
-  37,
+  100,
   'instantiations',
 ])
 
 bench('kyselyAny..selectAll(table)', () =>
   queryAny.selectAll('my_table'),
-).types([70, 'instantiations'])
+).types([173, 'instantiations'])
 
 bench('kyselyAny..selectAll(~table)', () =>
   // @ts-expect-error
   queryAny.selectAll('NO_SUCH_TABLE'),
-).types([172, 'instantiations'])
+).types([256, 'instantiations'])

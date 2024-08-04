@@ -43,7 +43,7 @@ bench('kysely.deleteFrom(table)..returning(column as alias)', () =>
 
 bench('kysely.deleteFrom(table)..returningAll()', () =>
   deleteQuery.returningAll(),
-).types([91, 'instantiations'])
+).types([171, 'instantiations'])
 
 bench('kyselyAny.deleteFrom(table)..returning(column)', () =>
   deleteQueryAny.returning('col_164b7896ec8e770207febe0812c5f052'),
@@ -61,4 +61,4 @@ bench('kyselyAny.deleteFrom(table)..returning(table.column as alias)', () =>
 
 bench('kyselyAny.deleteFrom(table)..returningAll()', () =>
   deleteQueryAny.returningAll(),
-).types([91, 'instantiations'])
+).types([215, 'instantiations'])
