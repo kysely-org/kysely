@@ -100,11 +100,25 @@ export interface PostgresClient {
   end(): void
   // internal
   processID?: number
+  query<R>(queryConfig: PostgresQueryConfig): Promise<PostgresQueryResult<R>>
   query<R>(
     sql: string,
     parameters: ReadonlyArray<unknown>,
   ): Promise<PostgresQueryResult<R>>
   query<R>(cursor: PostgresCursor<R>): PostgresCursor<R>
+}
+
+/**
+ * This interface is the subset of pg driver's `QueryConfig` that kysely needs.
+ *
+ * We don't use the type from `pg` here to not have a dependency to it.
+ *
+ * https://node-postgres.com/apis/client#queryconfig
+ */
+export interface PostgresQueryConfig {
+  text: string
+  values: ReadonlyArray<unknown>
+  rowMode: 'array'
 }
 
 export type PostgresClientConstructor = new (options: any) => PostgresClient
@@ -132,7 +146,10 @@ export interface PostgresPoolClient extends Omit<
  * https://node-postgres.com/apis/cursor
  */
 export interface PostgresCursor<T> {
-  read(rowsCount: number): Promise<T[]>
+  read(
+    rowCount: number,
+    cb: (err: Error | null, rows: T[], result?: PostgresQueryResult<T>) => void,
+  ): void
   close(): Promise<void>
 }
 
@@ -146,6 +163,7 @@ export interface PostgresCursor<T> {
 export type PostgresCursorConstructor = new <T>(
   sql: string,
   parameters: unknown[],
+  queryConfig?: { rowMode?: 'array' },
 ) => PostgresCursor<T>
 
 /**
@@ -160,6 +178,19 @@ export interface PostgresQueryResult<R> {
     'UPDATE' | 'DELETE' | 'INSERT' | 'SELECT' | 'MERGE' | 'COMMIT' | 'ROLLBACK'
   rowCount: number
   rows: R[]
+  fields: PostgresField<R>[]
+  rowAsArray: boolean
+}
+
+/**
+ * This interface is the subset of pg driver's `FieldDef` shape that kysely needs.
+ *
+ * We don't use the type from `pg` here to not have a dependency to it.
+ *
+ * https://node-postgres.com/apis/result#resultfields-arrayfielddef
+ */
+export interface PostgresField<R> {
+  name: keyof R
 }
 
 export interface PostgresStream<T> {
