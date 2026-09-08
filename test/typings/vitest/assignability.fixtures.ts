@@ -16,5 +16,7 @@ export type Instances<DB> = {
 }
 
 export declare const a: Instances<DatabaseA>
+export declare const b: Instances<DatabaseB>
+export declare const ab: Instances<DatabaseAB>
 
 export declare function accept<T>(value: T): void
