@@ -17,7 +17,7 @@ import {
   type UpdateObjectExpression,
   parseUpdateObjectExpression,
 } from '../parser/update-set-parser.js'
-import type { Updateable } from '../util/column-type.js'
+import type { UpdateKeys, UpdateType } from '../util/column-type.js'
 import { freeze } from '../util/object-utils.js'
 import type { AnyColumn, SqlBool } from '../util/type-utils.js'
 import type { WhereInterface } from './where-interface.js'
@@ -346,7 +346,13 @@ export interface OnConflictBuilderProps {
 }
 
 export type OnConflictUpdateDatabase<DB, TB extends keyof DB> = {
-  [K in keyof DB | 'excluded']: Updateable<K extends keyof DB ? DB[K] : DB[TB]>
+  [K in keyof DB | 'excluded']: OnConflictRow<
+    K extends keyof DB ? DB[K] : DB[TB]
+  >
+}
+
+type OnConflictRow<R> = {
+  [C in UpdateKeys<R>]: UpdateType<R[C]>
 }
 
 // Predicates read rows, including columns that cannot be updated. Preserve
