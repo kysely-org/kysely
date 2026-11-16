@@ -1,3 +1,4 @@
+import type { markAsAbortedTransactionError } from './aborted-transaction-error.js'
 import type { CompiledQuery } from '../query-compiler/compiled-query.js'
 
 /**
@@ -6,6 +7,13 @@ import type { CompiledQuery } from '../query-compiler/compiled-query.js'
  * These are created by an instance of {@link Driver}.
  */
 export interface DatabaseConnection {
+  /**
+   * Executes a query.
+   *
+   * Implementations that can tell a failing query ended the current transaction
+   * should mark the error with {@link markAsAbortedTransactionError} before
+   * rethrowing it.
+   */
   executeQuery<R>(compiledQuery: CompiledQuery): Promise<QueryResult<R>>
   streamQuery<R>(
     compiledQuery: CompiledQuery,
