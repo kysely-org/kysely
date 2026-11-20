@@ -13,6 +13,7 @@ import {
   type CTEBuilderCallback,
 } from '../query-builder/cte-builder.js'
 import { CommonTableExpressionNode } from '../operation-node/common-table-expression-node.js'
+import type { ShadowTableWith } from './table-parser.js'
 
 export type CommonTableExpression<DB, CN extends string> = (
   creator: QueryCreator<DB>,
@@ -20,10 +21,12 @@ export type CommonTableExpression<DB, CN extends string> = (
 
 export type RecursiveCommonTableExpression<DB, CN extends string> = (
   creator: QueryCreator<
-    DB & {
-      // Recursive CTE can select from itself.
-      [K in ExtractTableFromCommonTableExpressionName<CN>]: ExtractRowFromCommonTableExpressionName<CN>
-    }
+    // Recursive CTE can select from itself.
+    ShadowTableWith<
+      DB,
+      ExtractTableFromCommonTableExpressionName<CN>,
+      ExtractRowFromCommonTableExpressionName<CN>
+    >
   >,
 ) => CommonTableExpressionOutput<DB, CN>
 
@@ -32,9 +35,11 @@ export type QueryCreatorWithCommonTableExpression<
   CN extends string,
   CTE,
 > = QueryCreator<
-  DB & {
-    [K in ExtractTableFromCommonTableExpressionName<CN>]: ExtractRowFromCommonTableExpression<CTE>
-  }
+  ShadowTableWith<
+    DB,
+    ExtractTableFromCommonTableExpressionName<CN>,
+    ExtractRowFromCommonTableExpression<CTE>
+  >
 >
 
 type CommonTableExpressionOutput<DB, CN extends string> =
