@@ -636,6 +636,20 @@ export class Transaction<DB> extends Kysely<DB> {
     })
   }
 
+  // Base return overloads allow assignment to parent classes with fewer tables.
+  // Keep the transaction overload first for calls and last for ReturnType.
+  override withTables<
+    T extends Record<string, Record<string, any>>,
+  >(): Transaction<DrainOuterGeneric<DB & T>>
+
+  override withTables<T extends Record<string, Record<string, any>>>(): Kysely<
+    DrainOuterGeneric<DB & T>
+  >
+
+  override withTables<
+    T extends Record<string, Record<string, any>>,
+  >(): Transaction<DrainOuterGeneric<DB & T>>
+
   override withTables<
     T extends Record<string, Record<string, any>>,
   >(): Transaction<DrainOuterGeneric<DB & T>> {
@@ -1192,6 +1206,20 @@ export class ControlledTransaction<
       ),
     })
   }
+
+  // Base return overloads allow assignment to Kysely with fewer tables.
+  // Keep the controlled transaction overload first for calls and last for ReturnType.
+  override withTables<
+    T extends Record<string, Record<string, any>>,
+  >(): ControlledTransaction<DrainOuterGeneric<DB & T>, S>
+
+  override withTables<T extends Record<string, Record<string, any>>>(): Kysely<
+    DrainOuterGeneric<DB & T>
+  >
+
+  override withTables<
+    T extends Record<string, Record<string, any>>,
+  >(): ControlledTransaction<DrainOuterGeneric<DB & T>, S>
 
   override withTables<
     T extends Record<string, Record<string, any>>,
