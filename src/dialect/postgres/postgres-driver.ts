@@ -4,7 +4,7 @@ import type {
   QueryResult,
 } from '../../driver/database-connection.js'
 import type { Driver, TransactionSettings } from '../../driver/driver.js'
-import { AbortedTransactionError } from '../../driver/aborted-transaction-error.js'
+import { AbortedTransactionError } from '../../driver/errors.js'
 import { parseSavepointCommand } from '../../parser/savepoint-parser.js'
 import { CompiledQuery } from '../../query-compiler/compiled-query.js'
 import type { QueryCompiler } from '../../query-compiler/query-compiler.js'

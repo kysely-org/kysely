@@ -1,4 +1,4 @@
-import { markAsAbortedTransactionError } from '../../driver/aborted-transaction-error.js'
+import { markAsAbortedTransactionError } from '../../driver/errors.js'
 import type {
   DatabaseConnection,
   QueryResult,

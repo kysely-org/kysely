@@ -48,3 +48,34 @@ export function markAsAbortedTransactionError(error: unknown): void {
     })
   }
 }
+
+const COMMITTED_TRANSACTION_ERROR_PROPERTY: unique symbol = Symbol.for(
+  'kysely.CommittedTransactionError',
+)
+
+/**
+ * Thrown when attempting to use a transaction that is already committed.
+ *
+ * {@link DatabaseConnection} implementations that can tell the database
+ * committed the current transaction (e.g. an implicit commit) should throw
+ * this error, so Kysely can mark the transaction as committed.
+ */
+export class CommittedTransactionError extends Error {
+  override name = 'CommittedTransactionError'
+
+  constructor(options?: ErrorOptions) {
+    super('Transaction is already committed', options)
+    Object.defineProperty(this, COMMITTED_TRANSACTION_ERROR_PROPERTY, {
+      value: true,
+    })
+  }
+}
+
+/**
+ * Returns `true` if the error is a {@link CommittedTransactionError}.
+ *
+ * Recognizes errors created by any copy of Kysely.
+ */
+export function isCommittedTransactionError(error: unknown): boolean {
+  return isObject(error) && COMMITTED_TRANSACTION_ERROR_PROPERTY in error
+}

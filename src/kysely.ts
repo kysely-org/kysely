@@ -11,8 +11,10 @@ import { freeze, isObject, isUndefined } from './util/object-utils.js'
 import { RuntimeDriver } from './driver/runtime-driver.js'
 import {
   AbortedTransactionError,
+  CommittedTransactionError,
   isAbortedTransactionError,
-} from './driver/aborted-transaction-error.js'
+  isCommittedTransactionError,
+} from './driver/errors.js'
 import { SingleConnectionProvider } from './driver/single-connection-provider.js'
 import {
   type Driver,
@@ -1030,6 +1032,10 @@ export class TransactionBuilder<DB> {
           throw new AbortedTransactionError()
         }
 
+        if (transactionState.status === 'committed') {
+          throw new CommittedTransactionError()
+        }
+
         await this.#props.driver.commitTransaction(connection)
         transactionState.status = 'committed'
 
@@ -1037,7 +1043,13 @@ export class TransactionBuilder<DB> {
       } catch (error) {
         if (isAbortedTransactionError(error)) {
           abortTransaction(transactionState)
-        } else if (transactionBegun && transactionState.status !== 'aborted') {
+        } else if (isCommittedTransactionError(error)) {
+          commitTransaction(transactionState)
+        } else if (
+          transactionBegun &&
+          transactionState.status !== 'aborted' &&
+          transactionState.status !== 'committed'
+        ) {
           await this.#props.driver.rollbackTransaction(connection)
           transactionState.status = 'rolled back'
         }
@@ -1094,7 +1106,11 @@ export class ControlledTransactionBuilder<DB> {
     return new ControlledTransaction({
       ...props,
       connection,
-      transactionState: { status: 'active', onAbort: connection.release },
+      transactionState: {
+        status: 'active',
+        onAbort: connection.release,
+        onCommit: connection.release,
+      },
       executor: this.#props.executor.withConnectionProvider(
         new SingleConnectionProvider(connection.connection),
       ),
@@ -1492,6 +1508,7 @@ export class ControlledTransaction<
 interface ControlledTransactionState {
   status: 'active' | 'committed' | 'rolled back' | 'aborted'
   readonly onAbort?: () => void
+  readonly onCommit?: () => void
 }
 
 interface ControlledTransactionProps extends KyselyProps {
@@ -1567,6 +1584,8 @@ class NotCommittedOrRolledBackAssertingExecutor implements QueryExecutor {
       } catch (error) {
         if (isAbortedTransactionError(error)) {
           abortTransaction(this.#transactionState)
+        } else if (isCommittedTransactionError(error)) {
+          commitTransaction(this.#transactionState)
         }
 
         throw error
@@ -1587,6 +1606,8 @@ class NotCommittedOrRolledBackAssertingExecutor implements QueryExecutor {
     } catch (error) {
       if (isAbortedTransactionError(error)) {
         abortTransaction(this.#transactionState)
+      } else if (isCommittedTransactionError(error)) {
+        commitTransaction(this.#transactionState)
       }
 
       throw error
@@ -1607,6 +1628,8 @@ class NotCommittedOrRolledBackAssertingExecutor implements QueryExecutor {
     } catch (error) {
       if (isAbortedTransactionError(error)) {
         abortTransaction(this.#transactionState)
+      } else if (isCommittedTransactionError(error)) {
+        commitTransaction(this.#transactionState)
       }
 
       throw error
@@ -1659,7 +1682,7 @@ function assertNotCommittedOrRolledBack(
   }
 
   if (transactionState.status === 'committed') {
-    throw new Error('Transaction is already committed')
+    throw new CommittedTransactionError()
   }
 
   if (transactionState.status !== 'active') {
@@ -1674,4 +1697,13 @@ function abortTransaction(transactionState: ControlledTransactionState): void {
 
   transactionState.status = 'aborted'
   transactionState.onAbort?.()
+}
+
+function commitTransaction(transactionState: ControlledTransactionState): void {
+  if (transactionState.status !== 'active') {
+    return
+  }
+
+  transactionState.status = 'committed'
+  transactionState.onCommit?.()
 }

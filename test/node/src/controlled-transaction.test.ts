@@ -22,6 +22,8 @@ import {
   AbortedTransactionError,
   isAbortedTransactionError,
   markAsAbortedTransactionError,
+  CommittedTransactionError,
+  isCommittedTransactionError,
   type Transaction,
 } from '../../../dist/index.js'
 import {
@@ -1345,6 +1347,143 @@ describe('controlled transaction', () => {
     expect(releaseSpy.calledOnce).to.be.true
   })
 
+  it('should mark the transaction as committed and release once when a query reports it is already committed', async () => {
+    const trx = await db.startTransaction().execute()
+    const derivedTrx = trx.withSchema('public')
+    const committedError = new CommittedTransactionError()
+    const queryStub = sandbox
+      .stub(connection, 'executeQuery')
+      .rejects(committedError)
+    const commitSpy = sandbox.spy(driver, 'commitTransaction')
+    const rollbackSpy = sandbox.spy(driver, 'rollbackTransaction')
+    const releaseSpy = sandbox.spy(driver, 'releaseConnection')
+
+    await expect(
+      trx.selectFrom('person').selectAll().execute(),
+    ).to.be.rejectedWith(committedError)
+
+    expect(trx.isCommitted).to.be.true
+    expect(trx.isRolledBack).to.be.false
+    expect(derivedTrx.isCommitted).to.be.true
+    expect(releaseSpy.calledOnce).to.be.true
+    await expect(
+      derivedTrx.selectFrom('person').selectAll().execute(),
+    ).to.be.rejectedWith(CommittedTransactionError)
+    await expect(trx.commit().execute()).to.be.rejectedWith(
+      CommittedTransactionError,
+    )
+    await expect(trx.rollback().execute()).to.be.rejectedWith(
+      CommittedTransactionError,
+    )
+    expect(queryStub.calledOnce).to.be.true
+    expect(commitSpy.notCalled).to.be.true
+    expect(rollbackSpy.notCalled).to.be.true
+    expect(releaseSpy.calledOnce).to.be.true
+  })
+
+  it('should mark the transaction as committed when a stream reports it is already committed', async () => {
+    const trx = await db.startTransaction().execute()
+    const committedError = new CommittedTransactionError()
+    sandbox.stub(connection, 'streamQuery').throws(committedError)
+    const releaseSpy = sandbox.spy(driver, 'releaseConnection')
+
+    await expect(
+      trx.selectFrom('person').selectAll().stream().next(),
+    ).to.be.rejectedWith(committedError)
+
+    expect(trx.isCommitted).to.be.true
+    expect(releaseSpy.calledOnce).to.be.true
+  })
+
+  it('should mark the transaction as committed when committing reports it is already committed', async () => {
+    const trx = await db.startTransaction().execute()
+    const committedError = new CommittedTransactionError()
+    sandbox.stub(driver, 'commitTransaction').rejects(committedError)
+    const rollbackSpy = sandbox.spy(driver, 'rollbackTransaction')
+    const releaseSpy = sandbox.spy(driver, 'releaseConnection')
+
+    await expect(trx.commit().execute()).to.be.rejectedWith(committedError)
+
+    expect(trx.isCommitted).to.be.true
+    expect(trx.isRolledBack).to.be.false
+    expect(releaseSpy.calledOnce).to.be.true
+    await expect(trx.rollback().execute()).to.be.rejectedWith(
+      CommittedTransactionError,
+    )
+    expect(rollbackSpy.notCalled).to.be.true
+  })
+
+  it('should not commit or roll back a callback transaction when a query reports it is already committed', async () => {
+    const committedError = new CommittedTransactionError()
+    sandbox.stub(connection, 'executeQuery').rejects(committedError)
+    const commitSpy = sandbox.spy(driver, 'commitTransaction')
+    const rollbackSpy = sandbox.spy(driver, 'rollbackTransaction')
+    const releaseSpy = sandbox.spy(driver, 'releaseConnection')
+
+    await expect(
+      db.transaction().execute(async (trx) => {
+        await trx.selectFrom('person').selectAll().execute()
+      }),
+    ).to.be.rejectedWith(committedError)
+
+    expect(commitSpy.notCalled).to.be.true
+    expect(rollbackSpy.notCalled).to.be.true
+    expect(releaseSpy.calledOnce).to.be.true
+  })
+
+  it('should fail a callback transaction that returns after a query reported it is already committed', async () => {
+    sandbox
+      .stub(connection, 'executeQuery')
+      .rejects(new CommittedTransactionError())
+    const commitSpy = sandbox.spy(driver, 'commitTransaction')
+    const rollbackSpy = sandbox.spy(driver, 'rollbackTransaction')
+
+    await expect(
+      db.transaction().execute(async (trx) => {
+        await expect(
+          trx.selectFrom('person').selectAll().execute(),
+        ).to.be.rejectedWith(CommittedTransactionError)
+      }),
+    ).to.be.rejectedWith(CommittedTransactionError)
+
+    expect(commitSpy.notCalled).to.be.true
+    expect(rollbackSpy.notCalled).to.be.true
+  })
+
+  it('should not commit or roll back a callback transaction when committing reports it is already committed', async () => {
+    const committedError = new CommittedTransactionError()
+    sandbox.stub(driver, 'commitTransaction').rejects(committedError)
+    const rollbackSpy = sandbox.spy(driver, 'rollbackTransaction')
+
+    await expect(db.transaction().execute(async () => {})).to.be.rejectedWith(
+      committedError,
+    )
+
+    expect(rollbackSpy.notCalled).to.be.true
+  })
+
+  it('should recognize a committed transaction error from another copy of Kysely', async () => {
+    const otherCopy: typeof import('../../../dist/driver/errors.js') =
+      await import(
+        new URL('../../../dist/driver/errors.js?other-copy', import.meta.url)
+          .href
+      )
+    expect(otherCopy.CommittedTransactionError).to.not.equal(
+      CommittedTransactionError,
+    )
+    const committedError = new otherCopy.CommittedTransactionError()
+    sandbox.stub(connection, 'executeQuery').rejects(committedError)
+
+    expect(isCommittedTransactionError(committedError)).to.be.true
+    expect(isCommittedTransactionError(new Error('nope'))).to.be.false
+
+    const trx = await db.startTransaction().execute()
+    await expect(
+      trx.selectFrom('person').selectAll().execute(),
+    ).to.be.rejectedWith(committedError)
+    expect(trx.isCommitted).to.be.true
+  })
+
   it('should release the connection if the transaction fails to begin', async () => {
     const beginError = new Error('begin failed')
     sandbox.stub(driver, 'beginTransaction').rejects(beginError)
@@ -1975,12 +2114,9 @@ async function insertSomethingElse(db: Kysely<Database>) {
 }
 
 async function createRollbackErrorFromOtherCopy(error?: Error): Promise<Error> {
-  const otherCopy: typeof import('../../../dist/driver/aborted-transaction-error.js') =
+  const otherCopy: typeof import('../../../dist/driver/errors.js') =
     await import(
-      new URL(
-        '../../../dist/driver/aborted-transaction-error.js?other-copy',
-        import.meta.url,
-      ).href
+      new URL('../../../dist/driver/errors.js?other-copy', import.meta.url).href
     )
 
   expect(otherCopy.AbortedTransactionError).to.not.equal(

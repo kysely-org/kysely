@@ -1,7 +1,8 @@
 import type {
   AbortedTransactionError,
+  CommittedTransactionError,
   markAsAbortedTransactionError,
-} from './aborted-transaction-error.js'
+} from './errors.js'
 import type { QueryCompiler } from '../query-compiler/query-compiler.js'
 import type { ArrayItemType } from '../util/type-utils.js'
 import type { DatabaseConnection } from './database-connection.js'
@@ -42,6 +43,10 @@ export interface Driver {
    * should throw {@link AbortedTransactionError} if the database reported no
    * error, or mark the database error with {@link markAsAbortedTransactionError}
    * and rethrow it.
+   *
+   * Implementations that can tell the transaction is already committed (e.g. by
+   * another library sharing the connection) should throw
+   * {@link CommittedTransactionError}.
    */
   commitTransaction(connection: DatabaseConnection): Promise<void>
 
