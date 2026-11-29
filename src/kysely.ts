@@ -1045,11 +1045,7 @@ export class TransactionBuilder<DB> {
           abortTransaction(transactionState)
         } else if (isCommittedTransactionError(error)) {
           commitTransaction(transactionState)
-        } else if (
-          transactionBegun &&
-          transactionState.status !== 'aborted' &&
-          transactionState.status !== 'committed'
-        ) {
+        } else if (transactionBegun && transactionState.status === 'active') {
           await this.#props.driver.rollbackTransaction(connection)
           transactionState.status = 'rolled back'
         }
