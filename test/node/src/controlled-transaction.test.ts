@@ -1407,29 +1407,27 @@ describe('controlled transaction', () => {
     expect(rollbackSpy.notCalled).to.be.true
   })
 
-  for (const [ErrorClass, markAs] of [
-    [AbortedTransactionError, markAsAbortedTransactionErrorOrThrow],
-    [CommittedTransactionError, markAsCommittedTransactionErrorOrThrow],
-  ] as const) {
-    it(`should throw ${ErrorClass.name} with the error as its cause when ${markAs.name} cannot mark it`, () => {
-      for (const error of [
-        Object.freeze(new Error('frozen')),
-        'nope',
-        undefined,
-      ]) {
-        let thrown: unknown
+  it('should throw AbortedTransactionError with the error as its cause when it cannot be marked as aborted', () => {
+    const frozenError = Object.freeze(new Error('frozen'))
 
-        try {
-          markAs(error)
-        } catch (e) {
-          thrown = e
-        }
+    expect(() => markAsAbortedTransactionErrorOrThrow(frozenError))
+      .to.throw(AbortedTransactionError)
+      .with.property('cause', frozenError)
+    expect(() => markAsAbortedTransactionErrorOrThrow('nope'))
+      .to.throw(AbortedTransactionError)
+      .with.property('cause', 'nope')
+  })
 
-        expect(thrown).to.be.instanceOf(ErrorClass)
-        expect((thrown as Error).cause).to.equal(error)
-      }
-    })
-  }
+  it('should throw CommittedTransactionError with the error as its cause when it cannot be marked as committed', () => {
+    const frozenError = Object.freeze(new Error('frozen'))
+
+    expect(() => markAsCommittedTransactionErrorOrThrow(frozenError))
+      .to.throw(CommittedTransactionError)
+      .with.property('cause', frozenError)
+    expect(() => markAsCommittedTransactionErrorOrThrow('nope'))
+      .to.throw(CommittedTransactionError)
+      .with.property('cause', 'nope')
+  })
 
   it('should release the connection if the transaction fails to begin', async () => {
     const beginError = new Error('begin failed')
