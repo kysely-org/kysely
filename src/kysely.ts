@@ -369,7 +369,7 @@ export class Kysely<DB>
    *
    *   // ...
    * } catch (error) {
-   *   if (!trx.isRolledBack) {
+   *   if (!trx.isCommitted && !trx.isRolledBack) {
    *     await trx.rollback().execute()
    *   }
    * }
@@ -427,7 +427,7 @@ export class Kysely<DB>
    *
    *   await trx.commit().execute()
    * } catch (error) {
-   *   if (!trx.isRolledBack) {
+   *   if (!trx.isCommitted && !trx.isRolledBack) {
    *     await trx.rollback().execute()
    *   }
    * }
@@ -1153,6 +1153,11 @@ export class ControlledTransaction<
    * as aborted, releases the connection and throws the database error, or
    * {@link AbortedTransactionError} if the database did not report an error.
    *
+   * If the driver reports that the transaction is already committed (e.g. by
+   * another library sharing the connection), marks the transaction as
+   * committed, releases the connection and throws the error, so
+   * {@link isCommitted} is `true` even though this command failed.
+   *
    * Waits for ongoing queries to finish. Streams must be exhausted or closed
    * before awaiting this command. When consuming a stream with `for await`,
    * exit the loop before committing.
@@ -1172,7 +1177,7 @@ export class ControlledTransaction<
    *
    *   await trx.commit().execute()
    * } catch (error) {
-   *   if (!trx.isRolledBack) {
+   *   if (!trx.isCommitted && !trx.isRolledBack) {
    *     await trx.rollback().execute()
    *   }
    * }
@@ -1198,6 +1203,10 @@ export class ControlledTransaction<
    * that the database rolled back the transaction. The connection is already
    * released in that case, and {@link isRolledBack} is `true`.
    *
+   * Throws {@link CommittedTransactionError} if the transaction is already
+   * committed, including when a query or commit reported it. The connection is
+   * already released in that case, and {@link isCommitted} is `true`.
+   *
    * The connection is released even if the rollback fails, so the transaction
    * cannot be used afterwards in either case.
    *
@@ -1220,7 +1229,7 @@ export class ControlledTransaction<
    *
    *   await trx.commit().execute()
    * } catch (error) {
-   *   if (!trx.isRolledBack) {
+   *   if (!trx.isCommitted && !trx.isRolledBack) {
    *     await trx.rollback().execute()
    *   }
    * }
