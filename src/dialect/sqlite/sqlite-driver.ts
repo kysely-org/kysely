@@ -1,4 +1,4 @@
-import { markAsAbortedTransactionError } from '../../driver/aborted-transaction-error.js'
+import { markAsAbortedTransactionErrorOrThrow } from '../../driver/errors.js'
 import type {
   DatabaseConnection,
   QueryResult,
@@ -135,7 +135,7 @@ class SqliteConnection implements DatabaseConnection {
       }
     } catch (error) {
       if (inTransactionBefore && this.#db.inTransaction === false) {
-        markAsAbortedTransactionError(error)
+        markAsAbortedTransactionErrorOrThrow(error)
       }
 
       throw error
@@ -164,7 +164,7 @@ class SqliteConnection implements DatabaseConnection {
       }
     } catch (error) {
       if (inTransactionBefore && this.#db.inTransaction === false) {
-        markAsAbortedTransactionError(error)
+        markAsAbortedTransactionErrorOrThrow(error)
       }
 
       throw error
