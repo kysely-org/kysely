@@ -1041,11 +1041,9 @@ export class TransactionBuilder<DB> {
 
         return result
       } catch (error) {
-        if (isAbortedTransactionError(error)) {
-          abortTransaction(transactionState)
-        } else if (isCommittedTransactionError(error)) {
-          commitTransaction(transactionState)
-        } else if (transactionBegun && transactionState.status === 'active') {
+        endTransactionOnError(transactionState, error)
+
+        if (transactionBegun && transactionState.status === 'active') {
           await this.#props.driver.rollbackTransaction(connection)
           transactionState.status = 'rolled back'
         }
@@ -1104,8 +1102,7 @@ export class ControlledTransactionBuilder<DB> {
       connection,
       transactionState: {
         status: 'active',
-        onAbort: connection.release,
-        onCommit: connection.release,
+        release: connection.release,
       },
       executor: this.#props.executor.withConnectionProvider(
         new SingleConnectionProvider(connection.connection),
@@ -1503,8 +1500,7 @@ export class ControlledTransaction<
 
 interface ControlledTransactionState {
   status: 'active' | 'committed' | 'rolled back' | 'aborted'
-  readonly onAbort?: () => void
-  readonly onCommit?: () => void
+  readonly release?: () => void
 }
 
 interface ControlledTransactionProps extends KyselyProps {
@@ -1578,11 +1574,7 @@ class NotCommittedOrRolledBackAssertingExecutor implements QueryExecutor {
       try {
         return await consumer(connection)
       } catch (error) {
-        if (isAbortedTransactionError(error)) {
-          abortTransaction(this.#transactionState)
-        } else if (isCommittedTransactionError(error)) {
-          commitTransaction(this.#transactionState)
-        }
+        endTransactionOnError(this.#transactionState, error)
 
         throw error
       }
@@ -1600,11 +1592,7 @@ class NotCommittedOrRolledBackAssertingExecutor implements QueryExecutor {
         .withConnectionProvider(this)
         .executeQuery(compiledQuery, options)
     } catch (error) {
-      if (isAbortedTransactionError(error)) {
-        abortTransaction(this.#transactionState)
-      } else if (isCommittedTransactionError(error)) {
-        commitTransaction(this.#transactionState)
-      }
+      endTransactionOnError(this.#transactionState, error)
 
       throw error
     }
@@ -1622,11 +1610,7 @@ class NotCommittedOrRolledBackAssertingExecutor implements QueryExecutor {
         .withConnectionProvider(this)
         .stream(compiledQuery, chunkSize, options)
     } catch (error) {
-      if (isAbortedTransactionError(error)) {
-        abortTransaction(this.#transactionState)
-      } else if (isCommittedTransactionError(error)) {
-        commitTransaction(this.#transactionState)
-      }
+      endTransactionOnError(this.#transactionState, error)
 
       throw error
     }
@@ -1686,20 +1670,21 @@ function assertNotCommittedOrRolledBack(
   }
 }
 
-function abortTransaction(transactionState: ControlledTransactionState): void {
+function endTransactionOnError(
+  transactionState: ControlledTransactionState,
+  error: unknown,
+): void {
   if (transactionState.status !== 'active') {
     return
   }
 
-  transactionState.status = 'aborted'
-  transactionState.onAbort?.()
-}
-
-function commitTransaction(transactionState: ControlledTransactionState): void {
-  if (transactionState.status !== 'active') {
+  if (isAbortedTransactionError(error)) {
+    transactionState.status = 'aborted'
+  } else if (isCommittedTransactionError(error)) {
+    transactionState.status = 'committed'
+  } else {
     return
   }
 
-  transactionState.status = 'committed'
-  transactionState.onCommit?.()
+  transactionState.release?.()
 }
