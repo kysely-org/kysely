@@ -1039,163 +1039,6 @@ for (const dialect of DIALECTS) {
 
 describe('custom dialect: controlled transaction', () => {
   const sandbox = sinon.createSandbox()
-  let driver: DummyDriver
-  let db: Kysely<Database>
-  let trx: ControlledTransaction<Database>
-  let querySpy: sinon.SinonSpy
-  let releaseSpy: sinon.SinonSpy
-
-  beforeEach(async () => {
-    driver = new DummyDriver()
-    sandbox.stub(driver, 'savepoint').value(undefined)
-    sandbox.stub(driver, 'rollbackToSavepoint').value(undefined)
-    sandbox.stub(driver, 'releaseSavepoint').value(undefined)
-    const connection = await driver.acquireConnection()
-    sandbox.stub(driver, 'acquireConnection').resolves(connection)
-    querySpy = sandbox.spy(connection, 'executeQuery')
-    releaseSpy = sandbox.spy(driver, 'releaseConnection')
-    db = new Kysely<Database>({
-      dialect: {
-        createAdapter: () => new PostgresAdapter(),
-        createDriver: () => driver,
-        createIntrospector: (db) => new PostgresIntrospector(db),
-        createQueryCompiler: () => new PostgresQueryCompiler(),
-      },
-    })
-    trx = await db.startTransaction().execute()
-  })
-
-  afterEach(async () => {
-    if (!trx.isCommitted && !trx.isRolledBack) {
-      await trx.rollback().execute()
-    }
-    await db.destroy()
-    sandbox.restore()
-  })
-
-  it('should throw an error when trying to savepoint on a dialect that does not support it', async () => {
-    await expect(trx.savepoint('foo').execute()).to.be.rejectedWith(
-      'The `savepoint` method is not supported by this driver',
-    )
-  })
-
-  it('should throw an error when trying to rollback to a savepoint on a dialect that does not support it', async () => {
-    await expect(
-      trx.rollbackToSavepoint('foo' as never).execute(),
-    ).to.be.rejectedWith(
-      'The `rollbackToSavepoint` method is not supported by this driver',
-    )
-  })
-
-  it('should throw an error when trying to release a savepoint on a dialect that does not support it', async () => {
-    await expect(
-      trx.releaseSavepoint('foo' as never).execute(),
-    ).to.be.rejectedWith(
-      'The `releaseSavepoint` method is not supported by this driver',
-    )
-  })
-
-  it('should invalidate derived handles when the original transaction commits', async () => {
-    const derivedTrx = trx.withSchema('public')
-
-    await trx.commit().execute()
-
-    expect(derivedTrx.isCommitted).to.be.true
-    expect(derivedTrx.isRolledBack).to.be.false
-    await expect(
-      derivedTrx.selectFrom('person').selectAll().execute(),
-    ).to.be.rejectedWith('Transaction is already committed')
-    await expect(derivedTrx.commit().execute()).to.be.rejectedWith(
-      'Transaction is already committed',
-    )
-    await expect(derivedTrx.rollback().execute()).to.be.rejectedWith(
-      'Transaction is already committed',
-    )
-    expect(querySpy.notCalled).to.be.true
-    expect(releaseSpy.calledOnce).to.be.true
-  })
-
-  it('should invalidate the original transaction when a derived handle commits', async () => {
-    const derivedTrx = trx.withSchema('public')
-
-    await derivedTrx.commit().execute()
-
-    expect(trx.isCommitted).to.be.true
-    expect(trx.isRolledBack).to.be.false
-    await expect(
-      trx.selectFrom('person').selectAll().execute(),
-    ).to.be.rejectedWith('Transaction is already committed')
-    await expect(trx.commit().execute()).to.be.rejectedWith(
-      'Transaction is already committed',
-    )
-    await expect(trx.rollback().execute()).to.be.rejectedWith(
-      'Transaction is already committed',
-    )
-    expect(querySpy.notCalled).to.be.true
-    expect(releaseSpy.calledOnce).to.be.true
-  })
-
-  it('should invalidate derived handles when the original transaction rolls back', async () => {
-    const derivedTrx = trx.withSchema('public')
-
-    await trx.rollback().execute()
-
-    expect(derivedTrx.isCommitted).to.be.false
-    expect(derivedTrx.isRolledBack).to.be.true
-    await expect(
-      derivedTrx.selectFrom('person').selectAll().execute(),
-    ).to.be.rejectedWith('Transaction is already rolled back')
-    await expect(derivedTrx.commit().execute()).to.be.rejectedWith(
-      'Transaction is already rolled back',
-    )
-    await expect(derivedTrx.rollback().execute()).to.be.rejectedWith(
-      'Transaction is already rolled back',
-    )
-    expect(querySpy.notCalled).to.be.true
-    expect(releaseSpy.calledOnce).to.be.true
-  })
-
-  it('should invalidate the original transaction when a derived handle rolls back', async () => {
-    const derivedTrx = trx.withSchema('public')
-
-    await derivedTrx.rollback().execute()
-
-    expect(trx.isCommitted).to.be.false
-    expect(trx.isRolledBack).to.be.true
-    await expect(
-      trx.selectFrom('person').selectAll().execute(),
-    ).to.be.rejectedWith('Transaction is already rolled back')
-    await expect(trx.commit().execute()).to.be.rejectedWith(
-      'Transaction is already rolled back',
-    )
-    await expect(trx.rollback().execute()).to.be.rejectedWith(
-      'Transaction is already rolled back',
-    )
-    expect(querySpy.notCalled).to.be.true
-    expect(releaseSpy.calledOnce).to.be.true
-  })
-
-  it('should release the connection when rolling back fails', async () => {
-    const rollbackError = new Error('rollback failed')
-    sandbox.stub(driver, 'rollbackTransaction').rejects(rollbackError)
-
-    await expect(trx.rollback().execute()).to.be.rejectedWith(rollbackError)
-
-    expect(trx.isCommitted).to.be.false
-    expect(trx.isRolledBack).to.be.true
-    await expect(
-      trx.selectFrom('person').selectAll().execute(),
-    ).to.be.rejectedWith('Transaction is already rolled back')
-    await expect(trx.rollback().execute()).to.be.rejectedWith(
-      'Transaction is already rolled back',
-    )
-    expect(querySpy.notCalled).to.be.true
-    expect(releaseSpy.calledOnce).to.be.true
-  })
-})
-
-describe('controlled transaction', () => {
-  const sandbox = sinon.createSandbox()
   let driver: Driver
   let connection: DatabaseConnection
   let db: Kysely<Database>
@@ -1223,6 +1066,156 @@ describe('controlled transaction', () => {
     const trx = await db.startTransaction().execute()
     return await trx.savepoint('foo').execute()
   }
+
+  it('should throw an error when trying to savepoint on a dialect that does not support it', async () => {
+    sandbox.stub(driver, 'savepoint').value(undefined)
+    const trx = await db.startTransaction().execute()
+
+    await expect(trx.savepoint('foo').execute()).to.be.rejectedWith(
+      'The `savepoint` method is not supported by this driver',
+    )
+
+    await trx.rollback().execute()
+  })
+
+  it('should throw an error when trying to rollback to a savepoint on a dialect that does not support it', async () => {
+    sandbox.stub(driver, 'rollbackToSavepoint').value(undefined)
+    const trx = await db.startTransaction().execute()
+
+    await expect(
+      trx.rollbackToSavepoint('foo' as never).execute(),
+    ).to.be.rejectedWith(
+      'The `rollbackToSavepoint` method is not supported by this driver',
+    )
+
+    await trx.rollback().execute()
+  })
+
+  it('should throw an error when trying to release a savepoint on a dialect that does not support it', async () => {
+    sandbox.stub(driver, 'releaseSavepoint').value(undefined)
+    const trx = await db.startTransaction().execute()
+
+    await expect(
+      trx.releaseSavepoint('foo' as never).execute(),
+    ).to.be.rejectedWith(
+      'The `releaseSavepoint` method is not supported by this driver',
+    )
+
+    await trx.rollback().execute()
+  })
+
+  it('should invalidate derived handles when the original transaction commits', async () => {
+    const trx = await db.startTransaction().execute()
+    const querySpy = sandbox.spy(connection, 'executeQuery')
+    const releaseSpy = sandbox.spy(driver, 'releaseConnection')
+    const derivedTrx = trx.withSchema('public')
+
+    await trx.commit().execute()
+
+    expect(derivedTrx.isCommitted).to.be.true
+    expect(derivedTrx.isRolledBack).to.be.false
+    await expect(
+      derivedTrx.selectFrom('person').selectAll().execute(),
+    ).to.be.rejectedWith('Transaction is already committed')
+    await expect(derivedTrx.commit().execute()).to.be.rejectedWith(
+      'Transaction is already committed',
+    )
+    await expect(derivedTrx.rollback().execute()).to.be.rejectedWith(
+      'Transaction is already committed',
+    )
+    expect(querySpy.notCalled).to.be.true
+    expect(releaseSpy.calledOnce).to.be.true
+  })
+
+  it('should invalidate the original transaction when a derived handle commits', async () => {
+    const trx = await db.startTransaction().execute()
+    const querySpy = sandbox.spy(connection, 'executeQuery')
+    const releaseSpy = sandbox.spy(driver, 'releaseConnection')
+    const derivedTrx = trx.withSchema('public')
+
+    await derivedTrx.commit().execute()
+
+    expect(trx.isCommitted).to.be.true
+    expect(trx.isRolledBack).to.be.false
+    await expect(
+      trx.selectFrom('person').selectAll().execute(),
+    ).to.be.rejectedWith('Transaction is already committed')
+    await expect(trx.commit().execute()).to.be.rejectedWith(
+      'Transaction is already committed',
+    )
+    await expect(trx.rollback().execute()).to.be.rejectedWith(
+      'Transaction is already committed',
+    )
+    expect(querySpy.notCalled).to.be.true
+    expect(releaseSpy.calledOnce).to.be.true
+  })
+
+  it('should invalidate derived handles when the original transaction rolls back', async () => {
+    const trx = await db.startTransaction().execute()
+    const querySpy = sandbox.spy(connection, 'executeQuery')
+    const releaseSpy = sandbox.spy(driver, 'releaseConnection')
+    const derivedTrx = trx.withSchema('public')
+
+    await trx.rollback().execute()
+
+    expect(derivedTrx.isCommitted).to.be.false
+    expect(derivedTrx.isRolledBack).to.be.true
+    await expect(
+      derivedTrx.selectFrom('person').selectAll().execute(),
+    ).to.be.rejectedWith('Transaction is already rolled back')
+    await expect(derivedTrx.commit().execute()).to.be.rejectedWith(
+      'Transaction is already rolled back',
+    )
+    await expect(derivedTrx.rollback().execute()).to.be.rejectedWith(
+      'Transaction is already rolled back',
+    )
+    expect(querySpy.notCalled).to.be.true
+    expect(releaseSpy.calledOnce).to.be.true
+  })
+
+  it('should invalidate the original transaction when a derived handle rolls back', async () => {
+    const trx = await db.startTransaction().execute()
+    const querySpy = sandbox.spy(connection, 'executeQuery')
+    const releaseSpy = sandbox.spy(driver, 'releaseConnection')
+    const derivedTrx = trx.withSchema('public')
+
+    await derivedTrx.rollback().execute()
+
+    expect(trx.isCommitted).to.be.false
+    expect(trx.isRolledBack).to.be.true
+    await expect(
+      trx.selectFrom('person').selectAll().execute(),
+    ).to.be.rejectedWith('Transaction is already rolled back')
+    await expect(trx.commit().execute()).to.be.rejectedWith(
+      'Transaction is already rolled back',
+    )
+    await expect(trx.rollback().execute()).to.be.rejectedWith(
+      'Transaction is already rolled back',
+    )
+    expect(querySpy.notCalled).to.be.true
+    expect(releaseSpy.calledOnce).to.be.true
+  })
+
+  it('should release the connection when rolling back fails', async () => {
+    const trx = await db.startTransaction().execute()
+    const querySpy = sandbox.spy(connection, 'executeQuery')
+    const releaseSpy = sandbox.spy(driver, 'releaseConnection')
+    const rollbackError = new Error('rollback failed')
+    sandbox.stub(driver, 'rollbackTransaction').rejects(rollbackError)
+
+    await expect(trx.rollback().execute()).to.be.rejectedWith(rollbackError)
+
+    expect(trx.isCommitted).to.be.false
+    expect(trx.isRolledBack).to.be.true
+    await expect(
+      trx.selectFrom('person').selectAll().execute(),
+    ).to.be.rejectedWith('Transaction is already rolled back')
+    await expect(trx.rollback().execute()).to.be.rejectedWith(
+      'Transaction is already rolled back',
+    )
+    expect(querySpy.notCalled).to.be.true
+    expect(releaseSpy.calledOnce).to.be.true
+  })
 
   it('should block queued work and release once when a query reports an automatic rollback', async () => {
     const trx = await db.startTransaction().execute()
