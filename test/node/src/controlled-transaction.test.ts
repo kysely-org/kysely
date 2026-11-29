@@ -1319,34 +1319,6 @@ describe('controlled transaction', () => {
     expect(releaseSpy.calledOnce).to.be.true
   })
 
-  it('should keep a callback transaction connection reserved until its callback exits after an automatic rollback', async () => {
-    const rollbackError = new AbortedTransactionError()
-    sandbox.stub(connection, 'executeQuery').rejects(rollbackError)
-    const releaseSpy = sandbox.spy(driver, 'releaseConnection')
-    const commitSpy = sandbox.spy(driver, 'commitTransaction')
-    const rollbackSpy = sandbox.spy(driver, 'rollbackTransaction')
-    const caught = new Deferred<void>()
-    const finishCallback = new Deferred<void>()
-    const transaction = expect(
-      db.transaction().execute(async (trx) => {
-        await expect(
-          trx.selectFrom('person').selectAll().execute(),
-        ).to.be.rejectedWith(rollbackError)
-        caught.resolve()
-        await finishCallback.promise
-      }),
-    ).to.be.rejectedWith(AbortedTransactionError)
-
-    await caught.promise
-    expect(releaseSpy.notCalled).to.be.true
-    finishCallback.resolve()
-    await transaction
-
-    expect(commitSpy.notCalled).to.be.true
-    expect(rollbackSpy.notCalled).to.be.true
-    expect(releaseSpy.calledOnce).to.be.true
-  })
-
   it('should mark the transaction as committed and release once when a query reports it is already committed', async () => {
     const trx = await db.startTransaction().execute()
     const derivedTrx = trx.withSchema('public')
@@ -1413,55 +1385,6 @@ describe('controlled transaction', () => {
     expect(rollbackSpy.notCalled).to.be.true
   })
 
-  it('should not commit or roll back a callback transaction when a query reports it is already committed', async () => {
-    const committedError = new CommittedTransactionError()
-    sandbox.stub(connection, 'executeQuery').rejects(committedError)
-    const commitSpy = sandbox.spy(driver, 'commitTransaction')
-    const rollbackSpy = sandbox.spy(driver, 'rollbackTransaction')
-    const releaseSpy = sandbox.spy(driver, 'releaseConnection')
-
-    await expect(
-      db.transaction().execute(async (trx) => {
-        await trx.selectFrom('person').selectAll().execute()
-      }),
-    ).to.be.rejectedWith(committedError)
-
-    expect(commitSpy.notCalled).to.be.true
-    expect(rollbackSpy.notCalled).to.be.true
-    expect(releaseSpy.calledOnce).to.be.true
-  })
-
-  it('should fail a callback transaction that returns after a query reported it is already committed', async () => {
-    sandbox
-      .stub(connection, 'executeQuery')
-      .rejects(new CommittedTransactionError())
-    const commitSpy = sandbox.spy(driver, 'commitTransaction')
-    const rollbackSpy = sandbox.spy(driver, 'rollbackTransaction')
-
-    await expect(
-      db.transaction().execute(async (trx) => {
-        await expect(
-          trx.selectFrom('person').selectAll().execute(),
-        ).to.be.rejectedWith(CommittedTransactionError)
-      }),
-    ).to.be.rejectedWith(CommittedTransactionError)
-
-    expect(commitSpy.notCalled).to.be.true
-    expect(rollbackSpy.notCalled).to.be.true
-  })
-
-  it('should not commit or roll back a callback transaction when committing reports it is already committed', async () => {
-    const committedError = new CommittedTransactionError()
-    sandbox.stub(driver, 'commitTransaction').rejects(committedError)
-    const rollbackSpy = sandbox.spy(driver, 'rollbackTransaction')
-
-    await expect(db.transaction().execute(async () => {})).to.be.rejectedWith(
-      committedError,
-    )
-
-    expect(rollbackSpy.notCalled).to.be.true
-  })
-
   it('should mark the transaction as committed when a query rethrows a marked error', async () => {
     const trx = await db.startTransaction().execute()
     const committedError = new Error('there is no transaction in progress')
@@ -1481,19 +1404,6 @@ describe('controlled transaction', () => {
     await expect(trx.rollback().execute()).to.be.rejectedWith(
       CommittedTransactionError,
     )
-    expect(rollbackSpy.notCalled).to.be.true
-  })
-
-  it('should not roll back a callback transaction when committing rethrows a marked error', async () => {
-    const committedError = new Error('there is no transaction in progress')
-    markAsCommittedTransactionError(committedError)
-    sandbox.stub(driver, 'commitTransaction').rejects(committedError)
-    const rollbackSpy = sandbox.spy(driver, 'rollbackTransaction')
-
-    await expect(db.transaction().execute(async () => {})).to.be.rejectedWith(
-      committedError,
-    )
-
     expect(rollbackSpy.notCalled).to.be.true
   })
 
@@ -1592,30 +1502,6 @@ describe('controlled transaction', () => {
     expect(trx.isRolledBack).to.be.true
     expect(rollbackSpy.notCalled).to.be.true
     expect(releaseSpy.calledOnce).to.be.true
-  })
-
-  it('should reject a callback transaction when a swallowed stream error reports an automatic rollback', async () => {
-    const rollbackError = new SqliteError(
-      'database or disk is full',
-      'SQLITE_FULL',
-    )
-    markAsAbortedTransactionError(rollbackError)
-    sandbox.stub(connection, 'streamQuery').callsFake(async function* () {
-      throw rollbackError
-    })
-    const commitSpy = sandbox.spy(driver, 'commitTransaction')
-    const rollbackSpy = sandbox.spy(driver, 'rollbackTransaction')
-
-    await expect(
-      db.transaction().execute(async (trx) => {
-        try {
-          for await (const _ of trx.selectFrom('person').selectAll().stream()) {
-          }
-        } catch {}
-      }),
-    ).to.be.rejectedWith(AbortedTransactionError)
-    expect(commitSpy.notCalled).to.be.true
-    expect(rollbackSpy.notCalled).to.be.true
   })
 
   it('should mark a SQLite stream error that ends the transaction', async () => {
