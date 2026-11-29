@@ -1,8 +1,8 @@
 import type {
   AbortedTransactionError,
   CommittedTransactionError,
-  markAsAbortedTransactionError,
-  markAsCommittedTransactionError,
+  markAsAbortedTransactionErrorOrThrow,
+  markAsCommittedTransactionErrorOrThrow,
 } from './errors.js'
 import type { QueryCompiler } from '../query-compiler/query-compiler.js'
 import type { ArrayItemType } from '../util/type-utils.js'
@@ -42,13 +42,13 @@ export interface Driver {
    *
    * Implementations that can tell the database rolled back instead of committing
    * should throw {@link AbortedTransactionError} if the database reported no
-   * error, or mark the database error with {@link markAsAbortedTransactionError}
+   * error, or mark the database error with {@link markAsAbortedTransactionErrorOrThrow}
    * and rethrow it.
    *
    * Implementations that can tell the transaction is already committed (e.g. by
    * another library sharing the connection) should throw
    * {@link CommittedTransactionError}, or mark the error with
-   * {@link markAsCommittedTransactionError} and rethrow it.
+   * {@link markAsCommittedTransactionErrorOrThrow} and rethrow it.
    */
   commitTransaction(connection: DatabaseConnection): Promise<void>
 

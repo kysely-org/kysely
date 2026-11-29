@@ -21,10 +21,10 @@ import {
   TRANSACTION_ACCESS_MODES,
   AbortedTransactionError,
   isAbortedTransactionError,
-  markAsAbortedTransactionError,
+  markAsAbortedTransactionErrorOrThrow,
   CommittedTransactionError,
   isCommittedTransactionError,
-  markAsCommittedTransactionError,
+  markAsCommittedTransactionErrorOrThrow,
 } from '../../../dist/index.js'
 import {
   DIALECTS,
@@ -1234,7 +1234,7 @@ describe('controlled transaction', () => {
       'UNIQUE constraint failed: person.id',
       'SQLITE_CONSTRAINT_PRIMARYKEY',
     )
-    markAsAbortedTransactionError(rollbackError)
+    markAsAbortedTransactionErrorOrThrow(rollbackError)
     const queryStub = sandbox
       .stub(connection, 'executeQuery')
       .returns(finished.promise)
@@ -1388,7 +1388,7 @@ describe('controlled transaction', () => {
   it('should mark the transaction as committed when a query rethrows a marked error', async () => {
     const trx = await db.startTransaction().execute()
     const committedError = new Error('there is no transaction in progress')
-    markAsCommittedTransactionError(committedError)
+    markAsCommittedTransactionErrorOrThrow(committedError)
     sandbox.stub(connection, 'executeQuery').rejects(committedError)
     const rollbackSpy = sandbox.spy(driver, 'rollbackTransaction')
     const releaseSpy = sandbox.spy(driver, 'releaseConnection')
@@ -1408,8 +1408,8 @@ describe('controlled transaction', () => {
   })
 
   for (const [ErrorClass, markAs] of [
-    [AbortedTransactionError, markAsAbortedTransactionError],
-    [CommittedTransactionError, markAsCommittedTransactionError],
+    [AbortedTransactionError, markAsAbortedTransactionErrorOrThrow],
+    [CommittedTransactionError, markAsCommittedTransactionErrorOrThrow],
   ] as const) {
     it(`should throw ${ErrorClass.name} with the error as its cause when ${markAs.name} cannot mark it`, () => {
       for (const error of [
@@ -1485,7 +1485,7 @@ describe('controlled transaction', () => {
       'database or disk is full',
       'SQLITE_FULL',
     )
-    markAsAbortedTransactionError(rollbackError)
+    markAsAbortedTransactionErrorOrThrow(rollbackError)
     sandbox.stub(connection, 'streamQuery').callsFake(async function* () {
       yield { rows: [{ id: 1 }] }
       throw rollbackError

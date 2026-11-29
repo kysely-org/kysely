@@ -14,13 +14,13 @@ export class AbortedTransactionError extends Error {
 
   constructor(options?: ErrorOptions) {
     super(withCauseMessage('Transaction was aborted', options), options)
-    markAsAbortedTransactionError(this)
+    markAsAbortedTransactionErrorOrThrow(this)
   }
 }
 
 /**
  * Returns `true` if the error is an {@link AbortedTransactionError}, or a database
- * error marked with {@link markAsAbortedTransactionError}.
+ * error marked with {@link markAsAbortedTransactionErrorOrThrow}.
  *
  * Recognizes errors created or marked by any copy of Kysely.
  */
@@ -40,7 +40,7 @@ export function isAbortedTransactionError(error: unknown): boolean {
  * Throws {@link AbortedTransactionError}, with the error as its `cause`, if the
  * error cannot be marked (e.g. it is frozen or not an object).
  */
-export function markAsAbortedTransactionError(error: unknown): void {
+export function markAsAbortedTransactionErrorOrThrow(error: unknown): void {
   mark(error, ABORTED_TRANSACTION_ERROR_PROPERTY, AbortedTransactionError)
 }
 
@@ -59,13 +59,13 @@ export class CommittedTransactionError extends Error {
       withCauseMessage('Transaction is already committed', options),
       options,
     )
-    markAsCommittedTransactionError(this)
+    markAsCommittedTransactionErrorOrThrow(this)
   }
 }
 
 /**
  * Returns `true` if the error is a {@link CommittedTransactionError}, or an
- * error marked with {@link markAsCommittedTransactionError}.
+ * error marked with {@link markAsCommittedTransactionErrorOrThrow}.
  *
  * Recognizes errors created or marked by any copy of Kysely.
  */
@@ -88,7 +88,7 @@ export function isCommittedTransactionError(error: unknown): boolean {
  * Throws {@link CommittedTransactionError}, with the error as its `cause`, if
  * the error cannot be marked (e.g. it is frozen or not an object).
  */
-export function markAsCommittedTransactionError(error: unknown): void {
+export function markAsCommittedTransactionErrorOrThrow(error: unknown): void {
   mark(error, COMMITTED_TRANSACTION_ERROR_PROPERTY, CommittedTransactionError)
 }
 

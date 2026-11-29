@@ -15,8 +15,8 @@ import {
   type Driver,
   DummyDriver,
   Kysely,
-  markAsAbortedTransactionError,
-  markAsCommittedTransactionError,
+  markAsAbortedTransactionErrorOrThrow,
+  markAsCommittedTransactionErrorOrThrow,
   PostgresAdapter,
   PostgresIntrospector,
   PostgresQueryCompiler,
@@ -752,7 +752,7 @@ describe('transaction', () => {
 
   it('should not roll back a callback transaction when committing rethrows a marked error', async () => {
     const committedError = new Error('there is no transaction in progress')
-    markAsCommittedTransactionError(committedError)
+    markAsCommittedTransactionErrorOrThrow(committedError)
     sandbox.stub(driver, 'commitTransaction').rejects(committedError)
     const rollbackSpy = sandbox.spy(driver, 'rollbackTransaction')
 
@@ -768,7 +768,7 @@ describe('transaction', () => {
       'database or disk is full',
       'SQLITE_FULL',
     )
-    markAsAbortedTransactionError(rollbackError)
+    markAsAbortedTransactionErrorOrThrow(rollbackError)
     sandbox.stub(connection, 'streamQuery').callsFake(async function* () {
       throw rollbackError
     })
