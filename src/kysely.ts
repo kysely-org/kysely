@@ -1674,14 +1674,17 @@ function endTransactionOnError(
   transactionState: ControlledTransactionState,
   error: unknown,
 ): void {
-  const status = isAbortedTransactionError(error)
-    ? 'aborted'
-    : isCommittedTransactionError(error)
-      ? 'committed'
-      : undefined
+  if (transactionState.status !== 'active') {
+    return
+  }
 
-  if (status && transactionState.status === 'active') {
-    transactionState.status = status
+  if (isAbortedTransactionError(error)) {
+    transactionState.status = 'aborted'
+  } else if (isCommittedTransactionError(error)) {
+    transactionState.status = 'committed'
+  }
+
+  if (transactionState.status !== 'active') {
     transactionState.release?.()
   }
 }
