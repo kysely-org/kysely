@@ -1674,19 +1674,17 @@ function endTransactionOnError(
   transactionState: ControlledTransactionState,
   error: unknown,
 ): void {
-  if (isAbortedTransactionError(error)) {
-    endTransaction(transactionState, 'aborted')
-  } else if (isCommittedTransactionError(error)) {
-    endTransaction(transactionState, 'committed')
+  if (transactionState.status !== 'active') {
+    return
   }
-}
 
-function endTransaction(
-  transactionState: ControlledTransactionState,
-  status: 'aborted' | 'committed',
-): void {
-  if (transactionState.status === 'active') {
-    transactionState.status = status
+  if (isAbortedTransactionError(error)) {
+    transactionState.status = 'aborted'
+  } else if (isCommittedTransactionError(error)) {
+    transactionState.status = 'committed'
+  }
+
+  if (transactionState.status !== 'active') {
     transactionState.release?.()
   }
 }
