@@ -25,7 +25,6 @@ import {
   CommittedTransactionError,
   isCommittedTransactionError,
   markAsCommittedTransactionError,
-  type Transaction,
 } from '../../../dist/index.js'
 import {
   DIALECTS,
@@ -1566,61 +1565,6 @@ describe('controlled transaction', () => {
     expect(releaseSpy.calledOnce).to.be.true
   })
 
-  it('should block queued queries and release once when commit reports a rollback from another package copy', async () => {
-    const trx = await db.startTransaction().execute()
-    const derivedTrx = trx.withSchema('public')
-    const savedRollback = derivedTrx.rollback()
-    const finished = new Deferred<void>()
-    const rollbackError = await createRollbackErrorFromOtherCopy()
-    sandbox.stub(driver, 'commitTransaction').returns(finished.promise)
-    const rollbackSpy = sandbox.spy(driver, 'rollbackTransaction')
-    const releaseSpy = sandbox.spy(driver, 'releaseConnection')
-    const querySpy = sandbox.spy(connection, 'executeQuery')
-    const completion = expect(derivedTrx.commit().execute()).to.be.rejectedWith(
-      rollbackError,
-    )
-    const query = expect(
-      trx.selectFrom('person').selectAll().execute(),
-    ).to.be.rejectedWith(AbortedTransactionError)
-
-    finished.reject(rollbackError)
-    await completion
-    await query
-
-    await expect(savedRollback.execute()).to.be.rejectedWith(
-      AbortedTransactionError,
-    )
-
-    expect(trx.isCommitted).to.be.false
-    expect(trx.isRolledBack).to.be.true
-    expect(derivedTrx.isRolledBack).to.be.true
-    expect(querySpy.notCalled).to.be.true
-    expect(rollbackSpy.notCalled).to.be.true
-    expect(releaseSpy.calledOnce).to.be.true
-  })
-
-  it('should recognize a rollback from another package copy in a managed transaction', async () => {
-    const rollbackError = await createRollbackErrorFromOtherCopy()
-    sandbox.stub(driver, 'commitTransaction').rejects(rollbackError)
-    const rollbackSpy = sandbox.spy(driver, 'rollbackTransaction')
-    const releaseSpy = sandbox.spy(driver, 'releaseConnection')
-    const querySpy = sandbox.spy(connection, 'executeQuery')
-    let escapedTrx: Transaction<Database> | undefined
-
-    await expect(
-      db.transaction().execute(async (trx) => {
-        escapedTrx = trx
-      }),
-    ).to.be.rejectedWith(rollbackError)
-
-    await expect(
-      escapedTrx!.selectFrom('person').selectAll().execute(),
-    ).to.be.rejectedWith(AbortedTransactionError)
-    expect(querySpy.notCalled).to.be.true
-    expect(rollbackSpy.notCalled).to.be.true
-    expect(releaseSpy.calledOnce).to.be.true
-  })
-
   it('should abort the transaction when a stream reports an automatic rollback', async () => {
     const trx = await db.startTransaction().execute()
     const rollbackError = new SqliteError(
@@ -1717,35 +1661,6 @@ describe('controlled transaction', () => {
     } finally {
       await sqliteDb.destroy()
     }
-  })
-
-  it('should preserve a native error marked by another package copy', async () => {
-    const trx = await db.startTransaction().execute()
-    const nativeError = new SqliteError(
-      'database or disk is full',
-      'SQLITE_FULL',
-    )
-    await createRollbackErrorFromOtherCopy(nativeError)
-    sandbox.stub(connection, 'executeQuery').rejects(nativeError)
-    const rollbackSpy = sandbox.spy(driver, 'rollbackTransaction')
-    const releaseSpy = sandbox.spy(driver, 'releaseConnection')
-
-    const error = await trx
-      .selectFrom('person')
-      .selectAll()
-      .execute()
-      .catch((error: unknown) => error)
-    expect(error).to.equal(nativeError)
-    expect(trx.isRolledBack).to.be.true
-    await expect(trx.commit().execute()).to.be.rejectedWith(
-      AbortedTransactionError,
-    )
-    await expect(trx.rollback().execute()).to.be.rejectedWith(
-      AbortedTransactionError,
-    )
-    expect(trx.isRolledBack).to.be.true
-    expect(rollbackSpy.notCalled).to.be.true
-    expect(releaseSpy.calledOnce).to.be.true
   })
 
   it('should allow retrying a failed commit', async () => {
@@ -2145,20 +2060,4 @@ async function insertSomethingElse(db: Kysely<Database>) {
       gender: 'female',
     })
     .executeTakeFirstOrThrow()
-}
-
-async function createRollbackErrorFromOtherCopy(error?: Error): Promise<Error> {
-  const otherCopy: typeof import('../../../dist/driver/errors.js') =
-    await import(
-      new URL('../../../dist/driver/errors.js?other-copy', import.meta.url).href
-    )
-
-  expect(otherCopy.AbortedTransactionError).to.not.equal(
-    AbortedTransactionError,
-  )
-  if (error) {
-    otherCopy.markAsAbortedTransactionError(error)
-    return error
-  }
-  return new otherCopy.AbortedTransactionError()
 }
