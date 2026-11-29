@@ -648,7 +648,7 @@ for (const dialect of DIALECTS) {
   })
 }
 
-describe('transaction', () => {
+describe('custom dialect: transaction', () => {
   const sandbox = sinon.createSandbox()
   let driver: Driver
   let connection: DatabaseConnection
