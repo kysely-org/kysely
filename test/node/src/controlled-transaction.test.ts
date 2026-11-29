@@ -24,6 +24,7 @@ import {
   markAsAbortedTransactionError,
   CommittedTransactionError,
   isCommittedTransactionError,
+  markAsCommittedTransactionError,
   type Transaction,
 } from '../../../dist/index.js'
 import {
@@ -1482,6 +1483,78 @@ describe('controlled transaction', () => {
       trx.selectFrom('person').selectAll().execute(),
     ).to.be.rejectedWith(committedError)
     expect(trx.isCommitted).to.be.true
+  })
+
+  it('should mark the transaction as committed when a query rethrows a marked error', async () => {
+    const trx = await db.startTransaction().execute()
+    const committedError = new Error('there is no transaction in progress')
+    markAsCommittedTransactionError(committedError)
+    sandbox.stub(connection, 'executeQuery').rejects(committedError)
+    const rollbackSpy = sandbox.spy(driver, 'rollbackTransaction')
+    const releaseSpy = sandbox.spy(driver, 'releaseConnection')
+
+    expect(isCommittedTransactionError(committedError)).to.be.true
+    await expect(
+      trx.selectFrom('person').selectAll().execute(),
+    ).to.be.rejectedWith(committedError)
+
+    expect(trx.isCommitted).to.be.true
+    expect(trx.isRolledBack).to.be.false
+    expect(releaseSpy.calledOnce).to.be.true
+    await expect(trx.rollback().execute()).to.be.rejectedWith(
+      CommittedTransactionError,
+    )
+    expect(rollbackSpy.notCalled).to.be.true
+  })
+
+  it('should not roll back a callback transaction when committing rethrows a marked error', async () => {
+    const committedError = new Error('there is no transaction in progress')
+    markAsCommittedTransactionError(committedError)
+    sandbox.stub(driver, 'commitTransaction').rejects(committedError)
+    const rollbackSpy = sandbox.spy(driver, 'rollbackTransaction')
+
+    await expect(db.transaction().execute(async () => {})).to.be.rejectedWith(
+      committedError,
+    )
+
+    expect(rollbackSpy.notCalled).to.be.true
+  })
+
+  it('should include the cause message in a committed transaction error', () => {
+    expect(
+      new CommittedTransactionError({
+        cause: new Error('committed by typeorm'),
+      }).message,
+    ).to.equal('Transaction is already committed: committed by typeorm')
+    expect(new CommittedTransactionError().message).to.equal(
+      'Transaction is already committed',
+    )
+  })
+
+  it('should recognize an error marked as committed by another copy of Kysely', async () => {
+    const otherCopy: typeof import('../../../dist/driver/errors.js') =
+      await import(
+        new URL('../../../dist/driver/errors.js?other-copy', import.meta.url)
+          .href
+      )
+    const committedError = new Error('there is no transaction in progress')
+    otherCopy.markAsCommittedTransactionError(committedError)
+    sandbox.stub(connection, 'executeQuery').rejects(committedError)
+
+    const trx = await db.startTransaction().execute()
+    await expect(
+      trx.selectFrom('person').selectAll().execute(),
+    ).to.be.rejectedWith(committedError)
+    expect(trx.isCommitted).to.be.true
+  })
+
+  it('should ignore marking values that cannot be marked as committed', () => {
+    const frozenError = Object.freeze(new Error('frozen'))
+
+    expect(() => markAsCommittedTransactionError(undefined)).to.not.throw()
+    expect(() => markAsCommittedTransactionError('nope')).to.not.throw()
+    expect(() => markAsCommittedTransactionError(frozenError)).to.not.throw()
+    expect(isCommittedTransactionError(frozenError)).to.be.false
   })
 
   it('should release the connection if the transaction fails to begin', async () => {

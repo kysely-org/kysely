@@ -55,27 +55,46 @@ const COMMITTED_TRANSACTION_ERROR_PROPERTY: unique symbol = Symbol.for(
 
 /**
  * Thrown when attempting to use a transaction that is already committed.
- *
- * {@link DatabaseConnection} implementations that can tell the database
- * committed the current transaction (e.g. an implicit commit) should throw
- * this error, so Kysely can mark the transaction as committed.
  */
 export class CommittedTransactionError extends Error {
   override name = 'CommittedTransactionError'
 
   constructor(options?: ErrorOptions) {
-    super('Transaction is already committed', options)
-    Object.defineProperty(this, COMMITTED_TRANSACTION_ERROR_PROPERTY, {
-      value: true,
-    })
+    const cause = options?.cause
+    super(
+      `Transaction is already committed${isObject(cause) && isString(cause.message) ? `: ${cause.message}` : ''}`,
+      options,
+    )
+    markAsCommittedTransactionError(this)
   }
 }
 
 /**
- * Returns `true` if the error is a {@link CommittedTransactionError}.
+ * Returns `true` if the error is a {@link CommittedTransactionError}, or an
+ * error marked with {@link markAsCommittedTransactionError}.
  *
- * Recognizes errors created by any copy of Kysely.
+ * Recognizes errors created or marked by any copy of Kysely.
  */
 export function isCommittedTransactionError(error: unknown): boolean {
   return isObject(error) && COMMITTED_TRANSACTION_ERROR_PROPERTY in error
+}
+
+/**
+ * Marks an error as reporting that the current transaction is already
+ * committed.
+ *
+ * For use in {@link DatabaseConnection} implementations when a failing query
+ * or commit shows the current transaction was already committed (e.g. by
+ * another library sharing the connection), so Kysely can mark the transaction
+ * as committed.
+ *
+ * If there is no error to rethrow, throw {@link CommittedTransactionError}
+ * instead.
+ */
+export function markAsCommittedTransactionError(error: unknown): void {
+  if (isObject(error) && Object.isExtensible(error)) {
+    Object.defineProperty(error, COMMITTED_TRANSACTION_ERROR_PROPERTY, {
+      value: true,
+    })
+  }
 }

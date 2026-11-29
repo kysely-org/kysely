@@ -2,6 +2,7 @@ import type {
   AbortedTransactionError,
   CommittedTransactionError,
   markAsAbortedTransactionError,
+  markAsCommittedTransactionError,
 } from './errors.js'
 import type { QueryCompiler } from '../query-compiler/query-compiler.js'
 import type { ArrayItemType } from '../util/type-utils.js'
@@ -46,7 +47,8 @@ export interface Driver {
    *
    * Implementations that can tell the transaction is already committed (e.g. by
    * another library sharing the connection) should throw
-   * {@link CommittedTransactionError}.
+   * {@link CommittedTransactionError}, or mark the error with
+   * {@link markAsCommittedTransactionError} and rethrow it.
    */
   commitTransaction(connection: DatabaseConnection): Promise<void>
 
