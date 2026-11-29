@@ -36,9 +36,12 @@ export function isAbortedTransactionError(error: unknown): boolean {
  *
  * If the database rolls back without reporting an error, throw
  * {@link AbortedTransactionError} instead.
+ *
+ * Throws {@link AbortedTransactionError}, with the error as its `cause`, if the
+ * error cannot be marked (e.g. it is frozen or not an object).
  */
 export function markAsAbortedTransactionError(error: unknown): void {
-  mark(error, ABORTED_TRANSACTION_ERROR_PROPERTY)
+  mark(error, ABORTED_TRANSACTION_ERROR_PROPERTY, AbortedTransactionError)
 }
 
 const COMMITTED_TRANSACTION_ERROR_PROPERTY: unique symbol = Symbol.for(
@@ -81,9 +84,12 @@ export function isCommittedTransactionError(error: unknown): boolean {
  *
  * If there is no error to rethrow, throw {@link CommittedTransactionError}
  * instead.
+ *
+ * Throws {@link CommittedTransactionError}, with the error as its `cause`, if
+ * the error cannot be marked (e.g. it is frozen or not an object).
  */
 export function markAsCommittedTransactionError(error: unknown): void {
-  mark(error, COMMITTED_TRANSACTION_ERROR_PROPERTY)
+  mark(error, COMMITTED_TRANSACTION_ERROR_PROPERTY, CommittedTransactionError)
 }
 
 function withCauseMessage(message: string, options?: ErrorOptions): string {
@@ -98,8 +104,14 @@ function isMarked(error: unknown, property: symbol): boolean {
   return isObject(error) && property in error
 }
 
-function mark(error: unknown, property: symbol): void {
-  if (isObject(error) && Object.isExtensible(error)) {
-    Object.defineProperty(error, property, { value: true })
+function mark(
+  error: unknown,
+  property: symbol,
+  ErrorClass: new (options?: ErrorOptions) => Error,
+): void {
+  if (!isObject(error) || !Object.isExtensible(error)) {
+    throw new ErrorClass({ cause: error })
   }
+
+  Object.defineProperty(error, property, { value: true })
 }
