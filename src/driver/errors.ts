@@ -13,11 +13,7 @@ export class AbortedTransactionError extends Error {
   override name = 'AbortedTransactionError'
 
   constructor(options?: ErrorOptions) {
-    const cause = options?.cause
-    super(
-      `Transaction was aborted${isObject(cause) && isString(cause.message) ? `: ${cause.message}` : ''}`,
-      options,
-    )
+    super(withCauseMessage('Transaction was aborted', options), options)
     markAsAbortedTransactionError(this)
   }
 }
@@ -29,7 +25,7 @@ export class AbortedTransactionError extends Error {
  * Recognizes errors created or marked by any copy of Kysely.
  */
 export function isAbortedTransactionError(error: unknown): boolean {
-  return isObject(error) && ABORTED_TRANSACTION_ERROR_PROPERTY in error
+  return isMarked(error, ABORTED_TRANSACTION_ERROR_PROPERTY)
 }
 
 /**
@@ -42,11 +38,7 @@ export function isAbortedTransactionError(error: unknown): boolean {
  * {@link AbortedTransactionError} instead.
  */
 export function markAsAbortedTransactionError(error: unknown): void {
-  if (isObject(error) && Object.isExtensible(error)) {
-    Object.defineProperty(error, ABORTED_TRANSACTION_ERROR_PROPERTY, {
-      value: true,
-    })
-  }
+  mark(error, ABORTED_TRANSACTION_ERROR_PROPERTY)
 }
 
 const COMMITTED_TRANSACTION_ERROR_PROPERTY: unique symbol = Symbol.for(
@@ -60,9 +52,8 @@ export class CommittedTransactionError extends Error {
   override name = 'CommittedTransactionError'
 
   constructor(options?: ErrorOptions) {
-    const cause = options?.cause
     super(
-      `Transaction is already committed${isObject(cause) && isString(cause.message) ? `: ${cause.message}` : ''}`,
+      withCauseMessage('Transaction is already committed', options),
       options,
     )
     markAsCommittedTransactionError(this)
@@ -76,7 +67,7 @@ export class CommittedTransactionError extends Error {
  * Recognizes errors created or marked by any copy of Kysely.
  */
 export function isCommittedTransactionError(error: unknown): boolean {
-  return isObject(error) && COMMITTED_TRANSACTION_ERROR_PROPERTY in error
+  return isMarked(error, COMMITTED_TRANSACTION_ERROR_PROPERTY)
 }
 
 /**
@@ -92,9 +83,23 @@ export function isCommittedTransactionError(error: unknown): boolean {
  * instead.
  */
 export function markAsCommittedTransactionError(error: unknown): void {
+  mark(error, COMMITTED_TRANSACTION_ERROR_PROPERTY)
+}
+
+function withCauseMessage(message: string, options?: ErrorOptions): string {
+  const cause = options?.cause
+
+  return isObject(cause) && isString(cause.message)
+    ? `${message}: ${cause.message}`
+    : message
+}
+
+function isMarked(error: unknown, property: symbol): boolean {
+  return isObject(error) && property in error
+}
+
+function mark(error: unknown, property: symbol): void {
   if (isObject(error) && Object.isExtensible(error)) {
-    Object.defineProperty(error, COMMITTED_TRANSACTION_ERROR_PROPERTY, {
-      value: true,
-    })
+    Object.defineProperty(error, property, { value: true })
   }
 }
