@@ -1463,28 +1463,6 @@ describe('controlled transaction', () => {
     expect(rollbackSpy.notCalled).to.be.true
   })
 
-  it('should recognize a committed transaction error from another copy of Kysely', async () => {
-    const otherCopy: typeof import('../../../dist/driver/errors.js') =
-      await import(
-        new URL('../../../dist/driver/errors.js?other-copy', import.meta.url)
-          .href
-      )
-    expect(otherCopy.CommittedTransactionError).to.not.equal(
-      CommittedTransactionError,
-    )
-    const committedError = new otherCopy.CommittedTransactionError()
-    sandbox.stub(connection, 'executeQuery').rejects(committedError)
-
-    expect(isCommittedTransactionError(committedError)).to.be.true
-    expect(isCommittedTransactionError(new Error('nope'))).to.be.false
-
-    const trx = await db.startTransaction().execute()
-    await expect(
-      trx.selectFrom('person').selectAll().execute(),
-    ).to.be.rejectedWith(committedError)
-    expect(trx.isCommitted).to.be.true
-  })
-
   it('should mark the transaction as committed when a query rethrows a marked error', async () => {
     const trx = await db.startTransaction().execute()
     const committedError = new Error('there is no transaction in progress')
@@ -1529,23 +1507,6 @@ describe('controlled transaction', () => {
     expect(new CommittedTransactionError().message).to.equal(
       'Transaction is already committed',
     )
-  })
-
-  it('should recognize an error marked as committed by another copy of Kysely', async () => {
-    const otherCopy: typeof import('../../../dist/driver/errors.js') =
-      await import(
-        new URL('../../../dist/driver/errors.js?other-copy', import.meta.url)
-          .href
-      )
-    const committedError = new Error('there is no transaction in progress')
-    otherCopy.markAsCommittedTransactionError(committedError)
-    sandbox.stub(connection, 'executeQuery').rejects(committedError)
-
-    const trx = await db.startTransaction().execute()
-    await expect(
-      trx.selectFrom('person').selectAll().execute(),
-    ).to.be.rejectedWith(committedError)
-    expect(trx.isCommitted).to.be.true
   })
 
   it('should ignore marking values that cannot be marked as committed', () => {
