@@ -11,8 +11,10 @@ import { freeze, isObject, isUndefined } from './util/object-utils.js'
 import { RuntimeDriver } from './driver/runtime-driver.js'
 import {
   AbortedTransactionError,
+  CommittedTransactionError,
   isAbortedTransactionError,
-} from './driver/aborted-transaction-error.js'
+  isCommittedTransactionError,
+} from './driver/errors.js'
 import { SingleConnectionProvider } from './driver/single-connection-provider.js'
 import {
   type Driver,
@@ -1030,14 +1032,18 @@ export class TransactionBuilder<DB> {
           throw new AbortedTransactionError()
         }
 
+        if (transactionState.status === 'committed') {
+          throw new CommittedTransactionError()
+        }
+
         await this.#props.driver.commitTransaction(connection)
         transactionState.status = 'committed'
 
         return result
       } catch (error) {
-        if (isAbortedTransactionError(error)) {
-          abortTransaction(transactionState)
-        } else if (transactionBegun && transactionState.status !== 'aborted') {
+        endTransactionOnError(transactionState, error)
+
+        if (transactionBegun && transactionState.status === 'active') {
           await this.#props.driver.rollbackTransaction(connection)
           transactionState.status = 'rolled back'
         }
@@ -1094,7 +1100,10 @@ export class ControlledTransactionBuilder<DB> {
     return new ControlledTransaction({
       ...props,
       connection,
-      transactionState: { status: 'active', onAbort: connection.release },
+      transactionState: {
+        status: 'active',
+        release: connection.release,
+      },
       executor: this.#props.executor.withConnectionProvider(
         new SingleConnectionProvider(connection.connection),
       ),
@@ -1491,7 +1500,7 @@ export class ControlledTransaction<
 
 interface ControlledTransactionState {
   status: 'active' | 'committed' | 'rolled back' | 'aborted'
-  readonly onAbort?: () => void
+  readonly release?: () => void
 }
 
 interface ControlledTransactionProps extends KyselyProps {
@@ -1565,9 +1574,7 @@ class NotCommittedOrRolledBackAssertingExecutor implements QueryExecutor {
       try {
         return await consumer(connection)
       } catch (error) {
-        if (isAbortedTransactionError(error)) {
-          abortTransaction(this.#transactionState)
-        }
+        endTransactionOnError(this.#transactionState, error)
 
         throw error
       }
@@ -1585,9 +1592,7 @@ class NotCommittedOrRolledBackAssertingExecutor implements QueryExecutor {
         .withConnectionProvider(this)
         .executeQuery(compiledQuery, options)
     } catch (error) {
-      if (isAbortedTransactionError(error)) {
-        abortTransaction(this.#transactionState)
-      }
+      endTransactionOnError(this.#transactionState, error)
 
       throw error
     }
@@ -1605,9 +1610,7 @@ class NotCommittedOrRolledBackAssertingExecutor implements QueryExecutor {
         .withConnectionProvider(this)
         .stream(compiledQuery, chunkSize, options)
     } catch (error) {
-      if (isAbortedTransactionError(error)) {
-        abortTransaction(this.#transactionState)
-      }
+      endTransactionOnError(this.#transactionState, error)
 
       throw error
     }
@@ -1659,7 +1662,7 @@ function assertNotCommittedOrRolledBack(
   }
 
   if (transactionState.status === 'committed') {
-    throw new Error('Transaction is already committed')
+    throw new CommittedTransactionError()
   }
 
   if (transactionState.status !== 'active') {
@@ -1667,11 +1670,21 @@ function assertNotCommittedOrRolledBack(
   }
 }
 
-function abortTransaction(transactionState: ControlledTransactionState): void {
+function endTransactionOnError(
+  transactionState: ControlledTransactionState,
+  error: unknown,
+): void {
   if (transactionState.status !== 'active') {
     return
   }
 
-  transactionState.status = 'aborted'
-  transactionState.onAbort?.()
+  if (isAbortedTransactionError(error)) {
+    transactionState.status = 'aborted'
+  } else if (isCommittedTransactionError(error)) {
+    transactionState.status = 'committed'
+  }
+
+  if (transactionState.status !== 'active') {
+    transactionState.release?.()
+  }
 }

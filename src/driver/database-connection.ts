@@ -1,4 +1,8 @@
-import type { markAsAbortedTransactionError } from './aborted-transaction-error.js'
+import type {
+  CommittedTransactionError,
+  markAsAbortedTransactionErrorOrThrow,
+  markAsCommittedTransactionErrorOrThrow,
+} from './errors.js'
 import type { CompiledQuery } from '../query-compiler/compiled-query.js'
 import type { AbortableOperationOptions } from '../util/abort.js'
 
@@ -24,8 +28,12 @@ export interface DatabaseConnection {
    * Executes a query.
    *
    * Implementations that can tell a failing query ended the current transaction
-   * should mark the error with {@link markAsAbortedTransactionError} before
+   * should mark the error with {@link markAsAbortedTransactionErrorOrThrow} before
    * rethrowing it.
+   *
+   * Implementations that can tell the current transaction is already committed
+   * should throw {@link CommittedTransactionError}, or mark the error with
+   * {@link markAsCommittedTransactionErrorOrThrow} before rethrowing it.
    */
   executeQuery<R>(
     compiledQuery: CompiledQuery,
