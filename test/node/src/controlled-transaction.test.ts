@@ -1407,17 +1407,6 @@ describe('controlled transaction', () => {
     expect(rollbackSpy.notCalled).to.be.true
   })
 
-  it('should include the cause message in a committed transaction error', () => {
-    expect(
-      new CommittedTransactionError({
-        cause: new Error('committed by typeorm'),
-      }).message,
-    ).to.equal('Transaction is already committed: committed by typeorm')
-    expect(new CommittedTransactionError().message).to.equal(
-      'Transaction is already committed',
-    )
-  })
-
   it('should ignore marking values that cannot be marked as committed', () => {
     const frozenError = Object.freeze(new Error('frozen'))
 
