@@ -38,7 +38,7 @@ try {
 
   await trx.commit().execute()
 } catch (error) {
-  if (!trx.isRolledBack) {
+  if (!trx.isCommitted && !trx.isRolledBack) {
     await trx.rollback().execute()
   }
 }`
