@@ -131,3 +131,25 @@ async function testWrites(db: Kysely<Database>) {
     db.deleteFrom('person').returning('first_name').$parseResult(schema),
   )
 }
+
+async function testMerge(db: Kysely<Database>) {
+  const query = db
+    .mergeInto('person')
+    .using('pet', 'pet.owner_id', 'person.id')
+    .whenMatched()
+    .thenDelete()
+    .returning('person.id')
+    .$parseResult(z.object({ id: z.number().transform(String) }))
+
+  expectType<{ id: string }[]>(await query.execute())
+
+  expectError(
+    db
+      .mergeInto('person')
+      .using('pet', 'pet.owner_id', 'person.id')
+      .whenMatched()
+      .thenDelete()
+      .returning('person.first_name')
+      .$parseResult(z.object({ id: z.number() })),
+  )
+}

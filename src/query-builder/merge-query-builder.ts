@@ -48,6 +48,12 @@ import type { CompiledQuery } from '../query-compiler/compiled-query.js'
 import { NOOP_QUERY_EXECUTOR } from '../query-executor/noop-query-executor.js'
 import type { QueryExecutor } from '../query-executor/query-executor.js'
 import type { AbortableQueryOptions } from '../util/abort.js'
+import type { StandardSchemaV1 } from '../util/standard-schema.js'
+import {
+  createRowSchemaExecutable,
+  type RowSchemaExecutable,
+  type ValidRowSchema,
+} from '../util/row-schema.js'
 import type { Insertable, Selectable, Updateable } from '../util/column-type.js'
 import type { Compilable } from '../util/compilable.js'
 import type {
@@ -876,6 +882,54 @@ export class WheneableMergeQueryBuilder<
     return new WheneableMergeQueryBuilder({
       ...this.#props,
     }) as any
+  }
+
+  /**
+   * Validates (and possibly transforms) each result row with a
+   * [Standard Schema](https://standardschema.dev) when the query is executed.
+   * The schema's output type becomes the result type.
+   *
+   * The schema's input type must be compatible with the query's output type.
+   * Narrowing is allowed, e.g. validating that a `string` column holds an
+   * application-side enum value.
+   *
+   * Throws an `AggregateError` with the schema's issues when a row fails
+   * validation. `executeTakeFirst` and `executeTakeFirstOrThrow` only validate
+   * the row they return.
+   *
+   * Only use this when you need runtime guarantees or transformations the type
+   * system cannot give you. Kysely's result types are already inferred from
+   * your queries.
+   *
+   * Must be the last call in the chain, before executing the query.
+   *
+   * ### Examples
+   *
+   * ```ts
+   * import * as z from 'zod'
+   *
+   * const persons = await db
+   *   .mergeInto('person')
+   *   .using('pet', 'pet.owner_id', 'person.id')
+   *   .whenMatched()
+   *   .thenDelete()
+   *   .returning(['person.id', 'person.gender'])
+   *   .$parseResult(
+   *     z.object({
+   *       id: z.number(),
+   *       gender: z.enum(['male', 'female', 'other']),
+   *     }),
+   *   )
+   *   .execute()
+   * ```
+   *
+   * @experimental This API is experimental and may change or be removed in any
+   * release. Please share feedback in https://github.com/kysely-org/kysely/issues/1856.
+   */
+  $parseResult<S extends StandardSchemaV1>(
+    rowSchema: S & ValidRowSchema<O, S>,
+  ): RowSchemaExecutable<StandardSchemaV1.InferOutput<S>> {
+    return createRowSchemaExecutable(this, rowSchema) as never
   }
 
   toOperationNode(): MergeQueryNode {

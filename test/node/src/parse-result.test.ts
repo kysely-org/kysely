@@ -171,5 +171,26 @@ for (const dialect of DIALECTS) {
         expect(persons).to.eql([{ first_name: 'Jennifer', gender: 'FEMALE' }])
       })
     }
+
+    if (sqlSpec === 'postgres') {
+      it('should parse merge returned rows', async () => {
+        const persons = await ctx.db
+          .mergeInto('pet')
+          .using('person', 'pet.owner_id', 'person.id')
+          .whenMatched()
+          .thenDelete()
+          .returning(['person.first_name', 'person.gender'])
+          .$parseResult(personSchema)
+          .execute()
+
+        expect(
+          persons.sort((a, b) => a.first_name.localeCompare(b.first_name)),
+        ).to.eql([
+          { first_name: 'Arnold', gender: 'MALE' },
+          { first_name: 'Jennifer', gender: 'FEMALE' },
+          { first_name: 'Sylvester', gender: 'MALE' },
+        ])
+      })
+    }
   })
 }

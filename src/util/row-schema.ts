@@ -41,10 +41,10 @@ export interface RowSchemaStreamable<R> {
   ): AsyncIterableIterator<R>
 }
 
-export function createRowSchemaQuery(
-  query: Executable<unknown> & Streamable<unknown>,
+export function createRowSchemaExecutable(
+  query: Executable<unknown>,
   rowSchema: StandardSchemaV1,
-): RowSchemaExecutable<unknown> & RowSchemaStreamable<unknown> {
+): RowSchemaExecutable<unknown> {
   return {
     async execute(options) {
       const rows = await query.execute(options)
@@ -65,6 +65,15 @@ export function createRowSchemaQuery(
 
       return parseRow(rowSchema, row, 0)
     },
+  }
+}
+
+export function createRowSchemaQuery(
+  query: Executable<unknown> & Streamable<unknown>,
+  rowSchema: StandardSchemaV1,
+): RowSchemaExecutable<unknown> & RowSchemaStreamable<unknown> {
+  return {
+    ...createRowSchemaExecutable(query, rowSchema),
 
     async *stream(chunkSizeOrOptions) {
       let index = 0
