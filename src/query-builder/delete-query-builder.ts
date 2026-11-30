@@ -82,8 +82,12 @@ import type {
   ExecuteTakeFirstOrThrowOptions,
 } from '../util/executable.js'
 import type { AbortableQueryOptions } from '../util/abort.js'
+import type {
+  AnyResultSchemaOptions,
+  ResultSchemaOptions,
+} from '../util/result-schema.js'
+import { parseResultRow, parseResultRows } from '../util/result-schema.js'
 import type { StandardSchemaV1 } from '../util/standard-schema.js'
-import { StandardSchemaV1Plugin } from '../plugin/standard-schema/standard-schema-plugin.js'
 
 export class DeleteQueryBuilder<DB, TB extends keyof DB, O>
   implements
@@ -1037,15 +1041,6 @@ export class DeleteQueryBuilder<DB, TB extends keyof DB, O>
   }
 
   /**
-   * TODO: ...
-   */
-  $parseResult<O2 extends Record<keyof O, unknown>>(
-    schema: StandardSchemaV1<O, O2>,
-  ): Executable<O2> & Streamable<O2> {
-    return this.withPlugin(new StandardSchemaV1Plugin(schema)) as never
-  }
-
-  /**
    * Returns a copy of this DeleteQueryBuilder instance with the given plugin installed.
    */
   withPlugin(plugin: KyselyPlugin): DeleteQueryBuilder<DB, TB, O> {
@@ -1069,7 +1064,23 @@ export class DeleteQueryBuilder<DB, TB extends keyof DB, O>
     )
   }
 
-  async execute(options?: AbortableQueryOptions): Promise<SimplifyResult<O>[]> {
+  execute<S extends StandardSchemaV1>(
+    options: AbortableQueryOptions & ResultSchemaOptions<O, S>,
+  ): Promise<StandardSchemaV1.InferOutput<S>[]>
+  execute(options?: AbortableQueryOptions): Promise<SimplifyResult<O>[]>
+  async execute(
+    options?: AbortableQueryOptions & AnyResultSchemaOptions,
+  ): Promise<unknown[]> {
+    const rows = await this.#execute(options)
+
+    return options?.resultSchema
+      ? parseResultRows(options.resultSchema, rows)
+      : rows
+  }
+
+  async #execute(
+    options?: AbortableQueryOptions,
+  ): Promise<SimplifyResult<O>[]> {
     const compiledQuery = this.compile()
 
     const result = await this.#props.executor.executeQuery<O>(
@@ -1090,19 +1101,35 @@ export class DeleteQueryBuilder<DB, TB extends keyof DB, O>
     return [new DeleteResult(result.numAffectedRows ?? BigInt(0)) as never]
   }
 
-  async executeTakeFirst(
+  executeTakeFirst<S extends StandardSchemaV1>(
+    options: AbortableQueryOptions & ResultSchemaOptions<O, S>,
+  ): Promise<StandardSchemaV1.InferOutput<S> | undefined>
+  executeTakeFirst(
     options?: AbortableQueryOptions,
-  ): Promise<SimplifySingleResult<O>> {
-    const [result] = await this.execute(options)
+  ): Promise<SimplifySingleResult<O>>
+  async executeTakeFirst(
+    options?: AbortableQueryOptions & AnyResultSchemaOptions,
+  ): Promise<unknown> {
+    const [result] = await this.#execute(options)
 
-    return result
+    return result !== undefined && options?.resultSchema
+      ? parseResultRow(options.resultSchema, result, 0)
+      : result
   }
 
-  async executeTakeFirstOrThrow(
-    errorConstructorOrOptions?:
+  executeTakeFirstOrThrow<S extends StandardSchemaV1>(
+    options: ExecuteTakeFirstOrThrowOptions & ResultSchemaOptions<O, S>,
+  ): Promise<StandardSchemaV1.InferOutput<S>>
+  executeTakeFirstOrThrow(
+    options?:
       | ExecuteTakeFirstOrThrowOptions
       | ExecuteTakeFirstOrThrowOptions['errorConstructor'],
-  ): Promise<SimplifyResult<O>> {
+  ): Promise<SimplifyResult<O>>
+  async executeTakeFirstOrThrow(
+    errorConstructorOrOptions?:
+      | (ExecuteTakeFirstOrThrowOptions & AnyResultSchemaOptions)
+      | ExecuteTakeFirstOrThrowOptions['errorConstructor'],
+  ): Promise<unknown> {
     if (typeof errorConstructorOrOptions === 'function') {
       errorConstructorOrOptions = {
         errorConstructor: errorConstructorOrOptions,
@@ -1125,9 +1152,16 @@ export class DeleteQueryBuilder<DB, TB extends keyof DB, O>
     return result as never
   }
 
-  async *stream(
+  stream<S extends StandardSchemaV1>(
+    options: StreamOptions & ResultSchemaOptions<O, S>,
+  ): AsyncIterableIterator<StandardSchemaV1.InferOutput<S>>
+  stream(
     chunkSizeOrOptions?: StreamOptions | StreamOptions['chunkSize'],
-  ): AsyncIterableIterator<O> {
+  ): AsyncIterableIterator<O>
+  async *stream(
+    chunkSizeOrOptions?:
+      (StreamOptions & AnyResultSchemaOptions) | StreamOptions['chunkSize'],
+  ): AsyncIterableIterator<unknown> {
     if (typeof chunkSizeOrOptions !== 'object') {
       chunkSizeOrOptions = {
         chunkSize: chunkSizeOrOptions,
@@ -1142,8 +1176,18 @@ export class DeleteQueryBuilder<DB, TB extends keyof DB, O>
       chunkSizeOrOptions,
     )
 
+    const { resultSchema } = chunkSizeOrOptions
+    let index = 0
+
     for await (const item of stream) {
-      yield* item.rows
+      if (!resultSchema) {
+        yield* item.rows
+        continue
+      }
+
+      for (const row of item.rows) {
+        yield await parseResultRow(resultSchema, row, index++)
+      }
     }
   }
 

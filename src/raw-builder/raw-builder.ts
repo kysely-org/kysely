@@ -17,6 +17,12 @@ import type {
 import { isOperationNodeSource } from '../operation-node/operation-node-source.js'
 import type { AbortableQueryOptions } from '../util/abort.js'
 import type { StreamOptions } from '../util/streamable.js'
+import type {
+  AnyResultSchemaOptions,
+  ResultSchemaOptions,
+} from '../util/result-schema.js'
+import { parseResultRow, parseResultRows } from '../util/result-schema.js'
+import type { StandardSchemaV1 } from '../util/standard-schema.js'
 
 /**
  * An instance of this class can be used to create raw SQL snippets or queries.
@@ -137,6 +143,10 @@ export interface RawBuilder<O> extends AliasableExpression<O> {
    * const result = await sql`select * from ${sql.table('person')}`.execute(db)
    * ```
    */
+  execute<S extends StandardSchemaV1>(
+    executorProvider: QueryExecutorProvider,
+    options: AbortableQueryOptions & ResultSchemaOptions<O, S>,
+  ): Promise<QueryResult<StandardSchemaV1.InferOutput<S>>>
   execute(
     executorProvider: QueryExecutorProvider,
     options?: AbortableQueryOptions,
@@ -145,6 +155,10 @@ export interface RawBuilder<O> extends AliasableExpression<O> {
   /**
    * Executes the raw query and streams the rows.
    */
+  stream<S extends StandardSchemaV1>(
+    executorProvider: QueryExecutorProvider,
+    options: StreamOptions & ResultSchemaOptions<O, S>,
+  ): AsyncIterableIterator<StandardSchemaV1.InferOutput<S>>
   stream(
     executorOrProvider: QueryExecutorProvider,
     options?: StreamOptions | StreamOptions['chunkSize'],
@@ -200,17 +214,30 @@ class RawBuilderImpl<O> implements RawBuilder<O> {
 
   async execute(
     executorProvider: QueryExecutorProvider,
-    options?: AbortableQueryOptions,
-  ): Promise<QueryResult<O>> {
+    options?: AbortableQueryOptions & AnyResultSchemaOptions,
+  ): Promise<QueryResult<any>> {
     const executor = this.#getExecutor(executorProvider)
 
-    return executor.executeQuery<O>(this.#compile(executor), options)
+    const result = await executor.executeQuery<O>(
+      this.#compile(executor),
+      options,
+    )
+
+    if (!options?.resultSchema) {
+      return result
+    }
+
+    return {
+      ...result,
+      rows: await parseResultRows(options.resultSchema, result.rows),
+    }
   }
 
   async *stream(
     executorProvider: QueryExecutorProvider,
-    chunkSizeOrOptions?: StreamOptions | StreamOptions['chunkSize'],
-  ): AsyncIterableIterator<O> {
+    chunkSizeOrOptions?:
+      (StreamOptions & AnyResultSchemaOptions) | StreamOptions['chunkSize'],
+  ): AsyncIterableIterator<any> {
     const executor = this.#getExecutor(executorProvider)
 
     if (typeof chunkSizeOrOptions !== 'object') {
@@ -225,8 +252,18 @@ class RawBuilderImpl<O> implements RawBuilder<O> {
       chunkSizeOrOptions,
     )
 
+    const { resultSchema } = chunkSizeOrOptions
+    let index = 0
+
     for await (const item of stream) {
-      yield* item.rows
+      if (!resultSchema) {
+        yield* item.rows
+        continue
+      }
+
+      for (const row of item.rows) {
+        yield await parseResultRow(resultSchema, row, index++)
+      }
     }
   }
 

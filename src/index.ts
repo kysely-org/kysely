@@ -247,6 +247,11 @@ export * from './util/compilable.js'
 export type * from './util/explainable.js'
 export type * from './util/streamable.js'
 export type * from './util/executable.js'
+export type { ResultSchemaOptions } from './util/result-schema.js'
+export type {
+  StandardSchemaV1,
+  StandardTypedV1,
+} from './util/standard-schema.js'
 export * from './util/log.js'
 export type {
   AnyAliasedColumn,
