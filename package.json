@@ -55,7 +55,7 @@
   },
   "sideEffects": false,
   "scripts": {
-    "clean": "rm -rf dist & rm -rf test/node/dist & rm -rf test/browser/bundle.js",
+    "clean": "rm -rf dist test/node/dist test/browser/bundle.js",
     "bench:ts": "pnpm run build && node --experimental-strip-types ./test/ts-benchmarks/index.ts",
     "test": "pnpm run build && pnpm run test:node:build && pnpm run test:node:run && pnpm run test:typings && pnpm run test:esmimports && pnpm run test:exports",
     "test:node:build": "tsc -p test/node",
