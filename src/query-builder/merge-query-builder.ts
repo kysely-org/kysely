@@ -48,12 +48,6 @@ import type { CompiledQuery } from '../query-compiler/compiled-query.js'
 import { NOOP_QUERY_EXECUTOR } from '../query-executor/noop-query-executor.js'
 import type { QueryExecutor } from '../query-executor/query-executor.js'
 import type { AbortableQueryOptions } from '../util/abort.js'
-import type {
-  AnyRowSchemaOptions,
-  RowSchemaOptions,
-} from '../util/row-schema.js'
-import { parseResultRow, parseResultRows } from '../util/row-schema.js'
-import type { StandardSchemaV1 } from '../util/standard-schema.js'
 import type { Insertable, Selectable, Updateable } from '../util/column-type.js'
 import type { Compilable } from '../util/compilable.js'
 import type {
@@ -898,21 +892,7 @@ export class WheneableMergeQueryBuilder<
     )
   }
 
-  execute<S extends StandardSchemaV1>(
-    options: AbortableQueryOptions & RowSchemaOptions<O, S>,
-  ): Promise<StandardSchemaV1.InferOutput<S>[]>
-  execute(options?: AbortableQueryOptions): Promise<SimplifyResult<O>[]>
-  async execute(
-    options?: AbortableQueryOptions & AnyRowSchemaOptions,
-  ): Promise<unknown[]> {
-    const rows = await this.#execute(options)
-
-    return options?.rowSchema ? parseResultRows(options.rowSchema, rows) : rows
-  }
-
-  async #execute(
-    options?: AbortableQueryOptions,
-  ): Promise<SimplifyResult<O>[]> {
+  async execute(options?: AbortableQueryOptions): Promise<SimplifyResult<O>[]> {
     const compiledQuery = this.compile()
 
     const result = await this.#props.executor.executeQuery<O>(
@@ -933,35 +913,19 @@ export class WheneableMergeQueryBuilder<
     return [new MergeResult(result.numAffectedRows) as never]
   }
 
-  executeTakeFirst<S extends StandardSchemaV1>(
-    options: AbortableQueryOptions & RowSchemaOptions<O, S>,
-  ): Promise<StandardSchemaV1.InferOutput<S> | undefined>
-  executeTakeFirst(
-    options?: AbortableQueryOptions,
-  ): Promise<SimplifySingleResult<O>>
   async executeTakeFirst(
-    options?: AbortableQueryOptions & AnyRowSchemaOptions,
-  ): Promise<unknown> {
-    const [result] = await this.#execute(options)
+    options?: AbortableQueryOptions,
+  ): Promise<SimplifySingleResult<O>> {
+    const [result] = await this.execute(options)
 
-    return result !== undefined && options?.rowSchema
-      ? parseResultRow(options.rowSchema, result, 0)
-      : result
+    return result
   }
 
-  executeTakeFirstOrThrow<S extends StandardSchemaV1>(
-    options: ExecuteTakeFirstOrThrowOptions & RowSchemaOptions<O, S>,
-  ): Promise<StandardSchemaV1.InferOutput<S>>
-  executeTakeFirstOrThrow(
-    options?:
-      | ExecuteTakeFirstOrThrowOptions
-      | ExecuteTakeFirstOrThrowOptions['errorConstructor'],
-  ): Promise<SimplifyResult<O>>
   async executeTakeFirstOrThrow(
     errorConstructorOrOptions?:
-      | (ExecuteTakeFirstOrThrowOptions & AnyRowSchemaOptions)
+      | ExecuteTakeFirstOrThrowOptions
       | ExecuteTakeFirstOrThrowOptions['errorConstructor'],
-  ): Promise<unknown> {
+  ): Promise<SimplifyResult<O>> {
     if (typeof errorConstructorOrOptions === 'function') {
       errorConstructorOrOptions = {
         errorConstructor: errorConstructorOrOptions,

@@ -46,6 +46,7 @@
       "types@<5.4": "./outdated-typescript.d.ts",
       "default": "./dist/index.js"
     },
+    "./experimental": "./dist/experimental/index.js",
     "./helpers/mssql": "./dist/helpers/mssql.js",
     "./helpers/mysql": "./dist/helpers/mysql.js",
     "./helpers/postgres": "./dist/helpers/postgres.js",

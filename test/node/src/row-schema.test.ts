@@ -1,5 +1,6 @@
 import * as z from 'zod'
-import { NoResultError, sql } from '../../../dist/index.js'
+import { NoResultError } from '../../../dist/index.js'
+import { withRowSchema } from '../../../dist/experimental/index.js'
 import {
   clearDatabase,
   destroyTest,
@@ -45,11 +46,13 @@ for (const dialect of DIALECTS) {
     })
 
     it('should parse rows in execute', async () => {
-      const persons = await ctx.db
-        .selectFrom('person')
-        .select(['first_name', 'gender'])
-        .orderBy('first_name')
-        .execute({ rowSchema: personSchema })
+      const persons = await withRowSchema(
+        ctx.db
+          .selectFrom('person')
+          .select(['first_name', 'gender'])
+          .orderBy('first_name'),
+        personSchema,
+      ).execute()
 
       expect(persons).to.eql([
         { first_name: 'Arnold', gender: 'MALE' },
@@ -59,11 +62,14 @@ for (const dialect of DIALECTS) {
     })
 
     it('should throw an AggregateError with the issues when a row fails parsing in execute', async () => {
-      const error = await ctx.db
-        .selectFrom('person')
-        .select(['first_name', 'gender'])
-        .orderBy('first_name')
-        .execute({ rowSchema: femaleSchema })
+      const error = await withRowSchema(
+        ctx.db
+          .selectFrom('person')
+          .select(['first_name', 'gender'])
+          .orderBy('first_name'),
+        femaleSchema,
+      )
+        .execute()
         .catch((error) => error)
 
       expect(error).to.be.instanceOf(AggregateError)
@@ -72,66 +78,67 @@ for (const dialect of DIALECTS) {
     })
 
     it('should parse only the first row in executeTakeFirst', async () => {
-      const person = await ctx.db
-        .selectFrom('person')
-        .select(['first_name', 'gender'])
-        .orderBy('first_name', 'desc')
-        .where('first_name', '!=', 'Sylvester')
-        .executeTakeFirst({ rowSchema: femaleSchema })
+      const person = await withRowSchema(
+        ctx.db
+          .selectFrom('person')
+          .select(['first_name', 'gender'])
+          .where('first_name', '!=', 'Sylvester')
+          .orderBy('first_name', 'desc'),
+        femaleSchema,
+      ).executeTakeFirst()
 
       expect(person).to.eql({ first_name: 'Jennifer', gender: 'female' })
     })
 
     it('should return undefined without parsing in executeTakeFirst when there are no rows', async () => {
-      const person = await ctx.db
-        .selectFrom('person')
-        .select(['first_name', 'gender'])
-        .where('first_name', '=', 'Nobody')
-        .executeTakeFirst({ rowSchema: femaleSchema })
+      const person = await withRowSchema(
+        ctx.db
+          .selectFrom('person')
+          .select(['first_name', 'gender'])
+          .where('first_name', '=', 'Nobody'),
+        femaleSchema,
+      ).executeTakeFirst()
 
       expect(person).to.equal(undefined)
     })
 
     it('should parse the first row in executeTakeFirstOrThrow', async () => {
-      const person = await ctx.db
-        .selectFrom('person')
-        .select(['first_name', 'gender'])
-        .where('first_name', '=', 'Arnold')
-        .executeTakeFirstOrThrow({ rowSchema: personSchema })
+      const person = await withRowSchema(
+        ctx.db
+          .selectFrom('person')
+          .select(['first_name', 'gender'])
+          .where('first_name', '=', 'Arnold'),
+        personSchema,
+      ).executeTakeFirstOrThrow()
 
       expect(person).to.eql({ first_name: 'Arnold', gender: 'MALE' })
     })
 
     it('should throw NoResultError in executeTakeFirstOrThrow when there are no rows', async () => {
-      const error = await ctx.db
-        .selectFrom('person')
-        .select(['first_name', 'gender'])
-        .where('first_name', '=', 'Nobody')
-        .executeTakeFirstOrThrow({ rowSchema: femaleSchema })
+      const error = await withRowSchema(
+        ctx.db
+          .selectFrom('person')
+          .select(['first_name', 'gender'])
+          .where('first_name', '=', 'Nobody'),
+        femaleSchema,
+      )
+        .executeTakeFirstOrThrow()
         .catch((error) => error)
 
       expect(error).to.be.instanceOf(NoResultError)
-    })
-
-    it('should parse rows in raw sql execute', async () => {
-      const result =
-        await sql`select first_name, gender from person where first_name = ${'Jennifer'}`.execute(
-          ctx.db,
-          { rowSchema: personSchema },
-        )
-
-      expect(result.rows).to.eql([{ first_name: 'Jennifer', gender: 'FEMALE' }])
     })
 
     if (variant !== 'pglite') {
       it('should parse rows in stream', async () => {
         const persons: unknown[] = []
 
-        for await (const person of ctx.db
-          .selectFrom('person')
-          .select(['first_name', 'gender'])
-          .orderBy('first_name')
-          .stream({ rowSchema: personSchema, chunkSize: 1 })) {
+        for await (const person of withRowSchema(
+          ctx.db
+            .selectFrom('person')
+            .select(['first_name', 'gender'])
+            .orderBy('first_name'),
+          personSchema,
+        ).stream(1)) {
           persons.push(person)
         }
 
@@ -146,11 +153,13 @@ for (const dialect of DIALECTS) {
         const persons: unknown[] = []
 
         const error = await (async () => {
-          for await (const person of ctx.db
-            .selectFrom('person')
-            .select(['first_name', 'gender'])
-            .orderBy('first_name', 'desc')
-            .stream({ rowSchema: femaleSchema, chunkSize: 1 })) {
+          for await (const person of withRowSchema(
+            ctx.db
+              .selectFrom('person')
+              .select(['first_name', 'gender'])
+              .orderBy('first_name', 'desc'),
+            femaleSchema,
+          ).stream(1)) {
             persons.push(person)
           }
         })().catch((error) => error)
@@ -163,11 +172,13 @@ for (const dialect of DIALECTS) {
 
     if (sqlSpec === 'postgres' || sqlSpec === 'sqlite') {
       it('should parse returned rows', async () => {
-        const persons = await ctx.db
-          .deleteFrom('person')
-          .where('first_name', '=', 'Jennifer')
-          .returning(['first_name', 'gender'])
-          .execute({ rowSchema: personSchema })
+        const persons = await withRowSchema(
+          ctx.db
+            .deleteFrom('person')
+            .where('first_name', '=', 'Jennifer')
+            .returning(['first_name', 'gender']),
+          personSchema,
+        ).execute()
 
         expect(persons).to.eql([{ first_name: 'Jennifer', gender: 'FEMALE' }])
       })

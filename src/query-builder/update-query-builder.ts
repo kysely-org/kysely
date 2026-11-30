@@ -88,12 +88,6 @@ import type {
   ExecuteTakeFirstOrThrowOptions,
 } from '../util/executable.js'
 import type { AbortableQueryOptions } from '../util/abort.js'
-import type {
-  AnyRowSchemaOptions,
-  RowSchemaOptions,
-} from '../util/row-schema.js'
-import { parseResultRow, parseResultRows } from '../util/row-schema.js'
-import type { StandardSchemaV1 } from '../util/standard-schema.js'
 
 export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
   implements
@@ -1156,21 +1150,7 @@ export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
     )
   }
 
-  execute<S extends StandardSchemaV1>(
-    options: AbortableQueryOptions & RowSchemaOptions<O, S>,
-  ): Promise<StandardSchemaV1.InferOutput<S>[]>
-  execute(options?: AbortableQueryOptions): Promise<SimplifyResult<O>[]>
-  async execute(
-    options?: AbortableQueryOptions & AnyRowSchemaOptions,
-  ): Promise<unknown[]> {
-    const rows = await this.#execute(options)
-
-    return options?.rowSchema ? parseResultRows(options.rowSchema, rows) : rows
-  }
-
-  async #execute(
-    options?: AbortableQueryOptions,
-  ): Promise<SimplifyResult<O>[]> {
+  async execute(options?: AbortableQueryOptions): Promise<SimplifyResult<O>[]> {
     const compiledQuery = this.compile()
 
     const result = await this.#props.executor.executeQuery<O>(
@@ -1196,35 +1176,19 @@ export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
     ]
   }
 
-  executeTakeFirst<S extends StandardSchemaV1>(
-    options: AbortableQueryOptions & RowSchemaOptions<O, S>,
-  ): Promise<StandardSchemaV1.InferOutput<S> | undefined>
-  executeTakeFirst(
-    options?: AbortableQueryOptions,
-  ): Promise<SimplifySingleResult<O>>
   async executeTakeFirst(
-    options?: AbortableQueryOptions & AnyRowSchemaOptions,
-  ): Promise<unknown> {
-    const [result] = await this.#execute(options)
+    options?: AbortableQueryOptions,
+  ): Promise<SimplifySingleResult<O>> {
+    const [result] = await this.execute(options)
 
-    return result !== undefined && options?.rowSchema
-      ? parseResultRow(options.rowSchema, result, 0)
-      : result
+    return result
   }
 
-  executeTakeFirstOrThrow<S extends StandardSchemaV1>(
-    options: ExecuteTakeFirstOrThrowOptions & RowSchemaOptions<O, S>,
-  ): Promise<StandardSchemaV1.InferOutput<S>>
-  executeTakeFirstOrThrow(
-    options?:
-      | ExecuteTakeFirstOrThrowOptions
-      | ExecuteTakeFirstOrThrowOptions['errorConstructor'],
-  ): Promise<SimplifyResult<O>>
   async executeTakeFirstOrThrow(
     errorConstructorOrOptions?:
-      | (ExecuteTakeFirstOrThrowOptions & AnyRowSchemaOptions)
+      | ExecuteTakeFirstOrThrowOptions
       | ExecuteTakeFirstOrThrowOptions['errorConstructor'],
-  ): Promise<unknown> {
+  ): Promise<SimplifyResult<O>> {
     if (typeof errorConstructorOrOptions === 'function') {
       errorConstructorOrOptions = {
         errorConstructor: errorConstructorOrOptions,
@@ -1247,16 +1211,9 @@ export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
     return result as never
   }
 
-  stream<S extends StandardSchemaV1>(
-    options: StreamOptions & RowSchemaOptions<O, S>,
-  ): AsyncIterableIterator<StandardSchemaV1.InferOutput<S>>
-  stream(
-    chunkSizeOrOptions?: StreamOptions | StreamOptions['chunkSize'],
-  ): AsyncIterableIterator<O>
   async *stream(
-    chunkSizeOrOptions?:
-      (StreamOptions & AnyRowSchemaOptions) | StreamOptions['chunkSize'],
-  ): AsyncIterableIterator<unknown> {
+    chunkSizeOrOptions?: StreamOptions | StreamOptions['chunkSize'],
+  ): AsyncIterableIterator<O> {
     if (typeof chunkSizeOrOptions !== 'object') {
       chunkSizeOrOptions = {
         chunkSize: chunkSizeOrOptions,
@@ -1271,18 +1228,8 @@ export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
       chunkSizeOrOptions,
     )
 
-    const { rowSchema } = chunkSizeOrOptions
-    let index = 0
-
     for await (const item of stream) {
-      if (!rowSchema) {
-        yield* item.rows
-        continue
-      }
-
-      for (const row of item.rows) {
-        yield await parseResultRow(rowSchema, row, index++)
-      }
+      yield* item.rows
     }
   }
 

@@ -1,6 +1,4 @@
 import type { AbortableOperationOptions } from './abort.js'
-import type { RowSchemaOptions } from './row-schema.js'
-import type { StandardSchemaV1 } from './standard-schema.js'
 
 export interface Streamable<O> {
   /**
@@ -29,9 +27,6 @@ export interface Streamable<O> {
    * }
    * ```
    */
-  stream<S extends StandardSchemaV1>(
-    options: StreamOptions & RowSchemaOptions<O, S>,
-  ): AsyncIterableIterator<StandardSchemaV1.InferOutput<S>>
   stream(
     chunkSizeOrOptions?: StreamOptions | StreamOptions['chunkSize'],
   ): AsyncIterableIterator<O>

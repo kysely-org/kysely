@@ -7,6 +7,7 @@
     "@electric-sql/pglite": "npm:@electric-sql/pglite",
     "better-sqlite3": "npm:better-sqlite3",
     "kysely": "./dist",
+    "kysely/experimental": "./dist/experimental/index.js",
     "kysely/helpers/mssql": "./dist/helpers/mssql.js",
     "kysely/helpers/mysql": "./dist/helpers/mysql.js",
     "kysely/helpers/postgres": "./dist/helpers/postgres.js",
