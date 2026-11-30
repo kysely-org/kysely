@@ -74,7 +74,7 @@ export interface ReadonlyKysely<DB>
    * Similar to {@link Kysely.executeQuery} but read-only.
    */
   executeQuery<R>(
-    query: ReadonlyCompiledQuery<R> | SelectQueryBuilder<DB, any, R>,
+    query: ReadonlyCompiledQuery<R> | SelectQueryBuilder<any, any, R>,
     options?: AbortableQueryOptions,
   ): Promise<ReadonlyQueryResult<R>>
 
