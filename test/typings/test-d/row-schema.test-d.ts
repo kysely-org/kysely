@@ -22,20 +22,18 @@ async function testSelect(db: Kysely<Database>) {
     .selectFrom('person')
     .select(['id', 'first_name', 'gender', 'modified_at'])
 
-  expectType<ParsedPerson[]>(
-    await query.execute({ resultSchema: personSchema }),
-  )
+  expectType<ParsedPerson[]>(await query.execute({ rowSchema: personSchema }))
 
   expectType<ParsedPerson | undefined>(
-    await query.executeTakeFirst({ resultSchema: personSchema }),
+    await query.executeTakeFirst({ rowSchema: personSchema }),
   )
 
   expectType<ParsedPerson>(
-    await query.executeTakeFirstOrThrow({ resultSchema: personSchema }),
+    await query.executeTakeFirstOrThrow({ rowSchema: personSchema }),
   )
 
   for await (const row of query.stream({
-    resultSchema: personSchema,
+    rowSchema: personSchema,
     chunkSize: 10,
   })) {
     expectType<ParsedPerson>(row)
@@ -55,7 +53,7 @@ async function testSelectExtraColumns(db: Kysely<Database>) {
   const rows = await db
     .selectFrom('person')
     .selectAll()
-    .execute({ resultSchema: z.object({ id: z.number() }) })
+    .execute({ rowSchema: z.object({ id: z.number() }) })
 
   expectType<{ id: number }[]>(rows)
 }
@@ -65,7 +63,7 @@ async function testSelectOptionalSchemaKey(db: Kysely<Database>) {
     .selectFrom('person')
     .select('id')
     .execute({
-      resultSchema: z.object({
+      rowSchema: z.object({
         id: z.number(),
         nickname: z.string().optional(),
       }),
@@ -76,10 +74,7 @@ async function testSelectOptionalSchemaKey(db: Kysely<Database>) {
 
 async function testSelectMissingColumn(db: Kysely<Database>) {
   expectError(
-    db
-      .selectFrom('person')
-      .select('id')
-      .execute({ resultSchema: personSchema }),
+    db.selectFrom('person').select('id').execute({ rowSchema: personSchema }),
   )
 }
 
@@ -89,7 +84,7 @@ async function testSelectIncompatibleColumn(db: Kysely<Database>) {
       .selectFrom('person')
       .select(['id', 'first_name'])
       .execute({
-        resultSchema: z.object({ id: z.string(), first_name: z.string() }),
+        rowSchema: z.object({ id: z.string(), first_name: z.string() }),
       }),
   )
 }
@@ -102,7 +97,7 @@ async function testWrites(db: Kysely<Database>) {
       .insertInto('person')
       .values({ first_name: 'Jennifer', age: 42, gender: 'female' })
       .returning('id')
-      .executeTakeFirstOrThrow({ resultSchema: schema }),
+      .executeTakeFirstOrThrow({ rowSchema: schema }),
   )
 
   expectType<{ id: string }[]>(
@@ -110,14 +105,14 @@ async function testWrites(db: Kysely<Database>) {
       .updateTable('person')
       .set({ age: 43 })
       .returning('id')
-      .execute({ resultSchema: schema }),
+      .execute({ rowSchema: schema }),
   )
 
   expectType<{ id: string } | undefined>(
     await db
       .deleteFrom('person')
       .returning('id')
-      .executeTakeFirst({ resultSchema: schema }),
+      .executeTakeFirst({ rowSchema: schema }),
   )
 
   expectType<{ id: string }[]>(
@@ -127,14 +122,14 @@ async function testWrites(db: Kysely<Database>) {
       .whenMatched()
       .thenDelete()
       .returning('person.id')
-      .execute({ resultSchema: schema }),
+      .execute({ rowSchema: schema }),
   )
 
   expectError(
     db
       .deleteFrom('person')
       .returning('first_name')
-      .execute({ resultSchema: schema }),
+      .execute({ rowSchema: schema }),
   )
 }
 
@@ -142,18 +137,18 @@ async function testRaw(db: Kysely<Database>) {
   const schema = z.object({ id: z.number() })
 
   expectType<QueryResult<{ id: number }>>(
-    await sql`select id from person`.execute(db, { resultSchema: schema }),
+    await sql`select id from person`.execute(db, { rowSchema: schema }),
   )
 
   for await (const row of sql`select id from person`.stream(db, {
-    resultSchema: schema,
+    rowSchema: schema,
   })) {
     expectType<{ id: number }>(row)
   }
 
   expectError(
     sql<{ id: string }>`select id from person`.execute(db, {
-      resultSchema: schema,
+      rowSchema: schema,
     }),
   )
 }

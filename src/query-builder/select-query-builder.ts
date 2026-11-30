@@ -89,10 +89,10 @@ import type {
 } from '../util/executable.js'
 import type { AbortableQueryOptions } from '../util/abort.js'
 import type {
-  AnyResultSchemaOptions,
-  ResultSchemaOptions,
-} from '../util/result-schema.js'
-import { parseResultRow, parseResultRows } from '../util/result-schema.js'
+  AnyRowSchemaOptions,
+  RowSchemaOptions,
+} from '../util/row-schema.js'
+import { parseResultRow, parseResultRows } from '../util/row-schema.js'
 import type { StandardSchemaV1 } from '../util/standard-schema.js'
 
 export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
@@ -2130,21 +2130,21 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
   compile(): CompiledQuery<Simplify<O>>
 
   execute<S extends StandardSchemaV1>(
-    options: AbortableQueryOptions & ResultSchemaOptions<O, S>,
+    options: AbortableQueryOptions & RowSchemaOptions<O, S>,
   ): Promise<StandardSchemaV1.InferOutput<S>[]>
   execute(
     options?: AbortableQueryOptions,
   ): Promise<NonNullable<SimplifyResult<O>>[]>
 
   executeTakeFirst<S extends StandardSchemaV1>(
-    options: AbortableQueryOptions & ResultSchemaOptions<O, S>,
+    options: AbortableQueryOptions & RowSchemaOptions<O, S>,
   ): Promise<StandardSchemaV1.InferOutput<S> | undefined>
   executeTakeFirst(
     options?: AbortableQueryOptions,
   ): Promise<SimplifySingleResult<O>>
 
   executeTakeFirstOrThrow<S extends StandardSchemaV1>(
-    options: ExecuteTakeFirstOrThrowOptions & ResultSchemaOptions<O, S>,
+    options: ExecuteTakeFirstOrThrowOptions & RowSchemaOptions<O, S>,
   ): Promise<StandardSchemaV1.InferOutput<S>>
   executeTakeFirstOrThrow(
     options?:
@@ -2153,7 +2153,7 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
   ): Promise<SimplifyResult<O>>
 
   stream<S extends StandardSchemaV1>(
-    options: StreamOptions & ResultSchemaOptions<O, S>,
+    options: StreamOptions & RowSchemaOptions<O, S>,
   ): AsyncIterableIterator<StandardSchemaV1.InferOutput<S>>
   stream(
     chunkSizeOrOptions?: StreamOptions | StreamOptions['chunkSize'],
@@ -2665,17 +2665,15 @@ class SelectQueryBuilderImpl<
   }
 
   execute<S extends StandardSchemaV1>(
-    options: AbortableQueryOptions & ResultSchemaOptions<O, S>,
+    options: AbortableQueryOptions & RowSchemaOptions<O, S>,
   ): Promise<StandardSchemaV1.InferOutput<S>[]>
   execute(options?: AbortableQueryOptions): Promise<SimplifyResult<O>[]>
   async execute(
-    options?: AbortableQueryOptions & AnyResultSchemaOptions,
+    options?: AbortableQueryOptions & AnyRowSchemaOptions,
   ): Promise<unknown[]> {
     const rows = await this.#execute(options)
 
-    return options?.resultSchema
-      ? parseResultRows(options.resultSchema, rows)
-      : rows
+    return options?.rowSchema ? parseResultRows(options.rowSchema, rows) : rows
   }
 
   async #execute(
@@ -2692,23 +2690,23 @@ class SelectQueryBuilderImpl<
   }
 
   executeTakeFirst<S extends StandardSchemaV1>(
-    options: AbortableQueryOptions & ResultSchemaOptions<O, S>,
+    options: AbortableQueryOptions & RowSchemaOptions<O, S>,
   ): Promise<StandardSchemaV1.InferOutput<S> | undefined>
   executeTakeFirst(
     options?: AbortableQueryOptions,
   ): Promise<SimplifySingleResult<O>>
   async executeTakeFirst(
-    options?: AbortableQueryOptions & AnyResultSchemaOptions,
+    options?: AbortableQueryOptions & AnyRowSchemaOptions,
   ): Promise<unknown> {
     const [result] = await this.#execute(options)
 
-    return result !== undefined && options?.resultSchema
-      ? parseResultRow(options.resultSchema, result, 0)
+    return result !== undefined && options?.rowSchema
+      ? parseResultRow(options.rowSchema, result, 0)
       : result
   }
 
   executeTakeFirstOrThrow<S extends StandardSchemaV1>(
-    options: ExecuteTakeFirstOrThrowOptions & ResultSchemaOptions<O, S>,
+    options: ExecuteTakeFirstOrThrowOptions & RowSchemaOptions<O, S>,
   ): Promise<StandardSchemaV1.InferOutput<S>>
   executeTakeFirstOrThrow(
     options?:
@@ -2717,7 +2715,7 @@ class SelectQueryBuilderImpl<
   ): Promise<SimplifyResult<O>>
   async executeTakeFirstOrThrow(
     errorConstructorOrOptions?:
-      | (ExecuteTakeFirstOrThrowOptions & AnyResultSchemaOptions)
+      | (ExecuteTakeFirstOrThrowOptions & AnyRowSchemaOptions)
       | ExecuteTakeFirstOrThrowOptions['errorConstructor'],
   ): Promise<unknown> {
     if (typeof errorConstructorOrOptions === 'function') {
@@ -2743,14 +2741,14 @@ class SelectQueryBuilderImpl<
   }
 
   stream<S extends StandardSchemaV1>(
-    options: StreamOptions & ResultSchemaOptions<O, S>,
+    options: StreamOptions & RowSchemaOptions<O, S>,
   ): AsyncIterableIterator<StandardSchemaV1.InferOutput<S>>
   stream(
     chunkSizeOrOptions?: StreamOptions | StreamOptions['chunkSize'],
   ): AsyncIterableIterator<O>
   async *stream(
     chunkSizeOrOptions?:
-      (StreamOptions & AnyResultSchemaOptions) | StreamOptions['chunkSize'],
+      (StreamOptions & AnyRowSchemaOptions) | StreamOptions['chunkSize'],
   ): AsyncIterableIterator<unknown> {
     if (typeof chunkSizeOrOptions !== 'object') {
       chunkSizeOrOptions = {
@@ -2766,17 +2764,17 @@ class SelectQueryBuilderImpl<
       chunkSizeOrOptions,
     )
 
-    const { resultSchema } = chunkSizeOrOptions
+    const { rowSchema } = chunkSizeOrOptions
     let index = 0
 
     for await (const item of stream) {
-      if (!resultSchema) {
+      if (!rowSchema) {
         yield* item.rows
         continue
       }
 
       for (const row of item.rows) {
-        yield await parseResultRow(resultSchema, row, index++)
+        yield await parseResultRow(rowSchema, row, index++)
       }
     }
   }

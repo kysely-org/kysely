@@ -1,7 +1,7 @@
 import type { StandardSchemaV1 } from './standard-schema.js'
 import type { KyselyTypeError } from './type-error.js'
 
-export interface ResultSchemaOptions<O, S extends StandardSchemaV1> {
+export interface RowSchemaOptions<O, S extends StandardSchemaV1> {
   /**
    * A [Standard Schema](https://standardschema.dev) that each result row is
    * validated (and possibly transformed) with before it's returned. The
@@ -33,31 +33,31 @@ export interface ResultSchemaOptions<O, S extends StandardSchemaV1> {
    *   .selectFrom('person')
    *   .select(['id', 'gender', 'has_pets'])
    *   .where('gender', 'is not', null)
-   *   .execute({ resultSchema: personSchema })
+   *   .execute({ rowSchema: personSchema })
    * ```
    */
-  readonly resultSchema: S & ValidResultSchema<O, S>
+  readonly rowSchema: S & ValidRowSchema<O, S>
 }
 
-export interface AnyResultSchemaOptions {
-  readonly resultSchema?: StandardSchemaV1 | undefined
+export interface AnyRowSchemaOptions {
+  readonly rowSchema?: StandardSchemaV1 | undefined
 }
 
-type ValidResultSchema<O, S extends StandardSchemaV1> = [O] extends [
+type ValidRowSchema<O, S extends StandardSchemaV1> = [O] extends [
   StandardSchemaV1.InferInput<S>,
 ]
   ? unknown
   : unknown extends O
     ? unknown
-    : [ResultSchemaMismatch<O, StandardSchemaV1.InferInput<S>>] extends [never]
+    : [RowSchemaMismatch<O, StandardSchemaV1.InferInput<S>>] extends [never]
       ? unknown
-      : KyselyTypeError<`resultSchema's input type is incompatible with the query's output type at key: ${ResultSchemaMismatch<
+      : KyselyTypeError<`rowSchema's input type is incompatible with the query's output type at key: ${RowSchemaMismatch<
           O,
           StandardSchemaV1.InferInput<S>
         > &
           string}`>
 
-type ResultSchemaMismatch<O, I> = unknown extends I
+type RowSchemaMismatch<O, I> = unknown extends I
   ? never
   : {
       [K in keyof I]-?: K extends keyof O

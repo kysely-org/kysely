@@ -1,7 +1,7 @@
 import type { QueryNode } from '../operation-node/query-node.js'
 import type { NoResultErrorConstructor } from '../query-builder/no-result-error.js'
 import type { AbortableQueryOptions } from './abort.js'
-import type { ResultSchemaOptions } from './result-schema.js'
+import type { RowSchemaOptions } from './row-schema.js'
 import type { StandardSchemaV1 } from './standard-schema.js'
 import type { SimplifyResult, SimplifySingleResult } from './type-utils.js'
 
@@ -12,7 +12,7 @@ export interface Executable<O> {
    * Also see the {@link executeTakeFirst} and {@link executeTakeFirstOrThrow} methods.
    */
   execute<S extends StandardSchemaV1>(
-    options: AbortableQueryOptions & ResultSchemaOptions<O, S>,
+    options: AbortableQueryOptions & RowSchemaOptions<O, S>,
   ): Promise<StandardSchemaV1.InferOutput<S>[]>
   execute(options?: AbortableQueryOptions): Promise<SimplifyResult<O>[]>
 
@@ -21,7 +21,7 @@ export interface Executable<O> {
    * the query returned no result.
    */
   executeTakeFirst<S extends StandardSchemaV1>(
-    options: AbortableQueryOptions & ResultSchemaOptions<O, S>,
+    options: AbortableQueryOptions & RowSchemaOptions<O, S>,
   ): Promise<StandardSchemaV1.InferOutput<S> | undefined>
   executeTakeFirst(
     options?: AbortableQueryOptions,
@@ -36,7 +36,7 @@ export interface Executable<O> {
    * error.
    */
   executeTakeFirstOrThrow<S extends StandardSchemaV1>(
-    options: ExecuteTakeFirstOrThrowOptions & ResultSchemaOptions<O, S>,
+    options: ExecuteTakeFirstOrThrowOptions & RowSchemaOptions<O, S>,
   ): Promise<StandardSchemaV1.InferOutput<S>>
   executeTakeFirstOrThrow(
     options?:

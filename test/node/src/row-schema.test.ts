@@ -25,7 +25,7 @@ const femaleSchema = z.object({
 for (const dialect of DIALECTS) {
   const { sqlSpec, variant } = dialect
 
-  describe(`${variant}: result schema`, () => {
+  describe(`${variant}: row schema`, () => {
     let ctx: TestContext
 
     before(async function () {
@@ -49,7 +49,7 @@ for (const dialect of DIALECTS) {
         .selectFrom('person')
         .select(['first_name', 'gender'])
         .orderBy('first_name')
-        .execute({ resultSchema: personSchema })
+        .execute({ rowSchema: personSchema })
 
       expect(persons).to.eql([
         { first_name: 'Arnold', gender: 'MALE' },
@@ -63,7 +63,7 @@ for (const dialect of DIALECTS) {
         .selectFrom('person')
         .select(['first_name', 'gender'])
         .orderBy('first_name')
-        .execute({ resultSchema: femaleSchema })
+        .execute({ rowSchema: femaleSchema })
         .catch((error) => error)
 
       expect(error).to.be.instanceOf(AggregateError)
@@ -77,7 +77,7 @@ for (const dialect of DIALECTS) {
         .select(['first_name', 'gender'])
         .orderBy('first_name', 'desc')
         .where('first_name', '!=', 'Sylvester')
-        .executeTakeFirst({ resultSchema: femaleSchema })
+        .executeTakeFirst({ rowSchema: femaleSchema })
 
       expect(person).to.eql({ first_name: 'Jennifer', gender: 'female' })
     })
@@ -87,7 +87,7 @@ for (const dialect of DIALECTS) {
         .selectFrom('person')
         .select(['first_name', 'gender'])
         .where('first_name', '=', 'Nobody')
-        .executeTakeFirst({ resultSchema: femaleSchema })
+        .executeTakeFirst({ rowSchema: femaleSchema })
 
       expect(person).to.equal(undefined)
     })
@@ -97,7 +97,7 @@ for (const dialect of DIALECTS) {
         .selectFrom('person')
         .select(['first_name', 'gender'])
         .where('first_name', '=', 'Arnold')
-        .executeTakeFirstOrThrow({ resultSchema: personSchema })
+        .executeTakeFirstOrThrow({ rowSchema: personSchema })
 
       expect(person).to.eql({ first_name: 'Arnold', gender: 'MALE' })
     })
@@ -107,7 +107,7 @@ for (const dialect of DIALECTS) {
         .selectFrom('person')
         .select(['first_name', 'gender'])
         .where('first_name', '=', 'Nobody')
-        .executeTakeFirstOrThrow({ resultSchema: femaleSchema })
+        .executeTakeFirstOrThrow({ rowSchema: femaleSchema })
         .catch((error) => error)
 
       expect(error).to.be.instanceOf(NoResultError)
@@ -117,7 +117,7 @@ for (const dialect of DIALECTS) {
       const result =
         await sql`select first_name, gender from person where first_name = ${'Jennifer'}`.execute(
           ctx.db,
-          { resultSchema: personSchema },
+          { rowSchema: personSchema },
         )
 
       expect(result.rows).to.eql([{ first_name: 'Jennifer', gender: 'FEMALE' }])
@@ -131,7 +131,7 @@ for (const dialect of DIALECTS) {
           .selectFrom('person')
           .select(['first_name', 'gender'])
           .orderBy('first_name')
-          .stream({ resultSchema: personSchema, chunkSize: 1 })) {
+          .stream({ rowSchema: personSchema, chunkSize: 1 })) {
           persons.push(person)
         }
 
@@ -150,7 +150,7 @@ for (const dialect of DIALECTS) {
             .selectFrom('person')
             .select(['first_name', 'gender'])
             .orderBy('first_name', 'desc')
-            .stream({ resultSchema: femaleSchema, chunkSize: 1 })) {
+            .stream({ rowSchema: femaleSchema, chunkSize: 1 })) {
             persons.push(person)
           }
         })().catch((error) => error)
@@ -167,7 +167,7 @@ for (const dialect of DIALECTS) {
           .deleteFrom('person')
           .where('first_name', '=', 'Jennifer')
           .returning(['first_name', 'gender'])
-          .execute({ resultSchema: personSchema })
+          .execute({ rowSchema: personSchema })
 
         expect(persons).to.eql([{ first_name: 'Jennifer', gender: 'FEMALE' }])
       })
