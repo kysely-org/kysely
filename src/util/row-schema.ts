@@ -103,15 +103,21 @@ type RowSchemaMismatch<O, I> = unknown extends I
   ? never
   : {
       [K in keyof I]-?: K extends keyof O
-        ? [O[K]] extends [I[K]]
-          ? never
-          : [I[K]] extends [O[K]]
-            ? never
-            : K
+        ? {} extends Pick<I, K>
+          ? IncomparableKey<O[K], I[K], K>
+          : {} extends Pick<O, K>
+            ? K
+            : IncomparableKey<O[K], I[K], K>
         : {} extends Pick<I, K>
           ? never
           : K
     }[keyof I]
+
+type IncomparableKey<A, B, K> = [A] extends [B]
+  ? never
+  : [B] extends [A]
+    ? never
+    : K
 
 async function parseRow(
   rowSchema: StandardSchemaV1,

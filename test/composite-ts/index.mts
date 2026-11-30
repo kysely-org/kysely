@@ -33,3 +33,22 @@ export function fizz(db: Kysely<DB>) {
     (db) => db.selectFrom('MyTable').selectAll(),
   )
 }
+
+interface MyColumnSchema {
+  readonly '~standard': {
+    readonly version: 1
+    readonly vendor: string
+    readonly validate: (value: unknown) => {
+      readonly value: { myColumn: Date }
+      readonly issues?: undefined
+    }
+    readonly types?: {
+      readonly input: { myColumn: string }
+      readonly output: { myColumn: Date }
+    }
+  }
+}
+
+export function buzz(db: Kysely<DB>, schema: MyColumnSchema) {
+  return db.selectFrom('MyTable').select('myColumn').$parseResult(schema) // <----- needs RowSchemaExecutable & RowSchemaStreamable
+}

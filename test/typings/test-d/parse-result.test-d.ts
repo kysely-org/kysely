@@ -153,3 +153,22 @@ async function testMerge(db: Kysely<Database>) {
       .$parseResult(z.object({ id: z.number() })),
   )
 }
+
+async function testConditionalSelect(db: Kysely<Database>, condition: boolean) {
+  const query = db
+    .selectFrom('person')
+    .select('id')
+    .$if(condition, (qb) => qb.select('first_name'))
+
+  expectType<{ id: number; first_name?: string | undefined }[]>(
+    await query
+      .$parseResult(
+        z.object({ id: z.number(), first_name: z.string().optional() }),
+      )
+      .execute(),
+  )
+
+  expectError(
+    query.$parseResult(z.object({ id: z.number(), first_name: z.string() })),
+  )
+}
