@@ -146,6 +146,14 @@ export const quotes: QuoteProps[] = [
     text: 'kysely > drizzle',
   },
   {
+    authorName: 'Pedro Martins',
+    authorTitle: 'Indie Hacker',
+    avatar: 'pedro',
+    date: 'Apr 2026',
+    link: 'https://x.com/nikuscs/status/2047820452656001056',
+    text: 'Kysely is such an underrated library, coming from Laravel and having tried Drizzle ( Prisma has no place sorry 😔) i can say this has been my obvious pick for any TS projects. Its not a ORM, its typesfe, it just works, its simple! Cant recommend enough! 💅',
+  },
+  {
     authorName: 'Gal Schlezinger',
     authorTitle: 'fnm creator, Vercel SWE',
     avatar: 'gal',
