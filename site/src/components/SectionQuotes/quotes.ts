@@ -251,7 +251,7 @@ export const quotes: QuoteProps[] = [
   },
   {
     authorName: 'Alberto "gimenete" Gimeno',
-    authorTitle: 'Stripe SWE, Ex-GitHub',
+    authorTitle: 'GitHub Principal Design Engineer',
     avatar: 'alberto',
     date: 'May 2023',
     link: 'https://x.com/gimenete/status/1653121152854765569',
