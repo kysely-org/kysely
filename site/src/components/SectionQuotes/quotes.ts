@@ -123,7 +123,7 @@ export const quotes: QuoteProps[] = [
   },
   {
     authorName: 'Kevin "Egoist"',
-    authorTitle: 'tsup creator, ChatWise founder',
+    authorTitle: 'tsup creator',
     avatar: 'egoist',
     date: 'Dec 2024',
     link: 'https://x.com/localhost_5173/status/1863495153325130032',
