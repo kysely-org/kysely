@@ -1,4 +1,7 @@
-import { StandardSchemaV1Plugin } from '../plugin/standard-schema/standard-schema-plugin.js'
+import {
+  StandardSchemaV1Plugin,
+  type ValidRowSchema,
+} from '../plugin/standard-schema/standard-schema-plugin.js'
 import { AliasNode } from '../operation-node/alias-node.js'
 import type { CompiledQuery } from '../query-compiler/compiled-query.js'
 import { SelectModifierNode } from '../operation-node/select-modifier-node.js'
@@ -90,7 +93,6 @@ import type {
 } from '../util/executable.js'
 import type { AbortableQueryOptions } from '../util/abort.js'
 import type { StandardSchemaV1 } from '../util/standard-schema.js'
-import type { ValidRowSchema } from '../util/row-schema.js'
 
 export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
   extends

@@ -1,5 +1,6 @@
 import type { QueryResult } from '../../driver/database-connection.js'
 import type { StandardSchemaV1 } from '../../util/standard-schema.js'
+import type { KyselyTypeError } from '../../util/type-error.js'
 import type { UnknownRow } from '../../util/type-utils.js'
 import type {
   KyselyPlugin,
@@ -55,3 +56,37 @@ function formatIssue({ message, path }: StandardSchemaV1.Issue): string {
     .map(String)
     .join('->')}`
 }
+
+export type ValidRowSchema<O, S extends StandardSchemaV1> = [O] extends [
+  StandardSchemaV1.InferInput<S>,
+]
+  ? unknown
+  : unknown extends O
+    ? unknown
+    : [RowSchemaMismatch<O, StandardSchemaV1.InferInput<S>>] extends [never]
+      ? unknown
+      : KyselyTypeError<`rowSchema's input type is incompatible with the query's output type at key: ${RowSchemaMismatch<
+          O,
+          StandardSchemaV1.InferInput<S>
+        > &
+          string}`>
+
+type RowSchemaMismatch<O, I> = unknown extends I
+  ? never
+  : {
+      [K in keyof I]-?: K extends keyof O
+        ? {} extends Pick<I, K>
+          ? IncomparableKey<O[K], I[K], K>
+          : {} extends Pick<O, K>
+            ? K
+            : IncomparableKey<O[K], I[K], K>
+        : {} extends Pick<I, K>
+          ? never
+          : K
+    }[keyof I]
+
+type IncomparableKey<A, B, K> = [A] extends [B]
+  ? never
+  : [B] extends [A]
+    ? never
+    : K

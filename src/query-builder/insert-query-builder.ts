@@ -1,4 +1,7 @@
-import { StandardSchemaV1Plugin } from '../plugin/standard-schema/standard-schema-plugin.js'
+import {
+  StandardSchemaV1Plugin,
+  type ValidRowSchema,
+} from '../plugin/standard-schema/standard-schema-plugin.js'
 import type { OperationNodeSource } from '../operation-node/operation-node-source.js'
 import type { CompiledQuery } from '../query-compiler/compiled-query.js'
 import {
@@ -69,7 +72,6 @@ import type {
 } from '../util/executable.js'
 import type { AbortableQueryOptions } from '../util/abort.js'
 import type { StandardSchemaV1 } from '../util/standard-schema.js'
-import type { ValidRowSchema } from '../util/row-schema.js'
 
 export class InsertQueryBuilder<DB, TB extends keyof DB, out O>
   implements
