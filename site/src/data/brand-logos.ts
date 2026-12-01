@@ -355,6 +355,13 @@ export const brandLogos: Record<string, BrandLogo> = {
     viewBox: '0 0 225 300',
     id: 'replicas',
   },
+  // roboticsplus.co.nz RP_Logo_AW_Icon_RGB_BLK_300dpi.png (raster only),
+  // rebuilt from its 500px grid of half-discs, triangles and a square.
+  'Robotics Plus': {
+    label: 'Robotics Plus',
+    viewBox: '0 0 8 4',
+    id: 'robotics-plus',
+  },
   'ROOST Coop': {
     label: 'ROOST',
     viewBox: '0 0 156 48',

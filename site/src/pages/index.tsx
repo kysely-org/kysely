@@ -418,6 +418,7 @@ const LOGO_WITH_NAME = new Set([
   'PubPub Platform',
   'Remnawave',
   'Replicas',
+  'Robotics Plus',
   'StudioCMS',
   'Supabase Lite',
   'Tamery',

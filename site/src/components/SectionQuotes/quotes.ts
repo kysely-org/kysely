@@ -58,6 +58,14 @@ export const quotes: QuoteProps[] = [
     text: 'We are using Kysely for some of our more complex queries in Cal.com where we needed more control of the sql generated.',
   },
   {
+    authorName: 'Matt Demler',
+    authorTitle: 'Robotics Plus Senior SWE',
+    avatar: 'mattdemler',
+    date: 'Mar 2025',
+    link: 'https://github.com/drizzle-team/drizzle-orm/discussions/1339#discussioncomment-12634325',
+    text: "Kysely was mentioned by another commenter. We've gone with that and it's amazing so far. It's not an ORM per se, more an abstraction layer over SQL, but has all the expected features of up & down migrations.",
+  },
+  {
     authorName: 'Yusuke "yusukebe" Wada',
     authorTitle: 'Hono creator, Cloudflare DevRel',
     avatar: 'yusuke',

@@ -534,6 +534,12 @@
     "provenAt": "2026-07-28"
   },
   {
+    "name": "Robotics Plus",
+    "href": "https://github.com/drizzle-team/drizzle-orm/discussions/1339#discussioncomment-12634325",
+    "group": "production",
+    "provenAt": "2025-03-26"
+  },
+  {
     "name": "ROOST Coop",
     "repo": "roostorg/coop",
     "path": "server/services/manualReviewToolService/modules/QueueOperations.ts",
