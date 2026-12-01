@@ -99,7 +99,7 @@ export const quotes: QuoteProps[] = [
   },
   {
     authorName: 'Lee "leerob" Robinson',
-    authorTitle: 'Cursor VP DX, Ex-Vercel',
+    authorTitle: 'SpaceX PM, Ex-Vercel',
     avatar: 'leerob',
     date: 'Oct 2022',
     link: 'https://x.com/leeerob/status/1576929372811849730',
