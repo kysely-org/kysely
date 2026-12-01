@@ -1,5 +1,5 @@
 import * as z from 'zod'
-import { NoResultError } from '../../../dist/index.js'
+import { CompiledQuery, NoResultError, sql } from '../../../dist/index.js'
 import {
   clearDatabase,
   destroyTest,
@@ -157,6 +157,118 @@ for (const dialect of DIALECTS) {
         expect(persons).to.eql([])
       })
     }
+
+    it('should parse rows in raw sql execute', async () => {
+      const { rows } = await sql<{ first_name: string; gender: string }>`
+        select ${sql.ref('first_name')}, ${sql.ref('gender')}
+        from ${sql.table('person')}
+        order by ${sql.ref('first_name')}
+      `
+        .$parseRows(personSchema)
+        .execute(ctx.db)
+
+      expect(rows).to.eql([
+        { first_name: 'Arnold', gender: 'MALE' },
+        { first_name: 'Jennifer', gender: 'FEMALE' },
+        { first_name: 'Sylvester', gender: 'MALE' },
+      ])
+    })
+
+    it('should throw an AggregateError when a row fails parsing in raw sql execute', async () => {
+      const error = await sql`
+        select ${sql.ref('first_name')}, ${sql.ref('gender')}
+        from ${sql.table('person')}
+        where ${sql.ref('first_name')} = ${'Arnold'}
+      `
+        .$parseRows(femaleSchema)
+        .execute(ctx.db)
+        .catch((error) => error)
+
+      expect(error).to.be.instanceOf(AggregateError)
+      expect(error.errors).to.have.length(1)
+      expect(error.errors[0]).to.include('@ gender')
+    })
+
+    if (variant !== 'pglite') {
+      it('should parse rows in raw sql stream', async () => {
+        const persons: unknown[] = []
+
+        for await (const person of sql<{ first_name: string; gender: string }>`
+          select ${sql.ref('first_name')}, ${sql.ref('gender')}
+          from ${sql.table('person')}
+          order by ${sql.ref('first_name')}
+        `
+          .$parseRows(personSchema)
+          .stream(ctx.db, 1)) {
+          persons.push(person)
+        }
+
+        expect(persons).to.eql([
+          { first_name: 'Arnold', gender: 'MALE' },
+          { first_name: 'Jennifer', gender: 'FEMALE' },
+          { first_name: 'Sylvester', gender: 'MALE' },
+        ])
+      })
+    }
+
+    it('should parse rows of a compiled query in executeQuery', async () => {
+      const { rows } = await ctx.db.executeQuery(
+        ctx.db
+          .selectFrom('person')
+          .select(['first_name', 'gender'])
+          .orderBy('first_name')
+          .compile(),
+        { rowSchema: personSchema },
+      )
+
+      expect(rows).to.eql([
+        { first_name: 'Arnold', gender: 'MALE' },
+        { first_name: 'Jennifer', gender: 'FEMALE' },
+        { first_name: 'Sylvester', gender: 'MALE' },
+      ])
+    })
+
+    it('should parse rows of a raw compiled query in executeQuery', async () => {
+      const { sql: query, parameters } = sql`
+        select ${sql.ref('first_name')}, ${sql.ref('gender')}
+        from ${sql.table('person')}
+        where ${sql.ref('first_name')} = ${'Jennifer'}
+      `.compile(ctx.db)
+
+      const { rows } = await ctx.db.executeQuery(
+        CompiledQuery.raw(query, [...parameters]),
+        { rowSchema: femaleSchema },
+      )
+
+      expect(rows).to.eql([{ first_name: 'Jennifer', gender: 'female' }])
+    })
+
+    it('should throw an AggregateError when a row fails parsing in executeQuery', async () => {
+      const error = await ctx.db
+        .executeQuery(
+          ctx.db
+            .selectFrom('person')
+            .select(['first_name', 'gender'])
+            .where('first_name', '=', 'Arnold'),
+          { rowSchema: femaleSchema },
+        )
+        .catch((error) => error)
+
+      expect(error).to.be.instanceOf(AggregateError)
+      expect(error.errors).to.have.length(1)
+      expect(error.errors[0]).to.include('@ gender')
+    })
+
+    it('should not parse rows in executeQuery without a row schema', async () => {
+      const { rows } = await ctx.db.executeQuery(
+        ctx.db
+          .selectFrom('person')
+          .select(['first_name', 'gender'])
+          .where('first_name', '=', 'Arnold'),
+      )
+
+      expect(rows).to.eql([{ first_name: 'Arnold', gender: 'male' }])
+    })
 
     if (sqlSpec === 'postgres' || sqlSpec === 'sqlite') {
       it('should parse returned rows', async () => {

@@ -17,6 +17,11 @@ import type {
 import { isOperationNodeSource } from '../operation-node/operation-node-source.js'
 import type { AbortableQueryOptions } from '../util/abort.js'
 import type { StreamOptions } from '../util/streamable.js'
+import type { StandardSchemaV1 } from '../util/standard-schema.js'
+import {
+  StandardSchemaV1Plugin,
+  type ValidRowSchema,
+} from '../plugin/standard-schema/standard-schema-plugin.js'
 
 /**
  * An instance of this class can be used to create raw SQL snippets or queries.
@@ -150,6 +155,46 @@ export interface RawBuilder<O> extends AliasableExpression<O> {
     options?: StreamOptions | StreamOptions['chunkSize'],
   ): AsyncIterableIterator<O>
 
+  /**
+   * Validates (and possibly transforms) each result row with a
+   * [Standard Schema](https://standardschema.dev) when the query is executed.
+   * The schema's output type becomes the result type.
+   *
+   * The schema's input type must be compatible with the output type passed to
+   * `sql<O>`. Narrowing is allowed, e.g. validating that a `string` column
+   * holds an application-side enum value. Without an output type, any schema
+   * is accepted.
+   *
+   * Throws an `AggregateError` with the schema's issues when a row fails
+   * validation.
+   *
+   * Must be the last call in the chain, before executing the query.
+   *
+   * ### Examples
+   *
+   * ```ts
+   * import { sql } from 'kysely'
+   * import * as z from 'zod'
+   *
+   * const { rows } = await sql<{ id: number; first_name: string }>`
+   *   select id, first_name from person
+   * `
+   *   .$parseRows(
+   *     z.object({
+   *       id: z.number(),
+   *       first_name: z.string().min(1),
+   *     }),
+   *   )
+   *   .execute(db)
+   * ```
+   *
+   * @experimental This API is experimental and may change or be removed in any
+   * release. Please share feedback in https://github.com/kysely-org/kysely/issues/1856.
+   */
+  $parseRows<S extends StandardSchemaV1>(
+    rowSchema: S & ValidRowSchema<O, S>,
+  ): Pick<RawBuilder<StandardSchemaV1.InferOutput<S>>, 'execute' | 'stream'>
+
   toOperationNode(): RawNode
 }
 
@@ -228,6 +273,12 @@ class RawBuilderImpl<O> implements RawBuilder<O> {
     for await (const item of stream) {
       yield* item.rows
     }
+  }
+
+  $parseRows(
+    rowSchema: StandardSchemaV1,
+  ): Pick<RawBuilder<unknown>, 'execute' | 'stream'> {
+    return this.withPlugin(new StandardSchemaV1Plugin(rowSchema))
   }
 
   #getExecutor(executorProvider?: QueryExecutorProvider): QueryExecutor {

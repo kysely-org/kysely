@@ -57,6 +57,26 @@ function formatIssue({ message, path }: StandardSchemaV1.Issue): string {
     .join('->')}`
 }
 
+export interface RowSchemaOptions<R, S extends StandardSchemaV1> {
+  /**
+   * A [Standard Schema](https://standardschema.dev) to validate (and possibly
+   * transform) each result row with. The schema's output type becomes the
+   * result type, and its input type must be compatible with the query's output
+   * type.
+   *
+   * Throws an `AggregateError` with the schema's issues when a row fails
+   * validation.
+   *
+   * @experimental This API is experimental and may change or be removed in any
+   * release. Please share feedback in https://github.com/kysely-org/kysely/issues/1856.
+   */
+  readonly rowSchema?: S & ValidRowSchema<R, S>
+}
+
+export type RowSchemaOutput<R, S extends StandardSchemaV1> = [S] extends [never]
+  ? R
+  : StandardSchemaV1.InferOutput<S>
+
 export type ValidRowSchema<O, S extends StandardSchemaV1> = [O] extends [
   StandardSchemaV1.InferInput<S>,
 ]

@@ -58,6 +58,12 @@ import type {
   AbortableOperationOptions,
   AbortableQueryOptions,
 } from './util/abort.js'
+import type { StandardSchemaV1 } from './util/standard-schema.js'
+import {
+  StandardSchemaV1Plugin,
+  type RowSchemaOptions,
+  type RowSchemaOutput,
+} from './plugin/standard-schema/standard-schema-plugin.js'
 
 declare global {
   interface AsyncDisposable {}
@@ -698,15 +704,39 @@ export class Kysely<DB>
    * where "id" = $2
    * ```
    *
+   * Validate (and possibly transform) rows with a
+   * [Standard Schema](https://standardschema.dev) (experimental):
+   *
+   * ```ts
+   * import { CompiledQuery } from 'kysely'
+   * import * as z from 'zod'
+   *
+   * const { rows } = await db.executeQuery(
+   *   CompiledQuery.raw('select id, first_name from person'),
+   *   {
+   *     rowSchema: z.object({
+   *       id: z.number(),
+   *       first_name: z.string(),
+   *     }),
+   *   },
+   * )
+   * ```
+   *
    * See {@link https://github.com/kysely-org/kysely/blob/master/site/docs/recipes/0004-splitting-query-building-and-execution.md#execute-compiled-queries splitting build, compile and execute code recipe} for more information.
    */
-  async executeQuery<R>(
+  async executeQuery<R, S extends StandardSchemaV1 = never>(
     query: CompiledQuery<R> | Compilable<R>,
-    options?: AbortableQueryOptions,
-  ): Promise<QueryResult<R>> {
+    options?: AbortableQueryOptions & RowSchemaOptions<NoInfer<R>, S>,
+  ): Promise<QueryResult<RowSchemaOutput<R, S>>> {
     const compiledQuery = isCompilable(query) ? query.compile() : query
 
-    return await this.#props.executor.executeQuery<R>(compiledQuery, options)
+    const executor = options?.rowSchema
+      ? this.#props.executor.withPlugin(
+          new StandardSchemaV1Plugin(options.rowSchema),
+        )
+      : this.#props.executor
+
+    return await executor.executeQuery(compiledQuery, options)
   }
 
   async [Symbol.asyncDispose]() {

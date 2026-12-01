@@ -1,4 +1,4 @@
-import type { Kysely } from 'kysely'
+import { sql, type Kysely } from 'kysely'
 
 interface DB {
   MyTable: {
@@ -51,4 +51,16 @@ interface MyColumnSchema {
 
 export function buzz(db: Kysely<DB>, schema: MyColumnSchema) {
   return db.selectFrom('MyTable').select('myColumn').$parseRows(schema)
+}
+
+export function qux(schema: MyColumnSchema) {
+  return sql<{ myColumn: string }>`select myColumn from MyTable`.$parseRows(
+    schema,
+  )
+}
+
+export function quux(db: Kysely<DB>, schema: MyColumnSchema) {
+  return db.executeQuery(db.selectFrom('MyTable').select('myColumn'), {
+    rowSchema: schema,
+  })
 }
