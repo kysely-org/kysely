@@ -2140,7 +2140,7 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
    * ### Examples
    *
    * ```ts
-   * import * as z from 'zod'
+   * import { z } from 'zod'
    *
    * const persons = await db
    *   .selectFrom('person')
@@ -2155,9 +2155,6 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
    *   )
    *   .execute()
    * ```
-   *
-   * @experimental This API is experimental and may change or be removed in any
-   * release. Please share feedback in https://github.com/kysely-org/kysely/issues/1856.
    */
   $parseRows<S extends StandardSchemaV1>(
     rowSchema: S & ValidRowSchema<O, S>,

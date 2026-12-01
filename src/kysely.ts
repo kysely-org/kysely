@@ -705,11 +705,11 @@ export class Kysely<DB>
    * ```
    *
    * Validate (and possibly transform) rows with a
-   * [Standard Schema](https://standardschema.dev) (experimental):
+   * [Standard Schema](https://standardschema.dev):
    *
    * ```ts
    * import { CompiledQuery } from 'kysely'
-   * import * as z from 'zod'
+   * import { z } from 'zod'
    *
    * const { rows } = await db.executeQuery(
    *   CompiledQuery.raw('select id, first_name from person'),

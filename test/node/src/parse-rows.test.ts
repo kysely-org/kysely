@@ -1,4 +1,4 @@
-import * as z from 'zod'
+import { z } from 'zod'
 import { CompiledQuery, NoResultError, sql } from '../../../dist/index.js'
 import {
   clearDatabase,

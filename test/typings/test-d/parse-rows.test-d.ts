@@ -1,4 +1,4 @@
-import * as z from 'zod'
+import { z } from 'zod'
 import { expectDeprecated, expectError, expectType } from 'tsd'
 import {
   CompiledQuery,

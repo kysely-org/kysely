@@ -135,9 +135,6 @@ export interface RowSchemaOptions<R, S extends StandardSchemaV1> {
    *
    * Throws an `AggregateError` when a row fails parsing. Its `errors` are the
    * formatted issue messages, and its `cause` is the schema's original issues.
-   *
-   * @experimental This API is experimental and may change or be removed in any
-   * release. Please share feedback in https://github.com/kysely-org/kysely/issues/1856.
    */
   readonly rowSchema?: S & ValidRowSchema<R, S>
 }

@@ -1152,7 +1152,7 @@ export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
    * ### Examples
    *
    * ```ts
-   * import * as z from 'zod'
+   * import { z } from 'zod'
    *
    * const person = await db
    *   .updateTable('person')
@@ -1167,9 +1167,6 @@ export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
    *   )
    *   .executeTakeFirst()
    * ```
-   *
-   * @experimental This API is experimental and may change or be removed in any
-   * release. Please share feedback in https://github.com/kysely-org/kysely/issues/1856.
    */
   $parseRows<S extends StandardSchemaV1>(
     rowSchema: S & ValidRowSchema<O, S>,
