@@ -67,7 +67,7 @@ export const quotes: QuoteProps[] = [
   },
   {
     authorName: 'Yusuke "yusukebe" Wada',
-    authorTitle: 'Hono creator, Cloudflare & VoidZero DevRel',
+    authorTitle: 'Hono creator, VoidZero DevRel',
     avatar: 'yusuke',
     date: 'Oct 2022',
     link: 'https://x.com/yusukebe/status/1581775103167066112',
@@ -235,7 +235,7 @@ export const quotes: QuoteProps[] = [
   },
   {
     authorName: 'Samuel Bodin',
-    authorTitle: 'Lovable SWE, Ex-Nango',
+    authorTitle: 'Lovable SWE',
     avatar: 'samuel',
     date: 'Jul 2025',
     link: 'https://x.com/samdotb/status/1943598629559615668',
@@ -299,7 +299,7 @@ export const quotes: QuoteProps[] = [
   },
   {
     authorName: 'Orta Therox',
-    authorTitle: 'Puzzmo co-founder, Ex-TypeScript team',
+    authorTitle: 'Puzzmo founder, Ex-TypeScript team',
     avatar: 'orta',
     date: 'Nov 2022',
     link: 'https://discord.com/channels/890118421587578920/890118421587578925/1037692748825903114',
