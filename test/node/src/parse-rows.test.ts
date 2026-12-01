@@ -25,7 +25,7 @@ const femaleSchema = z.object({
 for (const dialect of DIALECTS) {
   const { sqlSpec, variant } = dialect
 
-  describe(`${variant}: parse result`, () => {
+  describe(`${variant}: parse rows`, () => {
     let ctx: TestContext
 
     before(async function () {
@@ -49,7 +49,7 @@ for (const dialect of DIALECTS) {
         .selectFrom('person')
         .select(['first_name', 'gender'])
         .orderBy('first_name')
-        .$parseResult(personSchema)
+        .$parseRows(personSchema)
         .execute()
 
       expect(persons).to.eql([
@@ -64,7 +64,7 @@ for (const dialect of DIALECTS) {
         .selectFrom('person')
         .select(['first_name', 'gender'])
         .orderBy('first_name')
-        .$parseResult(femaleSchema)
+        .$parseRows(femaleSchema)
         .execute()
         .catch((error) => error)
 
@@ -78,7 +78,7 @@ for (const dialect of DIALECTS) {
         .selectFrom('person')
         .select(['first_name', 'gender'])
         .where('first_name', '=', 'Jennifer')
-        .$parseResult(femaleSchema)
+        .$parseRows(femaleSchema)
         .executeTakeFirst()
 
       expect(person).to.eql({ first_name: 'Jennifer', gender: 'female' })
@@ -89,7 +89,7 @@ for (const dialect of DIALECTS) {
         .selectFrom('person')
         .select(['first_name', 'gender'])
         .where('first_name', '=', 'Nobody')
-        .$parseResult(femaleSchema)
+        .$parseRows(femaleSchema)
         .executeTakeFirst()
 
       expect(person).to.equal(undefined)
@@ -100,7 +100,7 @@ for (const dialect of DIALECTS) {
         .selectFrom('person')
         .select(['first_name', 'gender'])
         .where('first_name', '=', 'Arnold')
-        .$parseResult(personSchema)
+        .$parseRows(personSchema)
         .executeTakeFirstOrThrow()
 
       expect(person).to.eql({ first_name: 'Arnold', gender: 'MALE' })
@@ -111,7 +111,7 @@ for (const dialect of DIALECTS) {
         .selectFrom('person')
         .select(['first_name', 'gender'])
         .where('first_name', '=', 'Nobody')
-        .$parseResult(femaleSchema)
+        .$parseRows(femaleSchema)
         .executeTakeFirstOrThrow()
         .catch((error) => error)
 
@@ -126,7 +126,7 @@ for (const dialect of DIALECTS) {
           .selectFrom('person')
           .select(['first_name', 'gender'])
           .orderBy('first_name')
-          .$parseResult(personSchema)
+          .$parseRows(personSchema)
           .stream(1)) {
           persons.push(person)
         }
@@ -146,7 +146,7 @@ for (const dialect of DIALECTS) {
             .selectFrom('person')
             .select(['first_name', 'gender'])
             .orderBy('first_name', 'desc')
-            .$parseResult(femaleSchema)
+            .$parseRows(femaleSchema)
             .stream(1)) {
             persons.push(person)
           }
@@ -164,7 +164,7 @@ for (const dialect of DIALECTS) {
           .deleteFrom('person')
           .where('first_name', '=', 'Jennifer')
           .returning(['first_name', 'gender'])
-          .$parseResult(personSchema)
+          .$parseRows(personSchema)
           .execute()
 
         expect(persons).to.eql([{ first_name: 'Jennifer', gender: 'FEMALE' }])
@@ -179,7 +179,7 @@ for (const dialect of DIALECTS) {
           .whenMatched()
           .thenDelete()
           .returning(['person.first_name', 'person.gender'])
-          .$parseResult(personSchema)
+          .$parseRows(personSchema)
           .execute()
 
         expect(

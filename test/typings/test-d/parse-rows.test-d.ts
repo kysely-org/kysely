@@ -21,7 +21,7 @@ async function testSelect(db: Kysely<Database>) {
   const query = db
     .selectFrom('person')
     .select(['id', 'first_name', 'gender', 'modified_at'])
-    .$parseResult(personSchema)
+    .$parseRows(personSchema)
 
   expectType<ParsedPerson[]>(await query.execute())
   expectType<ParsedPerson | undefined>(await query.executeTakeFirst())
@@ -36,7 +36,7 @@ async function testExtraSelectedColumns(db: Kysely<Database>) {
   const rows = await db
     .selectFrom('person')
     .selectAll()
-    .$parseResult(z.object({ id: z.number() }))
+    .$parseRows(z.object({ id: z.number() }))
     .execute()
 
   expectType<{ id: number }[]>(rows)
@@ -46,7 +46,7 @@ async function testOptionalSchemaKeyNotSelected(db: Kysely<Database>) {
   const rows = await db
     .selectFrom('person')
     .select('id')
-    .$parseResult(z.object({ id: z.number(), nickname: z.string().optional() }))
+    .$parseRows(z.object({ id: z.number(), nickname: z.string().optional() }))
     .execute()
 
   expectType<{ id: number; nickname?: string | undefined }[]>(rows)
@@ -56,7 +56,7 @@ async function testNarrowingNullability(db: Kysely<Database>) {
   const rows = await db
     .selectFrom('person')
     .select('last_name')
-    .$parseResult(z.object({ last_name: z.string() }))
+    .$parseRows(z.object({ last_name: z.string() }))
     .execute()
 
   expectType<{ last_name: string }[]>(rows)
@@ -66,14 +66,14 @@ async function testWideningInput(db: Kysely<Database>) {
   const rows = await db
     .selectFrom('person')
     .select('first_name')
-    .$parseResult(z.object({ first_name: z.string().nullable() }))
+    .$parseRows(z.object({ first_name: z.string().nullable() }))
     .execute()
 
   expectType<{ first_name: string | null }[]>(rows)
 }
 
 async function testRequiredSchemaKeyNotSelected(db: Kysely<Database>) {
-  expectError(db.selectFrom('person').select('id').$parseResult(personSchema))
+  expectError(db.selectFrom('person').select('id').$parseRows(personSchema))
 }
 
 async function testIncompatibleColumnType(db: Kysely<Database>) {
@@ -81,7 +81,7 @@ async function testIncompatibleColumnType(db: Kysely<Database>) {
     db
       .selectFrom('person')
       .select(['id', 'first_name'])
-      .$parseResult(z.object({ id: z.string(), first_name: z.string() })),
+      .$parseRows(z.object({ id: z.string(), first_name: z.string() })),
   )
 }
 
@@ -90,7 +90,7 @@ async function testIncompatibleTransformInput(db: Kysely<Database>) {
     db
       .selectFrom('person')
       .select('modified_at')
-      .$parseResult(
+      .$parseRows(
         z.object({
           modified_at: z.string().transform((value) => new Date(value)),
         }),
@@ -106,7 +106,7 @@ async function testWrites(db: Kysely<Database>) {
       .insertInto('person')
       .values({ first_name: 'Jennifer', age: 42, gender: 'female' })
       .returning('id')
-      .$parseResult(schema)
+      .$parseRows(schema)
       .executeTakeFirstOrThrow(),
   )
 
@@ -115,7 +115,7 @@ async function testWrites(db: Kysely<Database>) {
       .updateTable('person')
       .set({ age: 43 })
       .returning('id')
-      .$parseResult(schema)
+      .$parseRows(schema)
       .execute(),
   )
 
@@ -123,12 +123,12 @@ async function testWrites(db: Kysely<Database>) {
     await db
       .deleteFrom('person')
       .returning('id')
-      .$parseResult(schema)
+      .$parseRows(schema)
       .executeTakeFirst(),
   )
 
   expectError(
-    db.deleteFrom('person').returning('first_name').$parseResult(schema),
+    db.deleteFrom('person').returning('first_name').$parseRows(schema),
   )
 }
 
@@ -139,7 +139,7 @@ async function testMerge(db: Kysely<Database>) {
     .whenMatched()
     .thenDelete()
     .returning('person.id')
-    .$parseResult(z.object({ id: z.number().transform(String) }))
+    .$parseRows(z.object({ id: z.number().transform(String) }))
 
   expectType<{ id: string }[]>(await query.execute())
 
@@ -150,7 +150,7 @@ async function testMerge(db: Kysely<Database>) {
       .whenMatched()
       .thenDelete()
       .returning('person.first_name')
-      .$parseResult(z.object({ id: z.number() })),
+      .$parseRows(z.object({ id: z.number() })),
   )
 }
 
@@ -162,13 +162,13 @@ async function testConditionalSelect(db: Kysely<Database>, condition: boolean) {
 
   expectType<{ id: number; first_name?: string | undefined }[]>(
     await query
-      .$parseResult(
+      .$parseRows(
         z.object({ id: z.number(), first_name: z.string().optional() }),
       )
       .execute(),
   )
 
   expectError(
-    query.$parseResult(z.object({ id: z.number(), first_name: z.string() })),
+    query.$parseRows(z.object({ id: z.number(), first_name: z.string() })),
   )
 }

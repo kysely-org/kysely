@@ -1066,7 +1066,7 @@ export class DeleteQueryBuilder<DB, TB extends keyof DB, O>
    *   .deleteFrom('person')
    *   .where('first_name', '=', 'Jennifer')
    *   .returning(['id', 'gender'])
-   *   .$parseResult(
+   *   .$parseRows(
    *     z.object({
    *       id: z.number(),
    *       gender: z.enum(['male', 'female', 'other']),
@@ -1078,7 +1078,7 @@ export class DeleteQueryBuilder<DB, TB extends keyof DB, O>
    * @experimental This API is experimental and may change or be removed in any
    * release. Please share feedback in https://github.com/kysely-org/kysely/issues/1856.
    */
-  $parseResult<S extends StandardSchemaV1>(
+  $parseRows<S extends StandardSchemaV1>(
     rowSchema: S & ValidRowSchema<O, S>,
   ): Executable<StandardSchemaV1.InferOutput<S>> &
     Streamable<StandardSchemaV1.InferOutput<S>> {

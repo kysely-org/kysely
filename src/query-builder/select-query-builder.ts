@@ -2146,7 +2146,7 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
    *   .selectFrom('person')
    *   .select(['id', 'gender', 'has_pets'])
    *   .where('gender', 'is not', null)
-   *   .$parseResult(
+   *   .$parseRows(
    *     z.object({
    *       id: z.number(),
    *       gender: z.enum(['male', 'female', 'other']),
@@ -2159,7 +2159,7 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
    * @experimental This API is experimental and may change or be removed in any
    * release. Please share feedback in https://github.com/kysely-org/kysely/issues/1856.
    */
-  $parseResult<S extends StandardSchemaV1>(
+  $parseRows<S extends StandardSchemaV1>(
     rowSchema: S & ValidRowSchema<O, S>,
   ): Executable<StandardSchemaV1.InferOutput<S>> &
     Streamable<StandardSchemaV1.InferOutput<S>>
@@ -2675,7 +2675,7 @@ class SelectQueryBuilderImpl<
     return new ExpressionWrapper(this.toOperationNode())
   }
 
-  $parseResult(rowSchema: StandardSchemaV1): Executable<any> & Streamable<any> {
+  $parseRows(rowSchema: StandardSchemaV1): Executable<any> & Streamable<any> {
     return this.withPlugin(new StandardSchemaV1Plugin(rowSchema))
   }
 
