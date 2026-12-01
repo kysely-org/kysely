@@ -1,7 +1,7 @@
 import {
-  StandardSchemaV1Plugin,
+  ParseRowsPlugin,
   type ValidRowSchema,
-} from '../plugin/standard-schema/standard-schema-plugin.js'
+} from '../plugin/parse-rows/parse-rows-plugin.js'
 import type { OperationNodeSource } from '../operation-node/operation-node-source.js'
 import type { CompiledQuery } from '../query-compiler/compiled-query.js'
 import {
@@ -1082,7 +1082,7 @@ export class DeleteQueryBuilder<DB, TB extends keyof DB, O>
     rowSchema: S & ValidRowSchema<O, S>,
   ): Executable<StandardSchemaV1.InferOutput<S>> &
     Streamable<StandardSchemaV1.InferOutput<S>> {
-    return this.withPlugin(new StandardSchemaV1Plugin(rowSchema)) as never
+    return this.withPlugin(new ParseRowsPlugin(rowSchema)) as never
   }
 
   /**

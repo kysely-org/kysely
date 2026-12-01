@@ -1,7 +1,7 @@
 import {
-  StandardSchemaV1Plugin,
+  ParseRowsPlugin,
   type ValidRowSchema,
-} from '../plugin/standard-schema/standard-schema-plugin.js'
+} from '../plugin/parse-rows/parse-rows-plugin.js'
 import type { AliasedExpression, Expression } from '../expression/expression.js'
 import { InsertQueryNode } from '../operation-node/insert-query-node.js'
 import { MergeQueryNode } from '../operation-node/merge-query-node.js'
@@ -929,9 +929,7 @@ export class WheneableMergeQueryBuilder<
   ): Executable<StandardSchemaV1.InferOutput<S>> {
     return new WheneableMergeQueryBuilder({
       ...this.#props,
-      executor: this.#props.executor.withPlugin(
-        new StandardSchemaV1Plugin(rowSchema),
-      ),
+      executor: this.#props.executor.withPlugin(new ParseRowsPlugin(rowSchema)),
     }) as never
   }
 

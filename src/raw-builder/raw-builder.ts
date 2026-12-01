@@ -19,9 +19,9 @@ import type { AbortableQueryOptions } from '../util/abort.js'
 import type { StreamOptions } from '../util/streamable.js'
 import type { StandardSchemaV1 } from '../util/standard-schema.js'
 import {
-  StandardSchemaV1Plugin,
+  ParseRowsPlugin,
   type ValidRowSchema,
-} from '../plugin/standard-schema/standard-schema-plugin.js'
+} from '../plugin/parse-rows/parse-rows-plugin.js'
 
 /**
  * An instance of this class can be used to create raw SQL snippets or queries.
@@ -278,7 +278,7 @@ class RawBuilderImpl<O> implements RawBuilder<O> {
   $parseRows(
     rowSchema: StandardSchemaV1,
   ): Pick<RawBuilder<unknown>, 'execute' | 'stream'> {
-    return this.withPlugin(new StandardSchemaV1Plugin(rowSchema))
+    return this.withPlugin(new ParseRowsPlugin(rowSchema))
   }
 
   #getExecutor(executorProvider?: QueryExecutorProvider): QueryExecutor {

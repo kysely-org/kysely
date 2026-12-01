@@ -8,7 +8,16 @@ import type {
   PluginTransformResultArgs,
 } from '../kysely-plugin.js'
 
-export class StandardSchemaV1Plugin implements KyselyPlugin {
+/**
+ * Parses result rows with a Standard Schema. Used by `$parseRows` and the
+ * `rowSchema` option of `executeQuery`.
+ *
+ * WARNING! This should never be part of the public API. Users should never use this.
+ * This is an internal helper.
+ *
+ * @internal
+ */
+export class ParseRowsPlugin implements KyselyPlugin {
   readonly #rowSchema: StandardSchemaV1
 
   constructor(rowSchema: StandardSchemaV1) {

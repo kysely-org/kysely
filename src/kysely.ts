@@ -60,10 +60,10 @@ import type {
 } from './util/abort.js'
 import type { StandardSchemaV1 } from './util/standard-schema.js'
 import {
-  StandardSchemaV1Plugin,
+  ParseRowsPlugin,
   type RowSchemaOptions,
   type RowSchemaOutput,
-} from './plugin/standard-schema/standard-schema-plugin.js'
+} from './plugin/parse-rows/parse-rows-plugin.js'
 
 declare global {
   interface AsyncDisposable {}
@@ -731,9 +731,7 @@ export class Kysely<DB>
     const compiledQuery = isCompilable(query) ? query.compile() : query
 
     const executor = options?.rowSchema
-      ? this.#props.executor.withPlugin(
-          new StandardSchemaV1Plugin(options.rowSchema),
-        )
+      ? this.#props.executor.withPlugin(new ParseRowsPlugin(options.rowSchema))
       : this.#props.executor
 
     return await executor.executeQuery(compiledQuery, options)

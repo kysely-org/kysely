@@ -1,7 +1,7 @@
 import {
-  StandardSchemaV1Plugin,
+  ParseRowsPlugin,
   type ValidRowSchema,
-} from '../plugin/standard-schema/standard-schema-plugin.js'
+} from '../plugin/parse-rows/parse-rows-plugin.js'
 import { AliasNode } from '../operation-node/alias-node.js'
 import type { CompiledQuery } from '../query-compiler/compiled-query.js'
 import { SelectModifierNode } from '../operation-node/select-modifier-node.js'
@@ -2676,7 +2676,7 @@ class SelectQueryBuilderImpl<
   }
 
   $parseRows(rowSchema: StandardSchemaV1): Executable<any> & Streamable<any> {
-    return this.withPlugin(new StandardSchemaV1Plugin(rowSchema))
+    return this.withPlugin(new ParseRowsPlugin(rowSchema))
   }
 
   withPlugin(plugin: KyselyPlugin): SelectQueryBuilder<DB, TB, O> {
