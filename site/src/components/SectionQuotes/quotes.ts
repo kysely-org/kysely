@@ -274,7 +274,7 @@ export const quotes: QuoteProps[] = [
     text: 'We went with query builder because we did not have more time to waste on ORMs. ORMs might be great but we have the technical capability to pull off just using a query builder. However, we type safety and sanitization for DX and security was a must - hence Kysely.',
   },
   {
-    authorName: 'Sam Cook',
+    authorName: 'Samuel J. Cook',
     authorTitle: 'Odyssey AI Labs SWE',
     avatar: 'samcook',
     date: 'Feb 2023',
