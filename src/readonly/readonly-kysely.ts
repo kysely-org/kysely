@@ -20,9 +20,8 @@ import type {
 } from '../util/abort.js'
 import type { KyselyTypeError } from '../util/type-error.js'
 import type {
-  RowSchemaOptions,
-  RowSchemaOutput,
   StandardSchemaV1,
+  ValidRowSchema,
 } from '../util/standard-schema.js'
 import type { ReadonlyCompiledQuery } from './readonly-compiled-query.js'
 import type { ReadonlyQueryResult } from './readonly-database-connection.js'
@@ -85,10 +84,10 @@ declare class ReadonlyKysely<DB> extends ReadonlyQueryCreator<DB> {
   /**
    * Similar to {@link Kysely.executeQuery} but read-only.
    */
-  executeQuery<R, S extends StandardSchemaV1 = never>(
+  executeQuery<R>(
     query: ReadonlyCompiledQuery<R> | SelectQueryBuilder<any, any, R>,
-    options?: AbortableQueryOptions & RowSchemaOptions<NoInfer<R>, S>,
-  ): Promise<ReadonlyQueryResult<RowSchemaOutput<R, S>>>
+    options?: AbortableQueryOptions,
+  ): Promise<ReadonlyQueryResult<R>>
 
   /**
    * @deprecated not allowed with a read-only Kysely instance.
@@ -96,6 +95,19 @@ declare class ReadonlyKysely<DB> extends ReadonlyQueryCreator<DB> {
   executeQuery(
     ...args: any[]
   ): KyselyTypeError<'not allowed with a read-only Kysely instance.'>
+
+  /**
+   * Similar to {@link Kysely.$parseRows} but read-only.
+   */
+  $parseRows<S extends StandardSchemaV1>(
+    rowSchema: S,
+  ): {
+    executeQuery<R>(
+      query: (ReadonlyCompiledQuery<R> | SelectQueryBuilder<any, any, R>) &
+        NoInfer<ValidRowSchema<R, S>>,
+      options?: AbortableQueryOptions,
+    ): Promise<ReadonlyQueryResult<StandardSchemaV1.InferOutput<S>>>
+  }
 
   /**
    * @deprecated not allowed with a read-only Kysely instance.

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { expectDeprecated, expectError, expectType } from 'tsd'
+import { expectError, expectType } from 'tsd'
 import {
   CompiledQuery,
   sql,
@@ -212,39 +212,26 @@ async function testUntypedRawSql(db: Kysely<Database>) {
 async function testExecuteQuery(db: Kysely<Database>) {
   const rowSchema = z.object({ id: z.number().transform(String) })
 
-  const raw = await db.executeQuery(
-    CompiledQuery.raw('select id from person'),
-    {
-      rowSchema,
-    },
-  )
+  const raw = await db
+    .$parseRows(rowSchema)
+    .executeQuery(CompiledQuery.raw('select id from person'))
 
   expectType<{ id: string }[]>(raw.rows)
 
   const query = db.selectFrom('person').select(['id', 'first_name'])
 
   expectType<{ id: string }[]>(
-    (await db.executeQuery(query.compile(), { rowSchema })).rows,
+    (await db.$parseRows(rowSchema).executeQuery(query.compile())).rows,
   )
   expectType<{ id: string }[]>(
-    (await db.executeQuery(query, { rowSchema })).rows,
+    (await db.$parseRows(rowSchema).executeQuery(query)).rows,
   )
 
-  const options = { rowSchema }
-
-  expectType<{ id: string }[]>((await db.executeQuery(query, options)).rows)
-
-  expectType<{ id: number; first_name: string }[]>(
-    (await db.executeQuery(query)).rows,
-  )
-
+  expectError(db.$parseRows(z.object({ id: z.string() })).executeQuery(query))
   expectError(
-    db.executeQuery(query, { rowSchema: z.object({ id: z.string() }) }),
-  )
-  expectError(
-    db.executeQuery(query.compile(), {
-      rowSchema: z.object({ last_name: z.string() }),
-    }),
+    db
+      .$parseRows(z.object({ last_name: z.string() }))
+      .executeQuery(query.compile()),
   )
 }
 
@@ -253,10 +240,8 @@ async function testReadonlyExecuteQuery(db: ReadonlyKysely<Database>) {
   const query = db.selectFrom('person').select('id')
 
   expectType<ReadonlyQueryResult<{ id: string }>>(
-    await db.executeQuery(query, { rowSchema }),
+    await db.$parseRows(rowSchema).executeQuery(query),
   )
 
-  expectDeprecated(
-    db.executeQuery(query, { rowSchema: z.object({ id: z.string() }) }),
-  )
+  expectError(db.$parseRows(z.object({ id: z.string() })).executeQuery(query))
 }

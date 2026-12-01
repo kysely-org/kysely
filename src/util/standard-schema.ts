@@ -126,23 +126,6 @@ export declare namespace StandardSchemaV1 {
 // ###   Kysely additions  ###
 // ##########################
 
-export interface RowSchemaOptions<R, S extends StandardSchemaV1> {
-  /**
-   * A [Standard Schema](https://standardschema.dev) to validate (and possibly
-   * transform) each result row with. The schema's output type becomes the
-   * result type, and its input type must be compatible with the query's output
-   * type.
-   *
-   * Throws an `AggregateError` when a row fails parsing. Its `errors` are the
-   * formatted issue messages, and its `cause` is the schema's original issues.
-   */
-  readonly rowSchema?: S & ValidRowSchema<R, S>
-}
-
-export type RowSchemaOutput<R, S extends StandardSchemaV1> = [S] extends [never]
-  ? R
-  : StandardSchemaV1.InferOutput<S>
-
 export type ValidRowSchema<O, S extends StandardSchemaV1> = [O] extends [
   StandardSchemaV1.InferInput<S>,
 ]

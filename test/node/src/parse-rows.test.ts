@@ -216,14 +216,15 @@ for (const dialect of DIALECTS) {
     }
 
     it('should parse rows of a compiled query in executeQuery', async () => {
-      const { rows } = await ctx.db.executeQuery(
-        ctx.db
-          .selectFrom('person')
-          .select(['first_name', 'gender'])
-          .orderBy('first_name')
-          .compile(),
-        { rowSchema: personSchema },
-      )
+      const { rows } = await ctx.db
+        .$parseRows(personSchema)
+        .executeQuery(
+          ctx.db
+            .selectFrom('person')
+            .select(['first_name', 'gender'])
+            .orderBy('first_name')
+            .compile(),
+        )
 
       expect(rows).to.eql([
         { first_name: 'Arnold', gender: 'MALE' },
@@ -239,22 +240,21 @@ for (const dialect of DIALECTS) {
         where ${sql.ref('first_name')} = ${'Jennifer'}
       `.compile(ctx.db)
 
-      const { rows } = await ctx.db.executeQuery(
-        CompiledQuery.raw(query, [...parameters]),
-        { rowSchema: femaleSchema },
-      )
+      const { rows } = await ctx.db
+        .$parseRows(femaleSchema)
+        .executeQuery(CompiledQuery.raw(query, [...parameters]))
 
       expect(rows).to.eql([{ first_name: 'Jennifer', gender: 'female' }])
     })
 
     it('should throw an AggregateError when a row fails parsing in executeQuery', async () => {
       const error = await ctx.db
+        .$parseRows(femaleSchema)
         .executeQuery(
           ctx.db
             .selectFrom('person')
             .select(['first_name', 'gender'])
             .where('first_name', '=', 'Arnold'),
-          { rowSchema: femaleSchema },
         )
         .catch((error) => error)
 
@@ -265,7 +265,9 @@ for (const dialect of DIALECTS) {
       expect(error.cause[0].path).to.eql(['gender'])
     })
 
-    it('should not parse rows in executeQuery without a row schema', async () => {
+    it('should not parse rows in executeQuery of the original instance', async () => {
+      ctx.db.$parseRows(femaleSchema)
+
       const { rows } = await ctx.db.executeQuery(
         ctx.db
           .selectFrom('person')

@@ -59,9 +59,8 @@ import type {
   AbortableQueryOptions,
 } from './util/abort.js'
 import type {
-  RowSchemaOptions,
-  RowSchemaOutput,
   StandardSchemaV1,
+  ValidRowSchema,
 } from './util/standard-schema.js'
 import { ParseRowsPlugin } from './plugin/parse-rows/parse-rows-plugin.js'
 
@@ -704,37 +703,52 @@ export class Kysely<DB>
    * where "id" = $2
    * ```
    *
-   * Validate (and possibly transform) rows with a
-   * [Standard Schema](https://standardschema.dev):
+   * See {@link https://github.com/kysely-org/kysely/blob/master/site/docs/recipes/0004-splitting-query-building-and-execution.md#execute-compiled-queries splitting build, compile and execute code recipe} for more information.
+   */
+  async executeQuery<R>(
+    query: CompiledQuery<R> | Compilable<R>,
+    options?: AbortableQueryOptions,
+  ): Promise<QueryResult<R>> {
+    const compiledQuery = isCompilable(query) ? query.compile() : query
+
+    return await this.#props.executor.executeQuery<R>(compiledQuery, options)
+  }
+
+  /**
+   * Parses (validates and possibly transforms) the result rows of
+   * {@link executeQuery} with a [Standard Schema](https://standardschema.dev).
+   *
+   * The schema's output type becomes the rows' type, and its input type must be
+   * compatible with the query's output type.
+   *
+   * Throws an `AggregateError` when a row fails parsing. Its `errors` are the
+   * formatted issue messages, and its `cause` is the schema's original issues.
+   *
+   * ### Examples
    *
    * ```ts
    * import { CompiledQuery } from 'kysely'
    * import { z } from 'zod'
    *
-   * const { rows } = await db.executeQuery(
-   *   CompiledQuery.raw('select id, first_name from person'),
-   *   {
-   *     rowSchema: z.object({
+   * const { rows } = await db
+   *   .$parseRows(
+   *     z.object({
    *       id: z.number(),
-   *       first_name: z.string(),
+   *       created_at: z.string().transform((value) => new Date(value)),
    *     }),
-   *   },
-   * )
+   *   )
+   *   .executeQuery(CompiledQuery.raw('select id, created_at from person'))
    * ```
-   *
-   * See {@link https://github.com/kysely-org/kysely/blob/master/site/docs/recipes/0004-splitting-query-building-and-execution.md#execute-compiled-queries splitting build, compile and execute code recipe} for more information.
    */
-  async executeQuery<R, S extends StandardSchemaV1 = never>(
-    query: CompiledQuery<R> | Compilable<R>,
-    options?: AbortableQueryOptions & RowSchemaOptions<NoInfer<R>, S>,
-  ): Promise<QueryResult<RowSchemaOutput<R, S>>> {
-    const compiledQuery = isCompilable(query) ? query.compile() : query
-
-    const executor = options?.rowSchema
-      ? this.#props.executor.withPlugin(new ParseRowsPlugin(options.rowSchema))
-      : this.#props.executor
-
-    return await executor.executeQuery(compiledQuery, options)
+  $parseRows<S extends StandardSchemaV1>(
+    rowSchema: S,
+  ): {
+    executeQuery<R>(
+      query: (CompiledQuery<R> | Compilable<R>) & NoInfer<ValidRowSchema<R, S>>,
+      options?: AbortableQueryOptions,
+    ): Promise<QueryResult<StandardSchemaV1.InferOutput<S>>>
+  } {
+    return this.withPlugin(new ParseRowsPlugin(rowSchema)) as never
   }
 
   async [Symbol.asyncDispose]() {

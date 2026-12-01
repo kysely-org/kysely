@@ -60,7 +60,7 @@ export function qux(schema: MyColumnSchema) {
 }
 
 export function quux(db: Kysely<DB>, schema: MyColumnSchema) {
-  return db.executeQuery(db.selectFrom('MyTable').select('myColumn'), {
-    rowSchema: schema,
-  })
+  return db
+    .$parseRows(schema)
+    .executeQuery(db.selectFrom('MyTable').select('myColumn'))
 }
