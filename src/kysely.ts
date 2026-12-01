@@ -58,12 +58,12 @@ import type {
   AbortableOperationOptions,
   AbortableQueryOptions,
 } from './util/abort.js'
-import type { StandardSchemaV1 } from './util/standard-schema.js'
-import {
-  ParseRowsPlugin,
-  type RowSchemaOptions,
-  type RowSchemaOutput,
-} from './plugin/parse-rows/parse-rows-plugin.js'
+import type {
+  RowSchemaOptions,
+  RowSchemaOutput,
+  StandardSchemaV1,
+} from './util/standard-schema.js'
+import { ParseRowsPlugin } from './plugin/parse-rows/parse-rows-plugin.js'
 
 declare global {
   interface AsyncDisposable {}

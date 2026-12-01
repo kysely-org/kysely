@@ -17,11 +17,11 @@ import type {
 import { isOperationNodeSource } from '../operation-node/operation-node-source.js'
 import type { AbortableQueryOptions } from '../util/abort.js'
 import type { StreamOptions } from '../util/streamable.js'
-import type { StandardSchemaV1 } from '../util/standard-schema.js'
-import {
-  ParseRowsPlugin,
-  type ValidRowSchema,
-} from '../plugin/parse-rows/parse-rows-plugin.js'
+import type {
+  StandardSchemaV1,
+  ValidRowSchema,
+} from '../util/standard-schema.js'
+import { ParseRowsPlugin } from '../plugin/parse-rows/parse-rows-plugin.js'
 
 /**
  * An instance of this class can be used to create raw SQL snippets or queries.

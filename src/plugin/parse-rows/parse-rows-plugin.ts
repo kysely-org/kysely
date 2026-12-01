@@ -1,6 +1,5 @@
 import type { QueryResult } from '../../driver/database-connection.js'
 import type { StandardSchemaV1 } from '../../util/standard-schema.js'
-import type { KyselyTypeError } from '../../util/type-error.js'
 import type { UnknownRow } from '../../util/type-utils.js'
 import type {
   KyselyPlugin,
@@ -61,57 +60,3 @@ function formatIssue({ message, path }: StandardSchemaV1.Issue): string {
     .map(String)
     .join('->')}`
 }
-
-export interface RowSchemaOptions<R, S extends StandardSchemaV1> {
-  /**
-   * A [Standard Schema](https://standardschema.dev) to validate (and possibly
-   * transform) each result row with. The schema's output type becomes the
-   * result type, and its input type must be compatible with the query's output
-   * type.
-   *
-   * Throws an `AggregateError` with the schema's issues when a row fails
-   * validation.
-   *
-   * @experimental This API is experimental and may change or be removed in any
-   * release. Please share feedback in https://github.com/kysely-org/kysely/issues/1856.
-   */
-  readonly rowSchema?: S & ValidRowSchema<R, S>
-}
-
-export type RowSchemaOutput<R, S extends StandardSchemaV1> = [S] extends [never]
-  ? R
-  : StandardSchemaV1.InferOutput<S>
-
-export type ValidRowSchema<O, S extends StandardSchemaV1> = [O] extends [
-  StandardSchemaV1.InferInput<S>,
-]
-  ? unknown
-  : unknown extends O
-    ? unknown
-    : [RowSchemaMismatch<O, StandardSchemaV1.InferInput<S>>] extends [never]
-      ? unknown
-      : KyselyTypeError<`rowSchema's input type is incompatible with the query's output type at key: ${RowSchemaMismatch<
-          O,
-          StandardSchemaV1.InferInput<S>
-        > &
-          string}`>
-
-type RowSchemaMismatch<O, I> = unknown extends I
-  ? never
-  : {
-      [K in keyof I]-?: K extends keyof O
-        ? {} extends Pick<I, K>
-          ? IncomparableKey<O[K], I[K], K>
-          : {} extends Pick<O, K>
-            ? K
-            : IncomparableKey<O[K], I[K], K>
-        : {} extends Pick<I, K>
-          ? never
-          : K
-    }[keyof I]
-
-type IncomparableKey<A, B, K> = [A] extends [B]
-  ? never
-  : [B] extends [A]
-    ? never
-    : K

@@ -1,7 +1,4 @@
-import {
-  ParseRowsPlugin,
-  type ValidRowSchema,
-} from '../plugin/parse-rows/parse-rows-plugin.js'
+import { ParseRowsPlugin } from '../plugin/parse-rows/parse-rows-plugin.js'
 import type { AliasedExpression, Expression } from '../expression/expression.js'
 import { InsertQueryNode } from '../operation-node/insert-query-node.js'
 import { MergeQueryNode } from '../operation-node/merge-query-node.js'
@@ -52,7 +49,10 @@ import type { CompiledQuery } from '../query-compiler/compiled-query.js'
 import { NOOP_QUERY_EXECUTOR } from '../query-executor/noop-query-executor.js'
 import type { QueryExecutor } from '../query-executor/query-executor.js'
 import type { AbortableQueryOptions } from '../util/abort.js'
-import type { StandardSchemaV1 } from '../util/standard-schema.js'
+import type {
+  StandardSchemaV1,
+  ValidRowSchema,
+} from '../util/standard-schema.js'
 import type { Insertable, Selectable, Updateable } from '../util/column-type.js'
 import type { Compilable } from '../util/compilable.js'
 import type {

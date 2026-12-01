@@ -22,8 +22,8 @@ import type { KyselyTypeError } from '../util/type-error.js'
 import type {
   RowSchemaOptions,
   RowSchemaOutput,
-} from '../plugin/parse-rows/parse-rows-plugin.js'
-import type { StandardSchemaV1 } from '../util/standard-schema.js'
+  StandardSchemaV1,
+} from '../util/standard-schema.js'
 import type { ReadonlyCompiledQuery } from './readonly-compiled-query.js'
 import type { ReadonlyQueryResult } from './readonly-database-connection.js'
 import type { ReadonlyAccessMode } from './readonly-driver.js'
