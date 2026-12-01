@@ -138,6 +138,14 @@ export const quotes: QuoteProps[] = [
     text: 'Its so good that I had to learn how to spell it correctly',
   },
   {
+    authorName: 'Alon Gubkin',
+    authorTitle: 'Alien founder, Ex-Aporia',
+    avatar: 'alon',
+    date: 'May 2026',
+    link: 'https://x.com/alongubkin/status/2059228296227750361',
+    text: 'kysely > drizzle',
+  },
+  {
     authorName: 'Gal Schlezinger',
     authorTitle: 'fnm creator, Vercel SWE',
     avatar: 'gal',
