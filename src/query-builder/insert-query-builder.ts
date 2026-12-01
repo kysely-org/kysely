@@ -70,8 +70,6 @@ import type { AbortableQueryOptions } from '../util/abort.js'
 import type { StandardSchemaV1 } from '../util/standard-schema.js'
 import {
   createRowSchemaQuery,
-  type RowSchemaExecutable,
-  type RowSchemaStreamable,
   type ValidRowSchema,
 } from '../util/row-schema.js'
 
@@ -1310,8 +1308,8 @@ export class InsertQueryBuilder<DB, TB extends keyof DB, out O>
    */
   $parseResult<S extends StandardSchemaV1>(
     rowSchema: S & ValidRowSchema<O, S>,
-  ): RowSchemaExecutable<StandardSchemaV1.InferOutput<S>> &
-    RowSchemaStreamable<StandardSchemaV1.InferOutput<S>> {
+  ): Executable<StandardSchemaV1.InferOutput<S>> &
+    Streamable<StandardSchemaV1.InferOutput<S>> {
     return createRowSchemaQuery(this, rowSchema) as never
   }
 

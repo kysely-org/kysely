@@ -50,5 +50,5 @@ interface MyColumnSchema {
 }
 
 export function buzz(db: Kysely<DB>, schema: MyColumnSchema) {
-  return db.selectFrom('MyTable').select('myColumn').$parseResult(schema) // <----- needs RowSchemaExecutable & RowSchemaStreamable
+  return db.selectFrom('MyTable').select('myColumn').$parseResult(schema)
 }

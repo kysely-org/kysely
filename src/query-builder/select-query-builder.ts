@@ -91,8 +91,6 @@ import type { AbortableQueryOptions } from '../util/abort.js'
 import type { StandardSchemaV1 } from '../util/standard-schema.js'
 import {
   createRowSchemaQuery,
-  type RowSchemaExecutable,
-  type RowSchemaStreamable,
   type ValidRowSchema,
 } from '../util/row-schema.js'
 
@@ -2164,8 +2162,8 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
    */
   $parseResult<S extends StandardSchemaV1>(
     rowSchema: S & ValidRowSchema<O, S>,
-  ): RowSchemaExecutable<StandardSchemaV1.InferOutput<S>> &
-    RowSchemaStreamable<StandardSchemaV1.InferOutput<S>>
+  ): Executable<StandardSchemaV1.InferOutput<S>> &
+    Streamable<StandardSchemaV1.InferOutput<S>>
 
   /**
    * Returns a copy of this SelectQueryBuilder instance with the given plugin installed.
@@ -2680,7 +2678,7 @@ class SelectQueryBuilderImpl<
 
   $parseResult(
     rowSchema: StandardSchemaV1,
-  ): RowSchemaExecutable<unknown> & RowSchemaStreamable<unknown> {
+  ): Executable<any> & Streamable<any> {
     return createRowSchemaQuery(this, rowSchema)
   }
 

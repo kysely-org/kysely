@@ -1,50 +1,12 @@
-import type { AbortableQueryOptions } from './abort.js'
-import type {
-  Executable,
-  ExecuteTakeFirstOrThrowOptions,
-} from './executable.js'
+import type { Executable } from './executable.js'
 import type { StandardSchemaV1 } from './standard-schema.js'
-import type { StreamOptions, Streamable } from './streamable.js'
+import type { Streamable } from './streamable.js'
 import type { KyselyTypeError } from './type-error.js'
-
-export interface RowSchemaExecutable<R> {
-  /**
-   * Executes the query, validates each row with the row schema and returns
-   * an array of the parsed rows.
-   */
-  execute(options?: AbortableQueryOptions): Promise<R[]>
-
-  /**
-   * Executes the query and returns the first row parsed with the row schema,
-   * or undefined if the query returned no rows.
-   */
-  executeTakeFirst(options?: AbortableQueryOptions): Promise<R | undefined>
-
-  /**
-   * Executes the query and returns the first row parsed with the row schema,
-   * or throws if the query returned no rows.
-   */
-  executeTakeFirstOrThrow(
-    options?:
-      | ExecuteTakeFirstOrThrowOptions
-      | ExecuteTakeFirstOrThrowOptions['errorConstructor'],
-  ): Promise<R>
-}
-
-export interface RowSchemaStreamable<R> {
-  /**
-   * Executes the query and streams the rows, validating each one with the row
-   * schema as it's yielded.
-   */
-  stream(
-    chunkSizeOrOptions?: StreamOptions | StreamOptions['chunkSize'],
-  ): AsyncIterableIterator<R>
-}
 
 export function createRowSchemaExecutable(
   query: Executable<unknown>,
   rowSchema: StandardSchemaV1,
-): RowSchemaExecutable<unknown> {
+): Executable<any> {
   return {
     async execute(options) {
       const rows = await query.execute(options)
@@ -71,7 +33,7 @@ export function createRowSchemaExecutable(
 export function createRowSchemaQuery(
   query: Executable<unknown> & Streamable<unknown>,
   rowSchema: StandardSchemaV1,
-): RowSchemaExecutable<unknown> & RowSchemaStreamable<unknown> {
+): Executable<any> & Streamable<any> {
   return {
     ...createRowSchemaExecutable(query, rowSchema),
 

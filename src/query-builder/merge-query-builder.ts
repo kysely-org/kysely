@@ -51,7 +51,6 @@ import type { AbortableQueryOptions } from '../util/abort.js'
 import type { StandardSchemaV1 } from '../util/standard-schema.js'
 import {
   createRowSchemaExecutable,
-  type RowSchemaExecutable,
   type ValidRowSchema,
 } from '../util/row-schema.js'
 import type { Insertable, Selectable, Updateable } from '../util/column-type.js'
@@ -928,7 +927,7 @@ export class WheneableMergeQueryBuilder<
    */
   $parseResult<S extends StandardSchemaV1>(
     rowSchema: S & ValidRowSchema<O, S>,
-  ): RowSchemaExecutable<StandardSchemaV1.InferOutput<S>> {
+  ): Executable<StandardSchemaV1.InferOutput<S>> {
     return createRowSchemaExecutable(this, rowSchema) as never
   }
 
