@@ -67,7 +67,7 @@ export const quotes: QuoteProps[] = [
   },
   {
     authorName: 'Yusuke "yusukebe" Wada',
-    authorTitle: 'Hono creator, VoidZero DevRel',
+    authorTitle: 'Hono creator, Cloudflare/VoidZero DevRel',
     avatar: 'yusuke',
     date: 'Oct 2022',
     link: 'https://x.com/yusukebe/status/1581775103167066112',
