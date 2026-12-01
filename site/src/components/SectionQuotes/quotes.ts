@@ -275,7 +275,7 @@ export const quotes: QuoteProps[] = [
   },
   {
     authorName: 'Sam Cook',
-    authorTitle: 'River creator, Gamma.io SWE',
+    authorTitle: 'Odyssey AI Labs SWE',
     avatar: 'samcook',
     date: 'Feb 2023',
     link: 'https://x.com/sjc5_/status/1623210443874639873',
