@@ -67,7 +67,7 @@ export const quotes: QuoteProps[] = [
   },
   {
     authorName: 'Yusuke "yusukebe" Wada',
-    authorTitle: 'Hono creator, Cloudflare DevRel',
+    authorTitle: 'Hono creator, Cloudflare & VoidZero DevRel',
     avatar: 'yusuke',
     date: 'Oct 2022',
     link: 'https://x.com/yusukebe/status/1581775103167066112',
@@ -107,7 +107,7 @@ export const quotes: QuoteProps[] = [
   },
   {
     authorName: 'Guðmundur Bjarni Olafsson',
-    authorTitle: 'Vercel Principal SWE, Ex-GitHub',
+    authorTitle: 'Vakna founder, Ex-Vercel',
     avatar: 'gudmundur',
     date: 'Dec 2023',
     link: 'https://x.com/gudmundur/status/1740075197179605250',
@@ -147,7 +147,7 @@ export const quotes: QuoteProps[] = [
   },
   {
     authorName: 'Mathieu Acthernoene',
-    authorTitle: 'react-native-edge-to-edge creator',
+    authorTitle: 'react-native-edge-to-edge creator, Expo SWE',
     avatar: 'mathieu',
     date: 'Apr 2025',
     link: 'https://x.com/zoontek/status/1915730955890761827',
@@ -235,7 +235,7 @@ export const quotes: QuoteProps[] = [
   },
   {
     authorName: 'Samuel Bodin',
-    authorTitle: 'Nango SWE, Ex-Algolia',
+    authorTitle: 'Lovable SWE, Ex-Nango',
     avatar: 'samuel',
     date: 'Jul 2025',
     link: 'https://x.com/samdotb/status/1943598629559615668',
@@ -299,7 +299,7 @@ export const quotes: QuoteProps[] = [
   },
   {
     authorName: 'Orta Therox',
-    authorTitle: 'Ex-TypeScript team',
+    authorTitle: 'Puzzmo co-founder, Ex-TypeScript team',
     avatar: 'orta',
     date: 'Nov 2022',
     link: 'https://discord.com/channels/890118421587578920/890118421587578925/1037692748825903114',
