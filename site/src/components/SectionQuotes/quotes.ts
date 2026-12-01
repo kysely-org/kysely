@@ -67,7 +67,7 @@ export const quotes: QuoteProps[] = [
   },
   {
     authorName: 'Yusuke "yusukebe" Wada',
-    authorTitle: 'Hono creator, Cloudflare DevRel',
+    authorTitle: 'Hono creator, Cloudflare/VoidZero DevRel',
     avatar: 'yusuke',
     date: 'Oct 2022',
     link: 'https://x.com/yusukebe/status/1581775103167066112',
@@ -99,7 +99,7 @@ export const quotes: QuoteProps[] = [
   },
   {
     authorName: 'Lee "leerob" Robinson',
-    authorTitle: 'Cursor VP DX, Ex-Vercel',
+    authorTitle: 'SpaceX PM, Ex-Vercel',
     avatar: 'leerob',
     date: 'Oct 2022',
     link: 'https://x.com/leeerob/status/1576929372811849730',
@@ -107,7 +107,7 @@ export const quotes: QuoteProps[] = [
   },
   {
     authorName: 'Guðmundur Bjarni Olafsson',
-    authorTitle: 'Vercel Principal SWE, Ex-GitHub',
+    authorTitle: 'Vakna founder, Ex-Vercel',
     avatar: 'gudmundur',
     date: 'Dec 2023',
     link: 'https://x.com/gudmundur/status/1740075197179605250',
@@ -123,7 +123,7 @@ export const quotes: QuoteProps[] = [
   },
   {
     authorName: 'Kevin "Egoist"',
-    authorTitle: 'tsup creator, ChatWise founder',
+    authorTitle: 'tsup creator',
     avatar: 'egoist',
     date: 'Dec 2024',
     link: 'https://x.com/localhost_5173/status/1863495153325130032',
@@ -138,6 +138,22 @@ export const quotes: QuoteProps[] = [
     text: 'Its so good that I had to learn how to spell it correctly',
   },
   {
+    authorName: 'Alon Gubkin',
+    authorTitle: 'Alien founder, Ex-Aporia',
+    avatar: 'alon',
+    date: 'May 2026',
+    link: 'https://x.com/alongubkin/status/2059228296227750361',
+    text: 'kysely > drizzle',
+  },
+  {
+    authorName: 'Pedro Martins',
+    authorTitle: 'Indie Hacker',
+    avatar: 'pedro',
+    date: 'Apr 2026',
+    link: 'https://x.com/nikuscs/status/2047820452656001056',
+    text: 'Kysely is such an underrated library, coming from Laravel and having tried Drizzle ( Prisma has no place sorry 😔) i can say this has been my obvious pick for any TS projects. Its not a ORM, its typesfe, it just works, its simple! Cant recommend enough! 💅',
+  },
+  {
     authorName: 'Gal Schlezinger',
     authorTitle: 'fnm creator, Vercel SWE',
     avatar: 'gal',
@@ -147,7 +163,7 @@ export const quotes: QuoteProps[] = [
   },
   {
     authorName: 'Mathieu Acthernoene',
-    authorTitle: 'react-native-edge-to-edge creator',
+    authorTitle: 'react-native-edge-to-edge creator, Expo SWE',
     avatar: 'mathieu',
     date: 'Apr 2025',
     link: 'https://x.com/zoontek/status/1915730955890761827',
@@ -235,7 +251,7 @@ export const quotes: QuoteProps[] = [
   },
   {
     authorName: 'Samuel Bodin',
-    authorTitle: 'Nango SWE, Ex-Algolia',
+    authorTitle: 'Lovable SWE',
     avatar: 'samuel',
     date: 'Jul 2025',
     link: 'https://x.com/samdotb/status/1943598629559615668',
@@ -251,7 +267,7 @@ export const quotes: QuoteProps[] = [
   },
   {
     authorName: 'Alberto "gimenete" Gimeno',
-    authorTitle: 'Stripe SWE, Ex-GitHub',
+    authorTitle: 'GitHub Principal SWE, Ex-Stripe',
     avatar: 'alberto',
     date: 'May 2023',
     link: 'https://x.com/gimenete/status/1653121152854765569',
@@ -274,8 +290,8 @@ export const quotes: QuoteProps[] = [
     text: 'We went with query builder because we did not have more time to waste on ORMs. ORMs might be great but we have the technical capability to pull off just using a query builder. However, we type safety and sanitization for DX and security was a must - hence Kysely.',
   },
   {
-    authorName: 'Sam Cook',
-    authorTitle: 'River creator, Gamma.io SWE',
+    authorName: 'Samuel J. Cook',
+    authorTitle: 'Odyssey AI Labs SWE',
     avatar: 'samcook',
     date: 'Feb 2023',
     link: 'https://x.com/sjc5_/status/1623210443874639873',
@@ -299,7 +315,7 @@ export const quotes: QuoteProps[] = [
   },
   {
     authorName: 'Orta Therox',
-    authorTitle: 'Ex-TypeScript team',
+    authorTitle: 'Puzzmo founder, Ex-TypeScript team',
     avatar: 'orta',
     date: 'Nov 2022',
     link: 'https://discord.com/channels/890118421587578920/890118421587578925/1037692748825903114',
