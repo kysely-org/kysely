@@ -165,8 +165,8 @@ export interface RawBuilder<O> extends AliasableExpression<O> {
    * holds an application-side enum value. Without an output type, any schema
    * is accepted.
    *
-   * Throws an `AggregateError` with the schema's issues when a row fails
-   * validation.
+   * Throws an `AggregateError` when a row fails parsing. Its `errors` are the
+   * formatted issue messages, and its `cause` is the schema's original issues.
    *
    * Must be the last call in the chain, before executing the query.
    *

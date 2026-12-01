@@ -71,6 +71,8 @@ for (const dialect of DIALECTS) {
       expect(error).to.be.instanceOf(AggregateError)
       expect(error.errors).to.have.length(1)
       expect(error.errors[0]).to.include('@ gender')
+      expect(error.cause).to.have.length(1)
+      expect(error.cause[0].path).to.eql(['gender'])
     })
 
     it('should parse the first row in executeTakeFirst', async () => {
@@ -187,6 +189,8 @@ for (const dialect of DIALECTS) {
       expect(error).to.be.instanceOf(AggregateError)
       expect(error.errors).to.have.length(1)
       expect(error.errors[0]).to.include('@ gender')
+      expect(error.cause).to.have.length(1)
+      expect(error.cause[0].path).to.eql(['gender'])
     })
 
     if (variant !== 'pglite') {
@@ -257,6 +261,8 @@ for (const dialect of DIALECTS) {
       expect(error).to.be.instanceOf(AggregateError)
       expect(error.errors).to.have.length(1)
       expect(error.errors[0]).to.include('@ gender')
+      expect(error.cause).to.have.length(1)
+      expect(error.cause[0].path).to.eql(['gender'])
     })
 
     it('should not parse rows in executeQuery without a row schema', async () => {

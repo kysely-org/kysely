@@ -892,8 +892,8 @@ export class WheneableMergeQueryBuilder<
    * Narrowing is allowed, e.g. validating that a `string` column holds an
    * application-side enum value.
    *
-   * Throws an `AggregateError` with the schema's issues when a row fails
-   * validation.
+   * Throws an `AggregateError` when a row fails parsing. Its `errors` are the
+   * formatted issue messages, and its `cause` is the schema's original issues.
    *
    * Only use this when you need runtime guarantees or transformations the type
    * system cannot give you. Kysely's result types are already inferred from

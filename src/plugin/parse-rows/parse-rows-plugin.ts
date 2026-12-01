@@ -43,6 +43,7 @@ export class ParseRowsPlugin implements KyselyPlugin {
       throw new AggregateError(
         result.issues.map(formatIssue),
         `Result row at index ${index} has failed parsing! Check \`.errors\` for more details.`,
+        { cause: result.issues },
       )
     }
 
