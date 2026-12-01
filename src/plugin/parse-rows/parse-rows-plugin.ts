@@ -11,10 +11,6 @@ import type {
 /**
  * Parses result rows with a Standard Schema. Used by `$parseRows` and the
  * `rowSchema` option of `executeQuery`.
- *
- * WARNING! This should never be part of the public API. Users should never use this.
- * This is an internal helper.
- *
  * @internal
  */
 export class ParseRowsPlugin implements KyselyPlugin {
