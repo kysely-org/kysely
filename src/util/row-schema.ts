@@ -1,51 +1,5 @@
-import type { Executable } from './executable.js'
 import type { StandardSchemaV1 } from './standard-schema.js'
-import type { Streamable } from './streamable.js'
 import type { KyselyTypeError } from './type-error.js'
-
-export function createRowSchemaExecutable(
-  query: Executable<unknown>,
-  rowSchema: StandardSchemaV1,
-): Executable<any> {
-  return {
-    async execute(options) {
-      const rows = await query.execute(options)
-
-      return Promise.all(
-        rows.map((row, index) => parseRow(rowSchema, row, index)),
-      )
-    },
-
-    async executeTakeFirst(options) {
-      const row = await query.executeTakeFirst(options)
-
-      return row === undefined ? undefined : parseRow(rowSchema, row, 0)
-    },
-
-    async executeTakeFirstOrThrow(options) {
-      const row = await query.executeTakeFirstOrThrow(options)
-
-      return parseRow(rowSchema, row, 0)
-    },
-  }
-}
-
-export function createRowSchemaQuery(
-  query: Executable<unknown> & Streamable<unknown>,
-  rowSchema: StandardSchemaV1,
-): Executable<any> & Streamable<any> {
-  return {
-    ...createRowSchemaExecutable(query, rowSchema),
-
-    async *stream(chunkSizeOrOptions) {
-      let index = 0
-
-      for await (const row of query.stream(chunkSizeOrOptions)) {
-        yield await parseRow(rowSchema, row, index++)
-      }
-    },
-  }
-}
 
 export type ValidRowSchema<O, S extends StandardSchemaV1> = [O] extends [
   StandardSchemaV1.InferInput<S>,
@@ -80,31 +34,3 @@ type IncomparableKey<A, B, K> = [A] extends [B]
   : [B] extends [A]
     ? never
     : K
-
-async function parseRow(
-  rowSchema: StandardSchemaV1,
-  row: unknown,
-  index: number,
-): Promise<unknown> {
-  const result = await rowSchema['~standard'].validate(row)
-
-  if (result.issues) {
-    throw new AggregateError(
-      result.issues.map(formatIssue),
-      `Result row at index ${index} has failed parsing! Check \`.errors\` for more details.`,
-    )
-  }
-
-  return result.value
-}
-
-function formatIssue({ message, path }: StandardSchemaV1.Issue): string {
-  if (!path?.length) {
-    return message
-  }
-
-  return `${message} @ ${path
-    .map((segment) => (typeof segment === 'object' ? segment.key : segment))
-    .map(String)
-    .join('->')}`
-}

@@ -1,3 +1,4 @@
+import { StandardSchemaV1Plugin } from '../plugin/standard-schema/standard-schema-plugin.js'
 import type { AliasedExpression, Expression } from '../expression/expression.js'
 import { InsertQueryNode } from '../operation-node/insert-query-node.js'
 import { MergeQueryNode } from '../operation-node/merge-query-node.js'
@@ -49,10 +50,7 @@ import { NOOP_QUERY_EXECUTOR } from '../query-executor/noop-query-executor.js'
 import type { QueryExecutor } from '../query-executor/query-executor.js'
 import type { AbortableQueryOptions } from '../util/abort.js'
 import type { StandardSchemaV1 } from '../util/standard-schema.js'
-import {
-  createRowSchemaExecutable,
-  type ValidRowSchema,
-} from '../util/row-schema.js'
+import type { ValidRowSchema } from '../util/row-schema.js'
 import type { Insertable, Selectable, Updateable } from '../util/column-type.js'
 import type { Compilable } from '../util/compilable.js'
 import type {
@@ -893,8 +891,7 @@ export class WheneableMergeQueryBuilder<
    * application-side enum value.
    *
    * Throws an `AggregateError` with the schema's issues when a row fails
-   * validation. `executeTakeFirst` and `executeTakeFirstOrThrow` only validate
-   * the row they return.
+   * validation.
    *
    * Only use this when you need runtime guarantees or transformations the type
    * system cannot give you. Kysely's result types are already inferred from
@@ -928,7 +925,12 @@ export class WheneableMergeQueryBuilder<
   $parseResult<S extends StandardSchemaV1>(
     rowSchema: S & ValidRowSchema<O, S>,
   ): Executable<StandardSchemaV1.InferOutput<S>> {
-    return createRowSchemaExecutable(this, rowSchema) as never
+    return new WheneableMergeQueryBuilder({
+      ...this.#props,
+      executor: this.#props.executor.withPlugin(
+        new StandardSchemaV1Plugin(rowSchema),
+      ),
+    }) as never
   }
 
   toOperationNode(): MergeQueryNode {

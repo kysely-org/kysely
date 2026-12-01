@@ -1,3 +1,4 @@
+import { StandardSchemaV1Plugin } from '../plugin/standard-schema/standard-schema-plugin.js'
 import type { OperationNodeSource } from '../operation-node/operation-node-source.js'
 import type { CompiledQuery } from '../query-compiler/compiled-query.js'
 import {
@@ -68,10 +69,7 @@ import type {
 } from '../util/executable.js'
 import type { AbortableQueryOptions } from '../util/abort.js'
 import type { StandardSchemaV1 } from '../util/standard-schema.js'
-import {
-  createRowSchemaQuery,
-  type ValidRowSchema,
-} from '../util/row-schema.js'
+import type { ValidRowSchema } from '../util/row-schema.js'
 
 export class InsertQueryBuilder<DB, TB extends keyof DB, out O>
   implements
@@ -1276,8 +1274,7 @@ export class InsertQueryBuilder<DB, TB extends keyof DB, out O>
    * application-side enum value.
    *
    * Throws an `AggregateError` with the schema's issues when a row fails
-   * validation. `executeTakeFirst` and `executeTakeFirstOrThrow` only validate
-   * the row they return.
+   * validation.
    *
    * Only use this when you need runtime guarantees or transformations the type
    * system cannot give you. Kysely's result types are already inferred from
@@ -1310,7 +1307,7 @@ export class InsertQueryBuilder<DB, TB extends keyof DB, out O>
     rowSchema: S & ValidRowSchema<O, S>,
   ): Executable<StandardSchemaV1.InferOutput<S>> &
     Streamable<StandardSchemaV1.InferOutput<S>> {
-    return createRowSchemaQuery(this, rowSchema) as never
+    return this.withPlugin(new StandardSchemaV1Plugin(rowSchema)) as never
   }
 
   /**

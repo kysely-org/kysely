@@ -73,12 +73,11 @@ for (const dialect of DIALECTS) {
       expect(error.errors[0]).to.include('@ gender')
     })
 
-    it('should parse only the first row in executeTakeFirst', async () => {
+    it('should parse the first row in executeTakeFirst', async () => {
       const person = await ctx.db
         .selectFrom('person')
         .select(['first_name', 'gender'])
-        .where('first_name', '!=', 'Sylvester')
-        .orderBy('first_name', 'desc')
+        .where('first_name', '=', 'Jennifer')
         .$parseResult(femaleSchema)
         .executeTakeFirst()
 

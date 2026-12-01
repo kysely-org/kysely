@@ -1,3 +1,4 @@
+import { StandardSchemaV1Plugin } from '../plugin/standard-schema/standard-schema-plugin.js'
 import { AliasNode } from '../operation-node/alias-node.js'
 import type { CompiledQuery } from '../query-compiler/compiled-query.js'
 import { SelectModifierNode } from '../operation-node/select-modifier-node.js'
@@ -89,10 +90,7 @@ import type {
 } from '../util/executable.js'
 import type { AbortableQueryOptions } from '../util/abort.js'
 import type { StandardSchemaV1 } from '../util/standard-schema.js'
-import {
-  createRowSchemaQuery,
-  type ValidRowSchema,
-} from '../util/row-schema.js'
+import type { ValidRowSchema } from '../util/row-schema.js'
 
 export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
   extends
@@ -2129,8 +2127,7 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
    * application-side enum value.
    *
    * Throws an `AggregateError` with the schema's issues when a row fails
-   * validation. `executeTakeFirst` and `executeTakeFirstOrThrow` only validate
-   * the row they return.
+   * validation.
    *
    * Only use this when you need runtime guarantees or transformations the type
    * system cannot give you. Kysely's result types are already inferred from
@@ -2676,10 +2673,8 @@ class SelectQueryBuilderImpl<
     return new ExpressionWrapper(this.toOperationNode())
   }
 
-  $parseResult(
-    rowSchema: StandardSchemaV1,
-  ): Executable<any> & Streamable<any> {
-    return createRowSchemaQuery(this, rowSchema)
+  $parseResult(rowSchema: StandardSchemaV1): Executable<any> & Streamable<any> {
+    return this.withPlugin(new StandardSchemaV1Plugin(rowSchema))
   }
 
   withPlugin(plugin: KyselyPlugin): SelectQueryBuilder<DB, TB, O> {
