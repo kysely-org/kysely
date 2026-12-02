@@ -23,7 +23,8 @@
  * stacking order, diamond fills as ink and outline rings as knockouts, so
  * the layered-C tunnel detail survives single-tone intact. Docmost and Sink
  * have no public vector mark and stay text; Reflect (raster-only orb) is text
- * pending a sourced mark; AWS stays text by policy.
+ * pending a sourced mark. AWS stays text: its trademark guidelines only
+ * license the "Powered by AWS" logo, so the smile needs AWS's permission.
  */
 export type BrandLogo = { label: string; viewBox: string; id: string }
 
