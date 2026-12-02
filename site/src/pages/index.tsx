@@ -426,7 +426,6 @@ const LOGO_WITH_NAME = new Set([
   'Tunarr',
   'Uniswap',
   'US Tax Court',
-  'Vessel',
   'wevm curl.md',
   'X Minecraft Launcher',
   'Z.ai Synapse',
