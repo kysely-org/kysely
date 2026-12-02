@@ -340,14 +340,17 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: install pnpm, node.js and dependencies
+      # pnpm-installed Node.js doesn't bundle npm, which `test/composite-ts` uses.
+      - name: use node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: lts/*
+          package-manager-cache: false
+
+      - name: install pnpm and dependencies
         uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           cache: true
-          runtime: node@lts
-
-      - name: install npm
-        run: pnpm add -g npm@12.2.3
 
       - name: test
         working-directory: test/composite-ts
