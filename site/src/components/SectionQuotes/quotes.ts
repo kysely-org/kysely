@@ -66,6 +66,14 @@ export const quotes: QuoteProps[] = [
     text: 'We are using Kysely for some of our more complex queries in Cal.com where we needed more control of the sql generated.',
   },
   {
+    authorName: 'Theo Gravity',
+    authorTitle: 'LogLayer creator',
+    avatar: 'theogravity',
+    date: 'Aug 2024',
+    link: 'https://news.ycombinator.com/item?id=41204356',
+    text: 'I would recommend Kysely over Drizzle at this point in time and re-evaluate once Drizzle has a better experience around migrations.',
+  },
+  {
     authorName: 'Matt Demler',
     authorTitle: 'Robotics Plus Senior SWE',
     avatar: 'mattdemler',
