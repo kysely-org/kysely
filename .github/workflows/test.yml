@@ -346,6 +346,9 @@ jobs:
           cache: true
           runtime: node@lts
 
+      - name: install npm
+        run: pnpm add -g npm@12.2.3
+
       - name: test
         working-directory: test/composite-ts
         run: npm i && npm run check:types
@@ -374,20 +377,19 @@ jobs:
           fetch-depth: 0 # Need full history to check branch ancestry
           persist-credentials: false
 
-      - name: Install pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Install pnpm and Node.js
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           cache: false # cache can be poisoned by malicious actors.
-
-      - name: Use Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: lts/*
-          package-manager-cache: false # cache can be poisoned by malicious actors.
-          registry-url: https://registry.npmjs.org/
+          install: false
+          runtime: node@lts
 
       - name: Install dependencies
-        run: pnpm i --frozen-lockfile --prefer-offline
+        # pnpm/setup restores its lockfile verification log even with `cache: false`.
+        # Discard it so the lockfile is verified against supply-chain policies from scratch.
+        run: |
+          rm -f "$(pnpm cache path)/lockfile-verified.jsonl"
+          pnpm i --frozen-lockfile --prefer-offline
 
       - name: Publish (dry run)
         run: pnpm stage publish --no-git-checks --tag "$DIST_TAG" --dry-run # the workflow runs in a detached head state, so git checks fail
