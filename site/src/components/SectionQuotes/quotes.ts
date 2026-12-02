@@ -59,7 +59,7 @@ export const quotes: QuoteProps[] = [
   },
   {
     authorName: 'Evan Boehs',
-    authorTitle: 'XZ backdoor timeline author',
+    authorTitle: 'Apple SWE',
     avatar: 'evanboehs',
     date: 'Nov 2025',
     link: 'https://news.ycombinator.com/item?id=45801612',
