@@ -698,6 +698,12 @@
     "provenAt": "2026-11-19"
   },
   {
+    "name": "Vessel",
+    "href": "http://web.archive.org/web/20260814160215/https://careers.inovia.vc/companies/vessel-3-5feab563-ec24-4d2c-97d8-6c6f34577bac/jobs/63319652-software-developer",
+    "group": "production",
+    "provenAt": "2026-08-14"
+  },
+  {
     "name": "wevm curl.md",
     "repo": "wevm/curl.md",
     "path": "src/api.ts",

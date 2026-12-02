@@ -466,6 +466,13 @@ export const brandLogos: Record<string, BrandLogo> = {
     viewBox: '0 0 719.992 720',
     id: 'united-states-tax-court',
   },
+  // Mark from the app.vessel.co header; the white sheen overlays are
+  // dropped and the solid shapes inherit currentColor.
+  Vessel: {
+    label: 'Vessel',
+    viewBox: '0 0 256 256',
+    id: 'vessel',
+  },
   'wevm curl.md': {
     label: 'wevm',
     viewBox: '0 0 311 63',
