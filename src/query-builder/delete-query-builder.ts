@@ -1045,24 +1045,6 @@ export class DeleteQueryBuilder<DB, TB extends keyof DB, O>
    *
    * This method is similar to {@link SelectQueryBuilder.$parseRows}, so see the
    * documentation for that method for more details.
-   *
-   * ### Examples
-   *
-   * ```ts
-   * import { z } from 'zod'
-   *
-   * const persons = await db
-   *   .deleteFrom('person')
-   *   .where('first_name', '=', 'Jennifer')
-   *   .returning(['id', 'gender'])
-   *   .$parseRows(
-   *     z.object({
-   *       id: z.number(),
-   *       gender: z.enum(['male', 'female', 'other']),
-   *     }),
-   *   )
-   *   .execute()
-   * ```
    */
   $parseRows<S extends StandardSchemaV1, R>(
     this: Compilable<R>,

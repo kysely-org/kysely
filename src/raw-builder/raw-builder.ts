@@ -164,24 +164,6 @@ export interface RawBuilder<O> extends AliasableExpression<O> {
    *
    * The schema's input type is checked against the output type passed to
    * `sql<O>`. Without one, any schema is accepted.
-   *
-   * ### Examples
-   *
-   * ```ts
-   * import { sql } from 'kysely'
-   * import { z } from 'zod'
-   *
-   * const { rows } = await sql<{ id: number; first_name: string }>`
-   *   select id, first_name from person
-   * `
-   *   .$parseRows(
-   *     z.object({
-   *       id: z.number(),
-   *       first_name: z.string().min(1),
-   *     }),
-   *   )
-   *   .execute(db)
-   * ```
    */
   $parseRows<S extends StandardSchemaV1>(
     rowSchema: S & ValidRowSchema<O, S>,

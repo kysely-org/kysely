@@ -1137,25 +1137,6 @@ export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
    *
    * This method is similar to {@link SelectQueryBuilder.$parseRows}, so see the
    * documentation for that method for more details.
-   *
-   * ### Examples
-   *
-   * ```ts
-   * import { z } from 'zod'
-   *
-   * const person = await db
-   *   .updateTable('person')
-   *   .set({ first_name: 'Jennifer' })
-   *   .where('id', '=', 1)
-   *   .returning(['id', 'gender'])
-   *   .$parseRows(
-   *     z.object({
-   *       id: z.number(),
-   *       gender: z.enum(['male', 'female', 'other']),
-   *     }),
-   *   )
-   *   .executeTakeFirst()
-   * ```
    */
   $parseRows<S extends StandardSchemaV1, R>(
     this: Compilable<R>,

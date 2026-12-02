@@ -1272,24 +1272,6 @@ export class InsertQueryBuilder<DB, TB extends keyof DB, out O>
    *
    * This method is similar to {@link SelectQueryBuilder.$parseRows}, so see the
    * documentation for that method for more details.
-   *
-   * ### Examples
-   *
-   * ```ts
-   * import { z } from 'zod'
-   *
-   * const person = await db
-   *   .insertInto('person')
-   *   .values({ first_name: 'Jennifer', last_name: 'Aniston', age: 40 })
-   *   .returning(['id', 'has_pets'])
-   *   .$parseRows(
-   *     z.object({
-   *       id: z.number(),
-   *       has_pets: z.enum(['Y', 'N']).transform((value) => value === 'Y'),
-   *     }),
-   *   )
-   *   .executeTakeFirstOrThrow()
-   * ```
    */
   $parseRows<S extends StandardSchemaV1, R>(
     this: Compilable<R>,
