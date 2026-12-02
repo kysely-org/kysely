@@ -42,6 +42,14 @@ export const quotes: QuoteProps[] = [
     text: 'Utterly astounded by how Kysely manages to make all of this typesafe. Seems like no matter how complex you get, it can infer it correctly.',
   },
   {
+    authorName: 'Samuel Stroschein',
+    authorTitle: 'Opral founder',
+    avatar: 'samuelstroschein',
+    date: 'Oct 2024',
+    link: 'https://news.ycombinator.com/item?id=41964817',
+    text: 'the types kysely implemented are crazy. even custom where clause like this one are typesafe :O',
+  },
+  {
     authorName: 'Søren Bramer Schmidt',
     authorTitle: 'Prisma CEO',
     avatar: 'soren',
