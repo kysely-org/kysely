@@ -18,11 +18,11 @@
     "provenAt": "2026-11-06"
   },
   {
-    "name": "AWS Blocks",
-    "repo": "aws-devtools-labs/aws-blocks",
+    "name": "AWS CDK Blocks",
+    "repo": "aws/cdk-blocks",
     "path": "packages/data-common/src/kysely-adapter.ts",
     "sha": "75b8418571f22d8c4a7758e1bcd11a6dcb3f0a23",
-    "href": "https://github.com/aws-devtools-labs/aws-blocks/blob/75b8418571f22d8c4a7758e1bcd11a6dcb3f0a23/packages/data-common/src/kysely-adapter.ts",
+    "href": "https://github.com/aws/cdk-blocks/blob/75b8418571f22d8c4a7758e1bcd11a6dcb3f0a23/packages/data-common/src/kysely-adapter.ts",
     "group": "built-into",
     "provenAt": "2026-11-06"
   },
