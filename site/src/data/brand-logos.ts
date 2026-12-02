@@ -122,7 +122,8 @@ export const brandLogos: Record<string, BrandLogo> = {
     id: 'documenso',
   },
   // duvo.ai/logo/duvo-logo-light.svg lockup; the mark's three fading
-  // strokes are flattened to solid so the single tone inherits currentColor.
+  // strokes keep their fades as opacity masks (Cypress pattern) so the
+  // sprite inherits the chip color.
   Duvo: {
     label: 'Duvo',
     viewBox: '0 0 1924 475',
