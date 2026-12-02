@@ -18,6 +18,14 @@ export const quotes: QuoteProps[] = [
     text: "👋 First just wanted to say this project looks awesome! Pretty close to what I wish Knex was if I started it now, with the affordances of modern TypeScript instead of 10 years ago when we were stuck in ES5 and Promises weren't even really an official language construct yet.",
   },
   {
+    authorName: 'Lewis J. Ellis',
+    authorTitle: 'bee-queue creator, Conductor SWE',
+    avatar: 'lewis',
+    date: 'Jun 2023',
+    link: 'https://news.ycombinator.com/item?id=36423195',
+    text: "Love Kysely, been rooting for it ever since it was first released. Paired with kysely-codegen, it's my favorite TS <> SQL interface. Does just enough, but not too much.",
+  },
+  {
     authorName: 'Julius Marminge',
     authorTitle: 'tRPC core team, T3 Chat SWE',
     avatar: 'julius',
