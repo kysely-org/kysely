@@ -26,6 +26,14 @@ export const quotes: QuoteProps[] = [
     text: "Love Kysely, been rooting for it ever since it was first released. Paired with kysely-codegen, it's my favorite TS <> SQL interface. Does just enough, but not too much.",
   },
   {
+    authorName: 'Charles Pick',
+    authorTitle: 'ts-sql creator, codemix founder',
+    avatar: 'charlespick',
+    date: 'Nov 2024',
+    link: 'https://news.ycombinator.com/item?id=42267154',
+    text: 'kysely is an excellent successor to Knex, strongly recommended.',
+  },
+  {
     authorName: 'Julius Marminge',
     authorTitle: 'tRPC core team, T3 Chat SWE',
     avatar: 'julius',
