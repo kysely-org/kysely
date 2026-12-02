@@ -1168,10 +1168,13 @@ export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
    *   .executeTakeFirst()
    * ```
    */
-  $parseRows<S extends StandardSchemaV1>(
-    rowSchema: S & ValidRowSchema<O, S>,
+  $parseRows<S extends StandardSchemaV1, R>(
+    this: Compilable<R>,
+    rowSchema: S & ValidRowSchema<R, S>,
   ): Executable<StandardSchemaV1.InferOutput<S>> &
-    Streamable<StandardSchemaV1.InferOutput<S>> {
+    Streamable<StandardSchemaV1.InferOutput<S>>
+
+  $parseRows(rowSchema: StandardSchemaV1): Executable<any> & Streamable<any> {
     return this.withPlugin(new ParseRowsPlugin(rowSchema)) as never
   }
 

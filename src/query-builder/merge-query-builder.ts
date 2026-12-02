@@ -921,9 +921,12 @@ export class WheneableMergeQueryBuilder<
    *   .execute()
    * ```
    */
-  $parseRows<S extends StandardSchemaV1>(
-    rowSchema: S & ValidRowSchema<O, S>,
-  ): Executable<StandardSchemaV1.InferOutput<S>> {
+  $parseRows<S extends StandardSchemaV1, R>(
+    this: Compilable<R>,
+    rowSchema: S & ValidRowSchema<R, S>,
+  ): Executable<StandardSchemaV1.InferOutput<S>>
+
+  $parseRows(rowSchema: StandardSchemaV1): Executable<any> {
     return new WheneableMergeQueryBuilder({
       ...this.#props,
       executor: this.#props.executor.withPlugin(new ParseRowsPlugin(rowSchema)),
