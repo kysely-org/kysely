@@ -715,8 +715,9 @@ export class Kysely<DB>
   }
 
   /**
-   * Parses (validates and possibly transforms) the result rows of
-   * {@link executeQuery} with a [Standard Schema](https://standardschema.dev).
+   * Parses the result rows of {@link executeQuery} with a
+   * [Standard Schema](https://standardschema.dev), validating them and applying
+   * the schema's transformations, e.g. turning a `string` into a `Date`.
    *
    * The schema's output type becomes the rows' type, and its input type must be
    * compatible with the query's output type.

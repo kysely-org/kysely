@@ -884,8 +884,9 @@ export class WheneableMergeQueryBuilder<
   }
 
   /**
-   * Validates (and possibly transforms) each result row with a
-   * [Standard Schema](https://standardschema.dev) when the query is executed.
+   * Parses each result row with a [Standard Schema](https://standardschema.dev)
+   * when the query is executed, validating it and applying the schema's
+   * transformations, e.g. turning a `string` into a `Date`.
    * The schema's output type becomes the result type.
    *
    * The schema's input type must be compatible with the query's output type.
@@ -899,7 +900,9 @@ export class WheneableMergeQueryBuilder<
    * system cannot give you. Kysely's result types are already inferred from
    * your queries.
    *
-   * Must be the last call in the chain, before executing the query.
+   * Must be the last call in the chain, before executing the query. The schema
+   * only applies to the executed query's rows. When used inside another query
+   * (e.g. interpolated into a `sql` template), the schema is not applied.
    *
    * ### Examples
    *
