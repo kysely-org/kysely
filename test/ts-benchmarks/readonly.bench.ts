@@ -26,33 +26,33 @@ bench.baseline(() => {})
 
 bench('ReadonlyKysely passed to a function requiring fewer tables', () => {
   return acceptsPerson(db)
-}).types([48847, 'instantiations'])
+}).types([48882, 'instantiations'])
 
 bench('ReadonlyKysely passed to a function accepting nullable reads', () => {
   return acceptsNullableName(db)
-}).types([48922, 'instantiations'])
+}).types([48957, 'instantiations'])
 
 bench('ReadonlyTransaction passed to a function requiring fewer tables', () => {
   return acceptsPerson(transaction)
-}).types([44433, 'instantiations'])
+}).types([44464, 'instantiations'])
 
 bench(
   'ReadonlyTransaction passed to a function accepting nullable reads',
   () => {
     return acceptsNullableName(transaction)
   },
-).types([44508, 'instantiations'])
+).types([44539, 'instantiations'])
 
 bench(
   'ReadonlyControlledTransaction passed to a function requiring fewer tables',
   () => {
     return acceptsPerson(controlled)
   },
-).types([44469, 'instantiations'])
+).types([44500, 'instantiations'])
 
 bench(
   'ReadonlyControlledTransaction passed to a function accepting nullable reads',
   () => {
     return acceptsNullableName(controlled)
   },
-).types([44544, 'instantiations'])
+).types([44575, 'instantiations'])
