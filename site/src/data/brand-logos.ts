@@ -466,6 +466,14 @@ export const brandLogos: Record<string, BrandLogo> = {
     viewBox: '0 0 719.992 720',
     id: 'united-states-tax-court',
   },
+  // Wordmark from vessel.co/resources/press-kit (PNG only there); the
+  // matching vector is the app.vessel.co header's, its single fill inherits
+  // currentColor.
+  Vessel: {
+    label: 'Vessel',
+    viewBox: '0 0 137 22',
+    id: 'vessel',
+  },
   'wevm curl.md': {
     label: 'wevm',
     viewBox: '0 0 311 63',
