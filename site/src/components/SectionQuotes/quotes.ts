@@ -18,7 +18,7 @@ export const quotes: QuoteProps[] = [
     text: "👋 First just wanted to say this project looks awesome! Pretty close to what I wish Knex was if I started it now, with the affordances of modern TypeScript instead of 10 years ago when we were stuck in ES5 and Promises weren't even really an official language construct yet.",
   },
   {
-    authorName: 'Lewis Ellis',
+    authorName: 'Lewis J. Ellis',
     authorTitle: 'Conductor SWE',
     avatar: 'lewis',
     date: 'Jun 2023',
