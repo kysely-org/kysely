@@ -87,6 +87,7 @@ import type {
   StandardSchemaV1,
   ValidRowSchema,
 } from '../util/standard-schema.js'
+import type { SelectQueryBuilder } from './select-query-builder.js'
 
 export class DeleteQueryBuilder<DB, TB extends keyof DB, O>
   implements

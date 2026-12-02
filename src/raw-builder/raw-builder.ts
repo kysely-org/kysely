@@ -22,6 +22,7 @@ import type {
   ValidRowSchema,
 } from '../util/standard-schema.js'
 import { ParseRowsPlugin } from '../plugin/parse-rows/parse-rows-plugin.js'
+import type { SelectQueryBuilder } from '../query-builder/select-query-builder.js'
 
 /**
  * An instance of this class can be used to create raw SQL snippets or queries.

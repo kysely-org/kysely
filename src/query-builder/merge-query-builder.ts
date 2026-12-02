@@ -79,6 +79,7 @@ import type {
 } from './output-interface.js'
 import type { MultiTableReturningInterface } from './returning-interface.js'
 import { UpdateQueryBuilder } from './update-query-builder.js'
+import type { SelectQueryBuilder } from './select-query-builder.js'
 
 export class MergeQueryBuilder<DB, TT extends keyof DB, O>
   implements MultiTableReturningInterface<DB, TT, O>, OutputInterface<DB, TT, O>

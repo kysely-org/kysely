@@ -72,6 +72,7 @@ import type {
   StandardSchemaV1,
   ValidRowSchema,
 } from '../util/standard-schema.js'
+import type { SelectQueryBuilder } from './select-query-builder.js'
 
 export class InsertQueryBuilder<DB, TB extends keyof DB, out O>
   implements

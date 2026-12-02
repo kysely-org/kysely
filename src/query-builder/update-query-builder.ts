@@ -93,6 +93,7 @@ import type {
   StandardSchemaV1,
   ValidRowSchema,
 } from '../util/standard-schema.js'
+import type { SelectQueryBuilder } from './select-query-builder.js'
 
 export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
   implements
