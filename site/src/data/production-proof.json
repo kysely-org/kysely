@@ -229,6 +229,12 @@
     "provenAt": "2026-11-05"
   },
   {
+    "name": "Duvo",
+    "href": "http://web.archive.org/web/20261020101837/https://jobs.ashbyhq.com/duvo/f44f9e55-233c-4d8a-8c37-9e531d9c1814",
+    "group": "production",
+    "provenAt": "2026-10-20"
+  },
+  {
     "name": "EmbedPDF",
     "repo": "embedpdf/embed-pdf-viewer",
     "path": "cloudpdf/server/src/db/repos/object_numbers.repo.ts",
