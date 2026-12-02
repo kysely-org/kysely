@@ -1132,11 +1132,7 @@ export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
   }
 
   /**
-   * Parses each result row with a [Standard Schema](https://standardschema.dev)
-   * when the query is executed.
-   *
-   * This method is similar to {@link SelectQueryBuilder.$parseRows}, so see the
-   * documentation for that method for more details.
+   * Similar to {@link SelectQueryBuilder.$parseRows}.
    */
   $parseRows<S extends StandardSchemaV1, R>(
     this: Compilable<R>,

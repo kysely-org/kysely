@@ -156,14 +156,8 @@ export interface RawBuilder<O> extends AliasableExpression<O> {
   ): AsyncIterableIterator<O>
 
   /**
-   * Parses each result row with a [Standard Schema](https://standardschema.dev)
-   * when the query is executed.
-   *
-   * This method is similar to {@link SelectQueryBuilder.$parseRows}, so see the
-   * documentation for that method for more details.
-   *
-   * The schema's input type is checked against the output type passed to
-   * `sql<O>`. Without one, any schema is accepted.
+   * Similar to {@link SelectQueryBuilder.$parseRows}, checked against `O` in
+   * `sql<O>`.
    */
   $parseRows<S extends StandardSchemaV1>(
     rowSchema: S & ValidRowSchema<O, S>,
