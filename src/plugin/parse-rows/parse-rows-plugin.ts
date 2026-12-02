@@ -60,8 +60,9 @@ function formatIssue({ message, path }: StandardSchemaV1.Issue): string {
 
   for (let i = 0; i < path.length; i++) {
     const segment = path[i]
+    const key = typeof segment === 'object' ? segment.key : segment
 
-    formattedPath += `${i ? '->' : ''}${String(typeof segment === 'object' ? segment.key : segment)}`
+    formattedPath += `${i ? '->' : ''}${typeof key === 'string' ? JSON.stringify(key) : String(key)}`
   }
 
   return `${message} @ ${formattedPath}`
