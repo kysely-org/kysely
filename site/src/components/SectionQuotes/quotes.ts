@@ -58,6 +58,14 @@ export const quotes: QuoteProps[] = [
     text: 'Kysely is great!',
   },
   {
+    authorName: 'Evan Boehs',
+    authorTitle: 'Apple SWE',
+    avatar: 'evanboehs',
+    date: 'Nov 2025',
+    link: 'https://news.ycombinator.com/item?id=45801612',
+    text: "I've written 10s of thousands of lines of Elysia+Kysely and its a match made in heaven",
+  },
+  {
     authorName: 'Niels Sandholt Busch',
     authorTitle: 'Maersk SWE',
     avatar: 'niels',
