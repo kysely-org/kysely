@@ -19,7 +19,7 @@ export const quotes: QuoteProps[] = [
   },
   {
     authorName: 'Lewis J. Ellis',
-    authorTitle: 'Conductor SWE',
+    authorTitle: 'bee-queue creator, Conductor SWE',
     avatar: 'lewis',
     date: 'Jun 2023',
     link: 'https://news.ycombinator.com/item?id=36423195',
