@@ -31,7 +31,7 @@ export const quotes: QuoteProps[] = [
     avatar: 'charlespick',
     date: 'Nov 2024',
     link: 'https://news.ycombinator.com/item?id=42267154',
-    text: 'kysely is an excellent successor to Knex, strongly recommended. Pair it with something like https://github.com/kristiandupont/kanel to generate types from your schema.',
+    text: 'kysely is an excellent successor to Knex, strongly recommended. Pair it with something like kanel to generate types from your schema.',
   },
   {
     authorName: 'Julius Marminge',
