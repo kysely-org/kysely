@@ -365,6 +365,8 @@ jobs:
 
     env:
       DIST_TAG: latest
+      # Overrides any registry set in project config, so a malicious change can't redirect installs or publishes.
+      pnpm_config_registry: https://registry.npmjs.org/
 
     steps:
       - name: Harden the runner (Audit all outbound calls)

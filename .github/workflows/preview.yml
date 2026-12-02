@@ -35,6 +35,10 @@ jobs:
     name: Release preview build
     runs-on: ubuntu-latest
 
+    env:
+      # Overrides any registry set in project config, so a malicious change can't redirect installs or publishes.
+      pnpm_config_registry: https://registry.npmjs.org/
+
     steps:
       - name: Harden Runner
         uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
