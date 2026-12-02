@@ -122,9 +122,9 @@ export declare namespace StandardSchemaV1 {
     StandardTypedV1.InferOutput<Schema>
 }
 
-// ##########################
+// ###########################
 // ###   Kysely additions  ###
-// ##########################
+// ###########################
 
 export type ValidRowSchema<O, S extends StandardSchemaV1> = [O] extends [
   StandardSchemaV1.InferInput<S>,
