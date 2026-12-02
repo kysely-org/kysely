@@ -157,21 +157,13 @@ export interface RawBuilder<O> extends AliasableExpression<O> {
 
   /**
    * Parses each result row with a [Standard Schema](https://standardschema.dev)
-   * when the query is executed, validating it and applying the schema's
-   * transformations, e.g. turning a `string` into a `Date`.
-   * The schema's output type becomes the result type.
+   * when the query is executed.
    *
-   * The schema's input type must be compatible with the output type passed to
-   * `sql<O>`. Narrowing is allowed, e.g. validating that a `string` column
-   * holds an application-side enum value. Without an output type, any schema
-   * is accepted.
+   * This method is similar to {@link SelectQueryBuilder.$parseRows}, so see the
+   * documentation for that method for more details.
    *
-   * Throws an `AggregateError` when a row fails parsing. Its `errors` are the
-   * formatted issue messages, and its `cause` is the schema's original issues.
-   *
-   * Must be the last call in the chain, before executing the query. The schema
-   * only applies to the executed query's rows. When used inside another query
-   * (e.g. interpolated into a `sql` template), the schema is not applied.
+   * The schema's input type is checked against the output type passed to
+   * `sql<O>`. Without one, any schema is accepted.
    *
    * ### Examples
    *
