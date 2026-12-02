@@ -715,31 +715,7 @@ export class Kysely<DB>
   }
 
   /**
-   * Parses the result rows of {@link executeQuery} with a
-   * [Standard Schema](https://standardschema.dev), validating them and applying
-   * the schema's transformations, e.g. turning a `string` into a `Date`.
-   *
-   * The schema's output type becomes the rows' type, and its input type must be
-   * compatible with the query's output type.
-   *
-   * Throws an `AggregateError` when a row fails parsing. Its `errors` are the
-   * formatted issue messages, and its `cause` is the schema's original issues.
-   *
-   * ### Examples
-   *
-   * ```ts
-   * import { CompiledQuery } from 'kysely'
-   * import { z } from 'zod'
-   *
-   * const { rows } = await db
-   *   .$parseRows(
-   *     z.object({
-   *       id: z.number(),
-   *       created_at: z.string().transform((value) => new Date(value)),
-   *     }),
-   *   )
-   *   .executeQuery(CompiledQuery.raw('select id, created_at from person'))
-   * ```
+   * Similar to {@link SelectQueryBuilder.$parseRows}, for {@link executeQuery}.
    */
   $parseRows<S extends StandardSchemaV1>(
     rowSchema: S,
