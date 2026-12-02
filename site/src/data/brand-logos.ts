@@ -466,6 +466,13 @@ export const brandLogos: Record<string, BrandLogo> = {
     viewBox: '0 0 719.992 720',
     id: 'united-states-tax-court',
   },
+  // Wordmark from the vega-alts.com header; its single white fill inherits
+  // currentColor.
+  Vega: {
+    label: 'Vega',
+    viewBox: '0 0 91.56 24',
+    id: 'vega',
+  },
   // Wordmark from vessel.co/resources/press-kit (PNG only there); the
   // matching vector is the app.vessel.co header's, its single fill inherits
   // currentColor.
