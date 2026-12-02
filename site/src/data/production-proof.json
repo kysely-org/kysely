@@ -334,10 +334,10 @@
   },
   {
     "name": "inlang",
-    "repo": "opral/inlang",
+    "repo": "generaltranslation/inlang",
     "path": "packages/sdk/src/import-export/importFiles.ts",
     "sha": "24e4cd465f50956df786224446361fcc9fc5ceca",
-    "href": "https://github.com/opral/inlang/blob/24e4cd465f50956df786224446361fcc9fc5ceca/packages/sdk/src/import-export/importFiles.ts",
+    "href": "https://github.com/generaltranslation/inlang/blob/24e4cd465f50956df786224446361fcc9fc5ceca/packages/sdk/src/import-export/importFiles.ts",
     "group": "built-into",
     "provenAt": "2026-11-04"
   },
