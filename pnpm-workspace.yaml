@@ -54,6 +54,19 @@ dedupePeers: true
 # https://pnpm.io/settings#enginestrict
 engineStrict: true
 
+# Retry registry requests sooner and quicker. A stalled metadata request during
+# lockfile verification otherwise costs 60s + 10s backoff per attempt.
+# https://pnpm.io/settings#fetchretries
+fetchRetries: 3
+# https://pnpm.io/settings#fetchretrymaxtimeout
+fetchRetryMaxtimeout: 10000
+# https://pnpm.io/settings#fetchretrymintimeout
+fetchRetryMintimeout: 1000
+# Abort a registry request that receives no data for this long. The clock resets
+# on every received chunk, so large tarballs on slow connections are unaffected.
+# https://pnpm.io/settings#fetchtimeout
+fetchTimeout: 10000
+
 # avoid having to use `-w` when installing packages at project root.
 # https://pnpm.io/settings#ignoreworkspacerootcheck
 ignoreWorkspaceRootCheck: true
