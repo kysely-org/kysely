@@ -74,6 +74,14 @@ export const quotes: QuoteProps[] = [
     text: "kysely is amazing. the best SQL interface i've ever worked with hands down",
   },
   {
+    authorName: 'Felipe Freitag',
+    authorTitle: 'Resend SWE, Seasoned founder',
+    avatar: 'felipefreitag',
+    date: 'Sep 2024',
+    link: 'https://bsky.app/profile/felipefreitag.com/post/3l3rasaqnvm27',
+    text: "If you use Postgres and Typescript, don't sleep on Kysely! It's a joy to work with: all the benefits of type safety and staying close to SQL.",
+  },
+  {
     authorName: 'Hendrik Mans',
     authorTitle: 'miniplex creator, Chatto founder',
     avatar: 'hmans',
