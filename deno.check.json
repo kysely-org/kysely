@@ -19,6 +19,7 @@
     "pg-cursor": "npm:pg-cursor",
     "tarn": "npm:tarn",
     "tedious": "npm:tedious",
-    "type-editor": "./deno.check.d.ts"
+    "type-editor": "./deno.check.d.ts",
+    "zod": "npm:zod"
   }
 }
