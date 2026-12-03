@@ -74,6 +74,14 @@ export const quotes: QuoteProps[] = [
     text: "kysely is amazing. the best SQL interface i've ever worked with hands down",
   },
   {
+    authorName: 'Carl Vitullo',
+    authorTitle: 'Reactiflux community lead',
+    avatar: 'vcarl',
+    date: 'Sep 2025',
+    link: 'https://bsky.app/profile/vcarl.com/post/3lycbml56ck2x',
+    text: 'Kysely is a ludicrously effective querybuilder with genuine type safety from schema to query. Not perfect, but easily an order of magnitude improvement over alternatives',
+  },
+  {
     authorName: 'Felipe Freitag',
     authorTitle: 'Resend SWE, Seasoned founder',
     avatar: 'felipefreitag',
