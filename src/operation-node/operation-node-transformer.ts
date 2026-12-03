@@ -643,12 +643,12 @@ export class OperationNodeTransformer {
       kind: 'OnConflictNode',
       columns: this.transformNodeList(node.columns, queryId),
       constraint: this.transformNode(node.constraint, queryId),
+      doNothing: node.doNothing,
+      doSelect: this.transformNode(node.doSelect, queryId),
       indexExpression: this.transformNode(node.indexExpression, queryId),
       indexWhere: this.transformNode(node.indexWhere, queryId),
       updates: this.transformNodeList(node.updates, queryId),
       updateWhere: this.transformNode(node.updateWhere, queryId),
-      doSelect: this.transformNode(node.doSelect, queryId),
-      doNothing: node.doNothing,
     } satisfies AllProps<OnConflictNode>
   }
 
