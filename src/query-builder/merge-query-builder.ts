@@ -1,3 +1,4 @@
+import { ParseRowsPlugin } from '../plugin/parse-rows/parse-rows-plugin.js'
 import type { AliasedExpression, Expression } from '../expression/expression.js'
 import { InsertQueryNode } from '../operation-node/insert-query-node.js'
 import { MergeQueryNode } from '../operation-node/merge-query-node.js'
@@ -48,6 +49,10 @@ import type { CompiledQuery } from '../query-compiler/compiled-query.js'
 import { NOOP_QUERY_EXECUTOR } from '../query-executor/noop-query-executor.js'
 import type { QueryExecutor } from '../query-executor/query-executor.js'
 import type { AbortableQueryOptions } from '../util/abort.js'
+import type {
+  StandardSchemaV1,
+  ValidRowSchema,
+} from '../util/standard-schema.js'
 import type { Insertable, Selectable, Updateable } from '../util/column-type.js'
 import type { Compilable } from '../util/compilable.js'
 import type {
@@ -74,6 +79,7 @@ import type {
 } from './output-interface.js'
 import type { MultiTableReturningInterface } from './returning-interface.js'
 import { UpdateQueryBuilder } from './update-query-builder.js'
+import type { SelectQueryBuilder } from './select-query-builder.js'
 
 export class MergeQueryBuilder<DB, TT extends keyof DB, O>
   implements MultiTableReturningInterface<DB, TT, O>, OutputInterface<DB, TT, O>
@@ -890,6 +896,21 @@ export class WheneableMergeQueryBuilder<
     return new WheneableMergeQueryBuilder({
       ...this.#props,
     }) as any
+  }
+
+  /**
+   * Similar to {@link SelectQueryBuilder.$parseRows}.
+   */
+  $parseRows<S extends StandardSchemaV1, R>(
+    this: Compilable<R>,
+    rowSchema: S & ValidRowSchema<R, S>,
+  ): Executable<StandardSchemaV1.InferOutput<S>>
+
+  $parseRows(rowSchema: StandardSchemaV1): Executable<any> {
+    return new WheneableMergeQueryBuilder({
+      ...this.#props,
+      executor: this.#props.executor.withPlugin(new ParseRowsPlugin(rowSchema)),
+    }) as never
   }
 
   toOperationNode(): MergeQueryNode {
