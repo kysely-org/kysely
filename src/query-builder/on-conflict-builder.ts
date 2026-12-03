@@ -334,11 +334,11 @@ export class OnConflictBuilder<
    * returning *
    * ```
    */
-  doSelect(): OnConflictSelectBuilder<
+  doSelect(): OnConflictDoSelectBuilder<
     OnConflictDatabase<DB, TB>,
     OnConflictTables<TB>
   > {
-    return new OnConflictSelectBuilder({
+    return new OnConflictDoSelectBuilder({
       ...this.#props,
       onConflictNode: OnConflictNode.cloneWith(this.#props.onConflictNode, {
         doSelect: OnConflictDoSelectNode.create(),
@@ -467,7 +467,7 @@ export class OnConflictUpdateBuilder<DB, TB extends keyof DB>
   }
 }
 
-export class OnConflictSelectBuilder<
+export class OnConflictDoSelectBuilder<
   DB,
   TB extends keyof DB,
 > implements OperationNodeSource {
@@ -489,13 +489,13 @@ export class OnConflictSelectBuilder<
     lhs: RE,
     op: ComparisonOperatorExpression,
     rhs: VE,
-  ): OnConflictSelectBuilder<DB, TB>
+  ): OnConflictDoSelectBuilder<DB, TB>
 
   where<E extends ExpressionOrFactory<DB, TB, SqlBool>>(
     expression: E,
-  ): OnConflictSelectBuilder<DB, TB>
+  ): OnConflictDoSelectBuilder<DB, TB>
 
-  where(...args: any[]): OnConflictSelectBuilder<DB, TB> {
+  where(...args: any[]): OnConflictDoSelectBuilder<DB, TB> {
     return this.#cloneWithDoSelect(
       QueryNode.cloneWithWhere(
         this.#getDoSelectNode(),
@@ -516,7 +516,7 @@ export class OnConflictSelectBuilder<
     lhs: LRE,
     op: ComparisonOperatorExpression,
     rhs: RRE,
-  ): OnConflictSelectBuilder<DB, TB> {
+  ): OnConflictDoSelectBuilder<DB, TB> {
     return this.#cloneWithDoSelect(
       QueryNode.cloneWithWhere(
         this.#getDoSelectNode(),
@@ -528,7 +528,7 @@ export class OnConflictSelectBuilder<
   /**
    * Adds the `for update` modifier to the `do select` clause
    */
-  forUpdate(): OnConflictSelectBuilder<DB, TB> {
+  forUpdate(): OnConflictDoSelectBuilder<DB, TB> {
     return this.#cloneWithDoSelect(
       OnConflictDoSelectNode.cloneWith(this.#getDoSelectNode(), {
         for: 'ForUpdate',
@@ -539,7 +539,7 @@ export class OnConflictSelectBuilder<
   /**
    * Adds the `for no key update` modifier to the `do select` clause
    */
-  forNoKeyUpdate(): OnConflictSelectBuilder<DB, TB> {
+  forNoKeyUpdate(): OnConflictDoSelectBuilder<DB, TB> {
     return this.#cloneWithDoSelect(
       OnConflictDoSelectNode.cloneWith(this.#getDoSelectNode(), {
         for: 'ForNoKeyUpdate',
@@ -550,7 +550,7 @@ export class OnConflictSelectBuilder<
   /**
    * Adds the `for share` modifier to the `do select` clause
    */
-  forShare(): OnConflictSelectBuilder<DB, TB> {
+  forShare(): OnConflictDoSelectBuilder<DB, TB> {
     return this.#cloneWithDoSelect(
       OnConflictDoSelectNode.cloneWith(this.#getDoSelectNode(), {
         for: 'ForShare',
@@ -561,7 +561,7 @@ export class OnConflictSelectBuilder<
   /**
    * Adds the `for key share` modifier to the `do select` clause
    */
-  forKeyShare(): OnConflictSelectBuilder<DB, TB> {
+  forKeyShare(): OnConflictDoSelectBuilder<DB, TB> {
     return this.#cloneWithDoSelect(
       OnConflictDoSelectNode.cloneWith(this.#getDoSelectNode(), {
         for: 'ForKeyShare',
@@ -589,8 +589,8 @@ export class OnConflictSelectBuilder<
 
   #cloneWithDoSelect(
     doSelect: OnConflictDoSelectNode,
-  ): OnConflictSelectBuilder<DB, TB> {
-    return new OnConflictSelectBuilder({
+  ): OnConflictDoSelectBuilder<DB, TB> {
+    return new OnConflictDoSelectBuilder({
       ...this.#props,
       onConflictNode: OnConflictNode.cloneWith(this.#props.onConflictNode, {
         doSelect,

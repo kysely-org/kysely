@@ -48,7 +48,7 @@ import {
   type OnConflictDoNothingBuilder,
   type OnConflictTables,
   type OnConflictUpdateBuilder,
-  type OnConflictSelectBuilder,
+  type OnConflictDoSelectBuilder,
 } from './on-conflict-builder.js'
 import { OnConflictNode } from '../operation-node/on-conflict-node.js'
 import type { Explainable, ExplainFormat } from '../util/explainable.js'
@@ -923,7 +923,7 @@ export class InsertQueryBuilder<DB, TB extends keyof DB, out O>
           OnConflictDatabase<DB, TB>,
           OnConflictTables<TB>
         >
-      | OnConflictSelectBuilder<
+      | OnConflictDoSelectBuilder<
           OnConflictDatabase<DB, TB>,
           OnConflictTables<TB>
         >
