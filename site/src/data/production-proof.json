@@ -339,6 +339,12 @@
     "provenAt": "2026-11-07"
   },
   {
+    "name": "MEDLEY",
+    "href": "https://web.archive.org/web/20261203150808/https://www.green-japan.com/company/2060/job/276139",
+    "group": "production",
+    "provenAt": "2026-12-03"
+  },
+  {
     "name": "inlang",
     "repo": "generaltranslation/inlang",
     "path": "packages/sdk/src/import-export/importFiles.ts",
