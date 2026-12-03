@@ -269,7 +269,7 @@ export class OnConflictBuilder<
    * Instead of updating or ignoring a conflicting row, `do select` returns it
    * as is. Rows that don't conflict are inserted and returned as usual.
    *
-   * This is only supported on PostgreSQL. PostgreSQL requires a conflict
+   * This is only supported by some dialects like PostgreSQL. PostgreSQL requires a conflict
    * target (`column`, `columns`, `constraint` or `expression`) and a
    * `returning` clause.
    *
