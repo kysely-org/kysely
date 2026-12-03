@@ -658,7 +658,7 @@ export class OperationNodeTransformer {
   ): OnConflictDoSelectNode {
     return {
       kind: 'OnConflictDoSelectNode',
-      lock: this.transformNode(node.lock, queryId),
+      locking: this.transformNode(node.locking, queryId),
       where: this.transformNode(node.where, queryId),
     } satisfies AllProps<OnConflictDoSelectNode>
   }

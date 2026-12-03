@@ -537,7 +537,7 @@ export class OnConflictSelectBuilder<DB, TB extends keyof DB>
   forUpdate(): OnConflictSelectBuilder<DB, TB> {
     return this.#cloneWithDoSelect(
       OnConflictDoSelectNode.cloneWith(this.#getDoSelectNode(), {
-        lock: SelectModifierNode.create('ForUpdate'),
+        locking: SelectModifierNode.create('ForUpdate'),
       }),
     )
   }
@@ -548,7 +548,7 @@ export class OnConflictSelectBuilder<DB, TB extends keyof DB>
   forNoKeyUpdate(): OnConflictSelectBuilder<DB, TB> {
     return this.#cloneWithDoSelect(
       OnConflictDoSelectNode.cloneWith(this.#getDoSelectNode(), {
-        lock: SelectModifierNode.create('ForNoKeyUpdate'),
+        locking: SelectModifierNode.create('ForNoKeyUpdate'),
       }),
     )
   }
@@ -559,7 +559,7 @@ export class OnConflictSelectBuilder<DB, TB extends keyof DB>
   forShare(): OnConflictSelectBuilder<DB, TB> {
     return this.#cloneWithDoSelect(
       OnConflictDoSelectNode.cloneWith(this.#getDoSelectNode(), {
-        lock: SelectModifierNode.create('ForShare'),
+        locking: SelectModifierNode.create('ForShare'),
       }),
     )
   }
@@ -570,7 +570,7 @@ export class OnConflictSelectBuilder<DB, TB extends keyof DB>
   forKeyShare(): OnConflictSelectBuilder<DB, TB> {
     return this.#cloneWithDoSelect(
       OnConflictDoSelectNode.cloneWith(this.#getDoSelectNode(), {
-        lock: SelectModifierNode.create('ForKeyShare'),
+        locking: SelectModifierNode.create('ForKeyShare'),
       }),
     )
   }

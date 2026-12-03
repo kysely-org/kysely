@@ -10,7 +10,7 @@ export type OnConflictDoSelectNodeProps = Omit<
 
 export interface OnConflictDoSelectNode extends OperationNode {
   readonly kind: 'OnConflictDoSelectNode'
-  readonly lock?: SelectModifierNode
+  readonly locking?: SelectModifierNode
   readonly where?: WhereNode
 }
 

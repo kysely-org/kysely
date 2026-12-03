@@ -957,9 +957,9 @@ export class DefaultQueryCompiler
   ): void {
     this.append('do select')
 
-    if (node.lock) {
+    if (node.locking) {
       this.append(' ')
-      this.visitNode(node.lock)
+      this.visitNode(node.locking)
     }
 
     if (node.where) {
