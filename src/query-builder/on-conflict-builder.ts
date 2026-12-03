@@ -1,8 +1,10 @@
 import type { Expression } from '../expression/expression.js'
 import { ColumnNode } from '../operation-node/column-node.js'
 import { IdentifierNode } from '../operation-node/identifier-node.js'
+import { OnConflictDoSelectNode } from '../operation-node/on-conflict-do-select-node.js'
 import { OnConflictNode } from '../operation-node/on-conflict-node.js'
 import type { OperationNodeSource } from '../operation-node/operation-node-source.js'
+import { QueryNode } from '../operation-node/query-node.js'
 import {
   type ComparisonOperatorExpression,
   type OperandValueExpressionOrList,
@@ -264,6 +266,87 @@ export class OnConflictBuilder<
   }
 
   /**
+   * Adds the `do select` conflict action.
+   *
+   * Instead of updating or ignoring a conflicting row, `do select` returns it
+   * as is. Rows that don't conflict are inserted and returned as usual.
+   *
+   * This is only supported by some dialects like PostgreSQL. PostgreSQL
+   * requires a conflict target (`column`, `columns`, `constraint` or
+   * `expression`) and a `returning` clause.
+   *
+   * Conflicting rows that don't satisfy the `where` condition are neither
+   * inserted nor returned.
+   *
+   * ### Examples
+   *
+   * ```ts
+   * const email = 'jon@doe.com'
+   * const first_name = 'John'
+   *
+   * const newOrExisting = await db
+   *   .insertInto('person')
+   *   .values({ first_name, email })
+   *   .onConflict((oc) => oc
+   *     .column('email')
+   *     .doSelect()
+   *   )
+   *   .returning(['id', 'first_name', 'email'])
+   *   .executeTakeFirstOrThrow()
+   * ```
+   *
+   * The generated SQL (PostgreSQL):
+   *
+   * ```sql
+   * insert into "person" ("first_name", "email")
+   * values ($1, $2)
+   * on conflict ("email") do select
+   * returning "id", "first_name", "email"
+   * ```
+   *
+   * You can lock the conflicting row and filter it:
+   *
+   * ```ts
+   * const email = 'jon@doe.com'
+   * const first_name = 'John'
+   *
+   * const newOrExisting = await db
+   *   .insertInto('person')
+   *   .values({ first_name, email })
+   *   .onConflict((oc) => oc
+   *     .column('email')
+   *     .doSelect()
+   *     .forUpdate()
+   *     .where('person.first_name', '=', first_name)
+   *   )
+   *   .returningAll()
+   *   .executeTakeFirst()
+   * ```
+   *
+   * The generated SQL (PostgreSQL):
+   *
+   * ```sql
+   * insert into "person" ("first_name", "email")
+   * values ($1, $2)
+   * on conflict ("email") do select
+   * for update
+   * where "person"."first_name" = $3
+   * returning *
+   * ```
+   */
+  doSelect(): OnConflictDoSelectBuilder<
+    OnConflictDatabase<DB, TB>,
+    OnConflictTables<TB>
+  > {
+    return new OnConflictDoSelectBuilder({
+      ...this.#props,
+      onConflictNode: OnConflictNode.cloneWith(this.#props.onConflictNode, {
+        doSelect: OnConflictDoSelectNode.create(),
+      }),
+    })
+  }
+
+  /**
    * Simply calls the provided function passing `this` as the only argument. `$call` returns
    * what the provided function returns.
    */
@@ -381,5 +464,142 @@ export class OnConflictUpdateBuilder<DB, TB extends keyof DB>
 
   toOperationNode(): OnConflictNode {
     return this.#props.onConflictNode
+  }
+}
+
+export class OnConflictDoSelectBuilder<DB, TB extends keyof DB>
+  implements WhereInterface<DB, TB>, OperationNodeSource
+{
+  readonly #props: OnConflictBuilderProps
+
+  constructor(props: OnConflictBuilderProps) {
+    this.#props = freeze(props)
+  }
+
+  /**
+   * Specify a where condition for the select operation.
+   *
+   * See {@link WhereInterface.where} for more info.
+   */
+  where<
+    RE extends ReferenceExpression<DB, TB>,
+    VE extends OperandValueExpressionOrList<DB, TB, RE>,
+  >(
+    lhs: RE,
+    op: ComparisonOperatorExpression,
+    rhs: VE,
+  ): OnConflictDoSelectBuilder<DB, TB>
+
+  where<E extends ExpressionOrFactory<DB, TB, SqlBool>>(
+    expression: E,
+  ): OnConflictDoSelectBuilder<DB, TB>
+
+  where(...args: any[]): OnConflictDoSelectBuilder<DB, TB> {
+    return this.#cloneWithDoSelect(
+      QueryNode.cloneWithWhere(
+        this.#getDoSelectNode(),
+        parseValueBinaryOperationOrExpression(args),
+      ),
+    )
+  }
+
+  /**
+   * Specify a where condition for the select operation.
+   *
+   * See {@link WhereInterface.whereRef} for more info.
+   */
+  whereRef<
+    LRE extends ReferenceExpression<DB, TB>,
+    RRE extends ReferenceExpression<DB, TB>,
+  >(
+    lhs: LRE,
+    op: ComparisonOperatorExpression,
+    rhs: RRE,
+  ): OnConflictDoSelectBuilder<DB, TB> {
+    return this.#cloneWithDoSelect(
+      QueryNode.cloneWithWhere(
+        this.#getDoSelectNode(),
+        parseReferentialBinaryOperation(lhs, op, rhs),
+      ),
+    )
+  }
+
+  clearWhere(): OnConflictDoSelectBuilder<DB, TB> {
+    return this.#cloneWithDoSelect(
+      QueryNode.cloneWithoutWhere(this.#getDoSelectNode()),
+    )
+  }
+
+  /**
+   * Adds the `for update` modifier to the `do select` clause
+   */
+  forUpdate(): OnConflictDoSelectBuilder<DB, TB> {
+    return this.#cloneWithDoSelect(
+      OnConflictDoSelectNode.cloneWith(this.#getDoSelectNode(), {
+        for: 'ForUpdate',
+      }),
+    )
+  }
+
+  /**
+   * Adds the `for no key update` modifier to the `do select` clause
+   */
+  forNoKeyUpdate(): OnConflictDoSelectBuilder<DB, TB> {
+    return this.#cloneWithDoSelect(
+      OnConflictDoSelectNode.cloneWith(this.#getDoSelectNode(), {
+        for: 'ForNoKeyUpdate',
+      }),
+    )
+  }
+
+  /**
+   * Adds the `for share` modifier to the `do select` clause
+   */
+  forShare(): OnConflictDoSelectBuilder<DB, TB> {
+    return this.#cloneWithDoSelect(
+      OnConflictDoSelectNode.cloneWith(this.#getDoSelectNode(), {
+        for: 'ForShare',
+      }),
+    )
+  }
+
+  /**
+   * Adds the `for key share` modifier to the `do select` clause
+   */
+  forKeyShare(): OnConflictDoSelectBuilder<DB, TB> {
+    return this.#cloneWithDoSelect(
+      OnConflictDoSelectNode.cloneWith(this.#getDoSelectNode(), {
+        for: 'ForKeyShare',
+      }),
+    )
+  }
+
+  /**
+   * Simply calls the provided function passing `this` as the only argument. `$call` returns
+   * what the provided function returns.
+   */
+  $call<T>(func: (qb: this) => T): T {
+    return func(this)
+  }
+
+  toOperationNode(): OnConflictNode {
+    return this.#props.onConflictNode
+  }
+
+  #getDoSelectNode(): OnConflictDoSelectNode {
+    return (
+      this.#props.onConflictNode.doSelect ?? OnConflictDoSelectNode.create()
+    )
+  }
+
+  #cloneWithDoSelect(
+    doSelect: OnConflictDoSelectNode,
+  ): OnConflictDoSelectBuilder<DB, TB> {
+    return new OnConflictDoSelectBuilder({
+      ...this.#props,
+      onConflictNode: OnConflictNode.cloneWith(this.#props.onConflictNode, {
+        doSelect,
+      }),
+    })
   }
 }
