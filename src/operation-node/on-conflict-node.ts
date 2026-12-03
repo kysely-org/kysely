@@ -15,12 +15,12 @@ export interface OnConflictNode extends OperationNode {
   readonly kind: 'OnConflictNode'
   readonly columns?: ReadonlyArray<ColumnNode>
   readonly constraint?: IdentifierNode
+  readonly doNothing?: boolean
+  readonly doSelect?: OnConflictDoSelectNode
   readonly indexExpression?: OperationNode
   readonly indexWhere?: WhereNode
   readonly updates?: ReadonlyArray<ColumnUpdateNode>
   readonly updateWhere?: WhereNode
-  readonly doSelect?: OnConflictDoSelectNode
-  readonly doNothing?: boolean
 }
 
 type OnConflictNodeFactory = Readonly<{
