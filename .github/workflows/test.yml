@@ -68,18 +68,11 @@ jobs:
         with:
           services: ${{ matrix.variant == 'mssql' && 'mssql waitmssql' || matrix.variant }}
 
-      - name: install pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: install pnpm, node.js ${{ matrix.node-version }} and dependencies
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           cache: true
-
-      - name: use node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: ${{ matrix.node-version }}
-
-      - name: install dependencies
-        run: pnpm install && pnpm rebuild better-sqlite3
+          runtime: node@${{ matrix.node-version }}
 
       - name: Run ${{ matrix.variant }} tests
         env:
@@ -118,23 +111,16 @@ jobs:
       - name: spin up databases
         uses: $/.github/actions/start-test-databases
 
-      - name: install pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: install pnpm, node.js and dependencies
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           cache: true
-
-      - name: use node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: lts/*
+          runtime: node@lts
 
       - name: use deno ${{ matrix.deno-version }}
         uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
         with:
           deno-version: ${{ matrix.deno-version }}
-
-      - name: install dependencies
-        run: pnpm install
 
       - name: build
         run: pnpm run build
@@ -171,18 +157,11 @@ jobs:
       - name: spin up databases
         uses: $/.github/actions/start-test-databases
 
-      - name: install pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: install pnpm, node.js and dependencies
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           cache: true
-
-      - name: use node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: lts/*
-
-      - name: install dependencies
-        run: pnpm install
+          runtime: node@lts
 
       - name: use bun ${{ matrix.bun-version }}
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
@@ -210,18 +189,11 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: install pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: install pnpm, node.js and dependencies
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           cache: true
-
-      - name: use node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: lts/*
-
-      - name: install dependencies
-        run: pnpm install
+          runtime: node@lts
 
       - name: install playwright
         run: pnpm exec playwright install chromium
@@ -247,18 +219,11 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: install pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: install pnpm, node.js and dependencies
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           cache: true
-
-      - name: use node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: lts/*
-
-      - name: install dependencies
-        run: pnpm install
+          runtime: node@lts
 
       - name: spin up databases
         uses: $/.github/actions/start-test-databases
@@ -293,18 +258,11 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: install pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: install pnpm, node.js and dependencies
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           cache: true
-
-      - name: use node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: lts/*
-
-      - name: install dependencies
-        run: pnpm install
+          runtime: node@lts
 
       - name: run build with newer typescript
         run: pnpm run build
@@ -347,23 +305,16 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: install pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: install pnpm, node.js and dependencies
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           cache: true
-
-      - name: use node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: lts/*
+          runtime: node@lts
 
       - name: use deno
         uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
         with:
           deno-version: 2.x
-
-      - name: install dependencies
-        run: pnpm install
 
       - name: build
         run: pnpm run build
@@ -389,18 +340,17 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: install pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        with:
-          cache: true
-
+      # pnpm-installed Node.js doesn't bundle npm, which `test/composite-ts` uses.
       - name: use node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: lts/*
+          package-manager-cache: false
 
-      - name: install dependencies
-        run: pnpm i
+      - name: install pnpm and dependencies
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          cache: true
 
       - name: test
         working-directory: test/composite-ts
@@ -418,6 +368,8 @@ jobs:
 
     env:
       DIST_TAG: latest
+      # Overrides any registry set in project config, so a malicious change can't redirect installs or publishes.
+      pnpm_config_registry: https://registry.npmjs.org/
 
     steps:
       - name: Harden the runner (Audit all outbound calls)
@@ -430,20 +382,19 @@ jobs:
           fetch-depth: 0 # Need full history to check branch ancestry
           persist-credentials: false
 
-      - name: Install pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Install pnpm and Node.js
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           cache: false # cache can be poisoned by malicious actors.
-
-      - name: Use Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: lts/*
-          package-manager-cache: false # cache can be poisoned by malicious actors.
-          registry-url: https://registry.npmjs.org/
+          install: false
+          runtime: node@lts
 
       - name: Install dependencies
-        run: pnpm i --frozen-lockfile --prefer-offline
+        # pnpm/setup restores its lockfile verification log even with `cache: false`.
+        # Discard it so the lockfile is verified against supply-chain policies from scratch.
+        run: |
+          rm -f "$(pnpm cache path)/lockfile-verified.jsonl"
+          pnpm i --frozen-lockfile --prefer-offline
 
       - name: Publish (dry run)
         run: pnpm stage publish --no-git-checks --tag "$DIST_TAG" --dry-run # the workflow runs in a detached head state, so git checks fail
@@ -466,18 +417,11 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: install pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: install pnpm, node.js and dependencies
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           cache: true
-
-      - name: use node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: lts/*
-
-      - name: install dependencies
-        run: pnpm i
+          runtime: node@lts
 
       - name: prepare for publish
         run: pnpm run script:remove-global-augmentations

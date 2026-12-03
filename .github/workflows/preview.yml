@@ -35,6 +35,10 @@ jobs:
     name: Release preview build
     runs-on: ubuntu-latest
 
+    env:
+      # Overrides any registry set in project config, so a malicious change can't redirect installs or publishes.
+      pnpm_config_registry: https://registry.npmjs.org/
+
     steps:
       - name: Harden Runner
         uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
@@ -45,20 +49,19 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Install pnpm and Node.js
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           cache: false # cache can be poisoned by malicious actors.
-
-      - name: Use Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: lts/*
-          package-manager-cache: false # cache can be poisoned by malicious actors.
-          registry-url: https://registry.npmjs.org/
+          install: false
+          runtime: node@lts
 
       - name: Install dependencies
-        run: pnpm install
+        # pnpm/setup restores its lockfile verification log even with `cache: false`.
+        # Discard it so the lockfile is verified against supply-chain policies from scratch.
+        run: |
+          rm -f "$(pnpm cache path)/lockfile-verified.jsonl"
+          pnpm install
 
       - name: Build
         run: pnpm run build

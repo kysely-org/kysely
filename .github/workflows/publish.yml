@@ -22,6 +22,10 @@ jobs:
       id-token: write # Required for OIDC
     runs-on: ubuntu-latest
 
+    env:
+      # Overrides any registry set in project config, so a malicious change can't redirect installs or publishes.
+      pnpm_config_registry: https://registry.npmjs.org/
+
     steps:
       - name: Harden the runner (Audit all outbound calls)
         uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
@@ -64,17 +68,12 @@ jobs:
           echo "TAG=$TAG" >> "$GITHUB_ENV"
           echo "DIST_TAG=$DIST_TAG" >> "$GITHUB_ENV"
 
-      - name: Install pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Install pnpm and Node.js
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           cache: false # cache can be poisoned by malicious actors.
-
-      - name: Use Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: lts/*
-          package-manager-cache: false # cache can be poisoned by malicious actors.
-          registry-url: https://registry.npmjs.org/
+          install: false
+          runtime: node@lts
 
       - name: verify package version
         run: |
@@ -97,7 +96,11 @@ jobs:
           fi
 
       - name: Install dependencies
-        run: pnpm i --frozen-lockfile --prefer-offline
+        # pnpm/setup restores its lockfile verification log even with `cache: false`.
+        # Discard it so the lockfile is verified against supply-chain policies from scratch.
+        run: |
+          rm -f "$(pnpm cache path)/lockfile-verified.jsonl"
+          pnpm i --frozen-lockfile --prefer-offline
 
       - name: Publish
         run: pnpm stage publish --no-git-checks --tag "$DIST_TAG" # the workflow runs in a detached head state, so git checks fail
@@ -115,6 +118,10 @@ jobs:
       id-token: write # Required for OIDC
     runs-on: ubuntu-latest
 
+    env:
+      # Overrides any registry set in project config, so a malicious change can't redirect installs or publishes.
+      pnpm_config_registry: https://registry.npmjs.org/
+
     steps:
       - name: Harden the runner (Audit all outbound calls)
         uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
@@ -125,20 +132,19 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Install pnpm and Node.js
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           cache: false # cache can be poisoned by malicious actors.
-
-      - name: Use Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: lts/*
-          package-manager-cache: false # cache can be poisoned by malicious actors.
-          registry-url: https://registry.npmjs.org/
+          install: false
+          runtime: node@lts
 
       - name: Install dependencies
-        run: pnpm i
+        # pnpm/setup restores its lockfile verification log even with `cache: false`.
+        # Discard it so the lockfile is verified against supply-chain policies from scratch.
+        run: |
+          rm -f "$(pnpm cache path)/lockfile-verified.jsonl"
+          pnpm i
 
       - name: Prepare for publish
         run: pnpm run script:remove-global-augmentations
