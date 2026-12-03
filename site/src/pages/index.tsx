@@ -313,7 +313,8 @@ function SectionStats() {
 
 // Each name in src/data/production-proof.json links to public evidence of
 // runtime dependence: internal usage or a manifest, pinned to a commit SHA
-// by scripts/verify-proof-links.mjs, or a public statement by an employee.
+// by scripts/verify-proof-links.mjs, a public statement by an employee, or
+// a job posting that lists Kysely in the stack (`jobPosting: true`).
 // "production" = the company's own deployed services run Kysely.
 // "built-into" = Kysely is the product's data layer, running wherever it runs.
 // "hidden" entries stay verified for research but don't render.
@@ -332,6 +333,7 @@ interface ProofEntry {
   provenAt?: string
   hiddenReason?: string
   hidden?: boolean
+  jobPosting?: boolean
 }
 
 const proofEntries = (productionProof as ProofEntry[]).filter(
@@ -385,7 +387,9 @@ function proofTitle(entry: ProofEntry): string {
   const kind = !repo
     ? isPinnedDist(entry)
       ? 'shipped code, version-pinned'
-      : 'public statement'
+      : entry.jobPosting
+        ? 'job posting'
+        : 'public statement'
     : href.includes('/blob/')
       ? 'code, pinned'
       : 'public statement, code-backed'
