@@ -467,10 +467,9 @@ export class OnConflictUpdateBuilder<DB, TB extends keyof DB>
   }
 }
 
-export class OnConflictDoSelectBuilder<
-  DB,
-  TB extends keyof DB,
-> implements OperationNodeSource {
+export class OnConflictDoSelectBuilder<DB, TB extends keyof DB>
+  implements WhereInterface<DB, TB>, OperationNodeSource
+{
   readonly #props: OnConflictBuilderProps
 
   constructor(props: OnConflictBuilderProps) {
@@ -522,6 +521,12 @@ export class OnConflictDoSelectBuilder<
         this.#getDoSelectNode(),
         parseReferentialBinaryOperation(lhs, op, rhs),
       ),
+    )
+  }
+
+  clearWhere(): OnConflictDoSelectBuilder<DB, TB> {
+    return this.#cloneWithDoSelect(
+      QueryNode.cloneWithoutWhere(this.#getDoSelectNode()),
     )
   }
 

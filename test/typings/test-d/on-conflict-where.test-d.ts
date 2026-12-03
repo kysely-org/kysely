@@ -148,6 +148,7 @@ function testDoSelectPredicates() {
         .where('person.employerId', '=', 1)
         .where('excluded.deletedAt', 'is', null)
         .whereRef('person.employerId', '=', 'excluded.employerId')
+        .clearWhere()
         .$call((builder) => builder.where('excluded.employerId', '=', 2)),
     )
     .returningAll()
