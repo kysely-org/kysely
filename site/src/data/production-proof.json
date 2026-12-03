@@ -698,6 +698,12 @@
     "provenAt": "2026-11-19"
   },
   {
+    "name": "Vega",
+    "href": "https://web.archive.org/web/20261202171610/https://api.ashbyhq.com/posting-api/job-board/vega",
+    "group": "production",
+    "provenAt": "2026-10-13"
+  },
+  {
     "name": "Vessel",
     "href": "http://web.archive.org/web/20260814160215/https://careers.inovia.vc/companies/vessel-3-5feab563-ec24-4d2c-97d8-6c6f34577bac/jobs/63319652-software-developer",
     "group": "production",
