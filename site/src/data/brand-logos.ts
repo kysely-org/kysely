@@ -121,6 +121,14 @@ export const brandLogos: Record<string, BrandLogo> = {
     viewBox: '0 0 2248 320',
     id: 'documenso',
   },
+  // duvo.ai/logo/duvo-logo-light.svg lockup; the mark's three fading
+  // strokes keep their fades as opacity masks (Cypress pattern) so the
+  // sprite inherits the chip color.
+  Duvo: {
+    label: 'Duvo',
+    viewBox: '0 0 1924 475',
+    id: 'duvo',
+  },
   // Official monochrome wordmark: https://langfuse.com/brand
   Langfuse: {
     label: 'Langfuse',
