@@ -3,6 +3,8 @@ import type { OperationNode } from './operation-node.js'
 import type { SelectLockStrength } from './select-modifier-node.js'
 import type { WhereNode } from './where-node.js'
 
+export type OnConflictDoSelectNodeProps = Omit<OnConflictDoSelectNode, 'kind'>
+
 export interface OnConflictDoSelectNode extends OperationNode {
   readonly kind: 'OnConflictDoSelectNode'
   readonly for?: SelectLockStrength
@@ -12,9 +14,9 @@ export interface OnConflictDoSelectNode extends OperationNode {
 type OnConflictDoSelectNodeFactory = Readonly<{
   is(node: OperationNode): node is OnConflictDoSelectNode
   create(): Readonly<OnConflictDoSelectNode>
-  cloneWithFor(
+  cloneWith(
     node: OnConflictDoSelectNode,
-    lockStrength: SelectLockStrength,
+    props: OnConflictDoSelectNodeProps,
   ): Readonly<OnConflictDoSelectNode>
 }>
 
@@ -33,10 +35,10 @@ export const OnConflictDoSelectNode: OnConflictDoSelectNodeFactory =
       })
     },
 
-    cloneWithFor(node, lockStrength) {
+    cloneWith(node, props) {
       return freeze({
         ...node,
-        for: lockStrength,
+        ...props,
       })
     },
   })

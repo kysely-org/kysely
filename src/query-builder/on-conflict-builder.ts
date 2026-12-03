@@ -535,7 +535,9 @@ export class OnConflictSelectBuilder<DB, TB extends keyof DB>
    */
   forUpdate(): OnConflictSelectBuilder<DB, TB> {
     return this.#cloneWithDoSelect(
-      OnConflictDoSelectNode.cloneWithFor(this.#getDoSelectNode(), 'ForUpdate'),
+      OnConflictDoSelectNode.cloneWith(this.#getDoSelectNode(), {
+        for: 'ForUpdate',
+      }),
     )
   }
 
@@ -544,10 +546,9 @@ export class OnConflictSelectBuilder<DB, TB extends keyof DB>
    */
   forNoKeyUpdate(): OnConflictSelectBuilder<DB, TB> {
     return this.#cloneWithDoSelect(
-      OnConflictDoSelectNode.cloneWithFor(
-        this.#getDoSelectNode(),
-        'ForNoKeyUpdate',
-      ),
+      OnConflictDoSelectNode.cloneWith(this.#getDoSelectNode(), {
+        for: 'ForNoKeyUpdate',
+      }),
     )
   }
 
@@ -556,7 +557,9 @@ export class OnConflictSelectBuilder<DB, TB extends keyof DB>
    */
   forShare(): OnConflictSelectBuilder<DB, TB> {
     return this.#cloneWithDoSelect(
-      OnConflictDoSelectNode.cloneWithFor(this.#getDoSelectNode(), 'ForShare'),
+      OnConflictDoSelectNode.cloneWith(this.#getDoSelectNode(), {
+        for: 'ForShare',
+      }),
     )
   }
 
@@ -565,10 +568,9 @@ export class OnConflictSelectBuilder<DB, TB extends keyof DB>
    */
   forKeyShare(): OnConflictSelectBuilder<DB, TB> {
     return this.#cloneWithDoSelect(
-      OnConflictDoSelectNode.cloneWithFor(
-        this.#getDoSelectNode(),
-        'ForKeyShare',
-      ),
+      OnConflictDoSelectNode.cloneWith(this.#getDoSelectNode(), {
+        for: 'ForKeyShare',
+      }),
     )
   }
 
