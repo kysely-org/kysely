@@ -1,3 +1,4 @@
+import { ParseRowsPlugin } from '../plugin/parse-rows/parse-rows-plugin.js'
 import { AliasNode } from '../operation-node/alias-node.js'
 import type { CompiledQuery } from '../query-compiler/compiled-query.js'
 import { SelectModifierNode } from '../operation-node/select-modifier-node.js'
@@ -88,6 +89,10 @@ import type {
   ExecuteTakeFirstOrThrowOptions,
 } from '../util/executable.js'
 import type { AbortableQueryOptions } from '../util/abort.js'
+import type {
+  StandardSchemaV1,
+  ValidRowSchema,
+} from '../util/standard-schema.js'
 
 export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
   extends
@@ -2140,6 +2145,52 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
     : KyselyTypeError<`$assertType() call failed: The type passed in is not equal to the output type of the query.`>
 
   /**
+   * Parses each result row with a [Standard Schema](https://standardschema.dev)
+   * when the query is executed, validating it and applying the schema's
+   * transformations, e.g. turning a `string` into a `Date`.
+   * The schema's output type becomes the result type.
+   *
+   * The schema's input type must be compatible with the query's output type.
+   * Narrowing is allowed, e.g. validating that a `string` column holds an
+   * application-side enum value.
+   *
+   * Throws an `AggregateError` when a row fails parsing. Its `errors` are the
+   * formatted issue messages, and its `cause` is the schema's original issues.
+   *
+   * Only use this when you need runtime guarantees or transformations the type
+   * system cannot give you. Kysely's result types are already inferred from
+   * your queries.
+   *
+   * Must be the last call in the chain, before executing the query. The schema
+   * only applies to the executed query's rows. When used inside another query
+   * (e.g. interpolated into a `sql` template), the schema is not applied.
+   *
+   * ### Examples
+   *
+   * ```ts
+   * import { z } from 'zod'
+   *
+   * const persons = await db
+   *   .selectFrom('person')
+   *   .select(['id', 'gender', 'has_pets'])
+   *   .where('gender', 'is not', null)
+   *   .$parseRows(
+   *     z.object({
+   *       id: z.number(),
+   *       gender: z.enum(['male', 'female', 'other']),
+   *       has_pets: z.enum(['Y', 'N']).transform((value) => value === 'Y'),
+   *     }),
+   *   )
+   *   .execute()
+   * ```
+   */
+  $parseRows<S extends StandardSchemaV1, R>(
+    this: Compilable<R>,
+    rowSchema: S & ValidRowSchema<R, S>,
+  ): Executable<StandardSchemaV1.InferOutput<S>> &
+    Streamable<StandardSchemaV1.InferOutput<S>>
+
+  /**
    * Returns a copy of this SelectQueryBuilder instance with the given plugin installed.
    */
   withPlugin(plugin: KyselyPlugin): SelectQueryBuilder<DB, TB, O>
@@ -2648,6 +2699,10 @@ class SelectQueryBuilderImpl<
 
   $asScalar(): ExpressionWrapper<DB, TB, any> {
     return new ExpressionWrapper(this.toOperationNode())
+  }
+
+  $parseRows(rowSchema: StandardSchemaV1): Executable<any> & Streamable<any> {
+    return this.withPlugin(new ParseRowsPlugin(rowSchema))
   }
 
   withPlugin(plugin: KyselyPlugin): SelectQueryBuilder<DB, TB, O> {
