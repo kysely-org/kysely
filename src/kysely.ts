@@ -58,6 +58,12 @@ import type {
   AbortableOperationOptions,
   AbortableQueryOptions,
 } from './util/abort.js'
+import type {
+  StandardSchemaV1,
+  ValidRowSchema,
+} from './util/standard-schema.js'
+import { ParseRowsPlugin } from './plugin/parse-rows/parse-rows-plugin.js'
+import type { SelectQueryBuilder } from './query-builder/select-query-builder.js'
 
 declare global {
   interface AsyncDisposable {}
@@ -707,6 +713,20 @@ export class Kysely<DB>
     const compiledQuery = isCompilable(query) ? query.compile() : query
 
     return await this.#props.executor.executeQuery<R>(compiledQuery, options)
+  }
+
+  /**
+   * Similar to {@link SelectQueryBuilder.$parseRows}, for {@link executeQuery}.
+   */
+  $parseRows<S extends StandardSchemaV1>(
+    rowSchema: S,
+  ): {
+    executeQuery<R>(
+      query: (CompiledQuery<R> | Compilable<R>) & NoInfer<ValidRowSchema<R, S>>,
+      options?: AbortableQueryOptions,
+    ): Promise<QueryResult<StandardSchemaV1.InferOutput<S>>>
+  } {
+    return this.withPlugin(new ParseRowsPlugin(rowSchema)) as never
   }
 
   async [Symbol.asyncDispose]() {
