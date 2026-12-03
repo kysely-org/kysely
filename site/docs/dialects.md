@@ -50,3 +50,4 @@ A dialect is the glue between Kysely and the underlying database engine. Check t
 | Oracle                        | https://github.com/griffiths-waite/kysely-oracledb                          |
 | Firebird                      | https://github.com/benkoppe/kysely-firebird                                 |
 | MariaDB                       | https://github.com/awaludinar/kysely-mariadb                                |
+| Cloudflare Basin SQL          | https://github.com/pithy-sh/pithy/tree/main/packages/kysely-basin           |
