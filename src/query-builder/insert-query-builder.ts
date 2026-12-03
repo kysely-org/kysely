@@ -853,9 +853,9 @@ export class InsertQueryBuilder<DB, TB extends keyof DB, out O>
    * on conflict ("name") do nothing
    * ```
    *
-   * On PostgreSQL 19 and later, you can create an `on conflict do select`
-   * clause that returns the conflicting row instead of updating it. It
-   * requires a conflict target and a `returning` clause:
+   * On PostgreSQL, you can create an `on conflict do select` clause that
+   * returns the conflicting row instead of updating it. It requires a
+   * conflict target and a `returning` clause:
    *
    * ```ts
    * const pet = await db
