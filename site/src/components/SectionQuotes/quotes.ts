@@ -66,6 +66,14 @@ export const quotes: QuoteProps[] = [
     text: "I've written 10s of thousands of lines of Elysia+Kysely and its a match made in heaven",
   },
   {
+    authorName: 'Daniel Holmgren',
+    authorTitle: 'Bluesky Head of Protocol',
+    avatar: 'dholms',
+    date: 'Dec 2025',
+    link: 'https://bsky.app/profile/dholms.at/post/3m7oeif35ps2b',
+    text: "kysely is amazing. the best SQL interface i've ever worked with hands down",
+  },
+  {
     authorName: 'Niels Sandholt Busch',
     authorTitle: 'Maersk SWE',
     avatar: 'niels',
