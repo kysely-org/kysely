@@ -1,3 +1,4 @@
+import type { Compilable } from '../util/compilable.js'
 import type {
   ReturningAllRow,
   ReturningCallbackRow,
@@ -9,7 +10,11 @@ import type {
 } from '../parser/select-parser.js'
 import type { Selectable } from '../util/column-type.js'
 
-export interface ReturningInterface<DB, TB extends keyof DB, O> {
+export interface ReturningInterface<
+  DB,
+  TB extends keyof DB,
+  O,
+> extends Compilable<O> {
   /**
    * Allows you to return data from modified rows.
    *
@@ -65,17 +70,20 @@ export interface ReturningInterface<DB, TB extends keyof DB, O> {
    *   .executeTakeFirstOrThrow()
    * ```
    */
-  returning<SE extends SelectExpression<DB, TB>>(
+  returning<R, SE extends SelectExpression<DB, TB>>(
+    this: Compilable<R>,
     selections: ReadonlyArray<SE>,
-  ): ReturningInterface<DB, TB, ReturningRow<DB, TB, O, SE>>
+  ): ReturningInterface<DB, TB, ReturningRow<DB, TB, R, SE>>
 
-  returning<const CB extends SelectCallback<DB, TB>>(
+  returning<R, const CB extends SelectCallback<DB, TB>>(
+    this: Compilable<R>,
     callback: CB,
-  ): ReturningInterface<DB, TB, ReturningCallbackRow<DB, TB, O, CB>>
+  ): ReturningInterface<DB, TB, ReturningCallbackRow<DB, TB, R, CB>>
 
-  returning<SE extends SelectExpression<DB, TB>>(
+  returning<R, SE extends SelectExpression<DB, TB>>(
+    this: Compilable<R>,
     selection: SE,
-  ): ReturningInterface<DB, TB, ReturningRow<DB, TB, O, SE>>
+  ): ReturningInterface<DB, TB, ReturningRow<DB, TB, R, SE>>
 
   /**
    * Adds a `returning *` to an insert/update/delete/merge query on databases
@@ -97,13 +105,15 @@ export interface MultiTableReturningInterface<
    *
    * Also see the {@link returning} method.
    */
-  returningAll<T extends TB>(
+  returningAll<R, T extends TB>(
+    this: Compilable<R>,
     tables: ReadonlyArray<T>,
-  ): MultiTableReturningInterface<DB, TB, ReturningAllRow<DB, T, O>>
+  ): MultiTableReturningInterface<DB, TB, ReturningAllRow<DB, T, R>>
 
-  returningAll<T extends TB>(
+  returningAll<R, T extends TB>(
+    this: Compilable<R>,
     table: T,
-  ): MultiTableReturningInterface<DB, TB, ReturningAllRow<DB, T, O>>
+  ): MultiTableReturningInterface<DB, TB, ReturningAllRow<DB, T, R>>
 
   returningAll(): ReturningInterface<DB, TB, Selectable<DB[TB]>>
 }
