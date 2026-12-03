@@ -74,6 +74,14 @@ export const quotes: QuoteProps[] = [
     text: "kysely is amazing. the best SQL interface i've ever worked with hands down",
   },
   {
+    authorName: 'Hendrik Mans',
+    authorTitle: 'miniplex creator, Chatto founder',
+    avatar: 'hmans',
+    date: 'Jun 2026',
+    link: 'https://bsky.app/profile/hmans.dev/post/3mnrxu42nic2a',
+    text: 'kysely > drizzle. Tell your friends.',
+  },
+  {
     authorName: 'Niels Sandholt Busch',
     authorTitle: 'Maersk SWE',
     avatar: 'niels',
