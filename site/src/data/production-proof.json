@@ -349,6 +349,13 @@
     "provenAt": "2026-11-04"
   },
   {
+    "name": "JobMedley Academy",
+    "href": "https://web.archive.org/web/20261203150808/https://www.green-japan.com/company/2060/job/276139",
+    "group": "production",
+    "jobPosting": true,
+    "provenAt": "2026-12-03"
+  },
+  {
     "name": "Langfuse",
     "repo": "langfuse/langfuse",
     "path": "packages/shared/src/server/repositories/events.ts",
