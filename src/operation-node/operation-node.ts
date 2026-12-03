@@ -38,6 +38,7 @@ export type OperationNodeKind =
   | 'LimitNode'
   | 'OffsetNode'
   | 'OnConflictNode'
+  | 'OnConflictDoSelectNode'
   | 'OnDuplicateKeyNode'
   | 'CreateIndexNode'
   | 'DropIndexNode'

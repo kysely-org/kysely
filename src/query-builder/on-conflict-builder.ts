@@ -1,8 +1,11 @@
 import type { Expression } from '../expression/expression.js'
 import { ColumnNode } from '../operation-node/column-node.js'
 import { IdentifierNode } from '../operation-node/identifier-node.js'
+import { OnConflictDoSelectNode } from '../operation-node/on-conflict-do-select-node.js'
 import { OnConflictNode } from '../operation-node/on-conflict-node.js'
 import type { OperationNodeSource } from '../operation-node/operation-node-source.js'
+import { QueryNode } from '../operation-node/query-node.js'
+import { SelectModifierNode } from '../operation-node/select-modifier-node.js'
 import {
   type ComparisonOperatorExpression,
   type OperandValueExpressionOrList,
@@ -339,7 +342,7 @@ export class OnConflictBuilder<
     return new OnConflictSelectBuilder({
       ...this.#props,
       onConflictNode: OnConflictNode.cloneWith(this.#props.onConflictNode, {
-        doSelect: true,
+        doSelect: OnConflictDoSelectNode.create(),
       }),
     })
   }
@@ -493,13 +496,12 @@ export class OnConflictSelectBuilder<DB, TB extends keyof DB>
   ): OnConflictSelectBuilder<DB, TB>
 
   where(...args: any[]): OnConflictSelectBuilder<DB, TB> {
-    return new OnConflictSelectBuilder({
-      ...this.#props,
-      onConflictNode: OnConflictNode.cloneWithSelectWhere(
-        this.#props.onConflictNode,
+    return this.#cloneWithDoSelect(
+      QueryNode.cloneWithWhere(
+        this.#getDoSelectNode(),
         parseValueBinaryOperationOrExpression(args),
       ),
-    })
+    )
   }
 
   /**
@@ -515,70 +517,62 @@ export class OnConflictSelectBuilder<DB, TB extends keyof DB>
     op: ComparisonOperatorExpression,
     rhs: RRE,
   ): OnConflictSelectBuilder<DB, TB> {
-    return new OnConflictSelectBuilder({
-      ...this.#props,
-      onConflictNode: OnConflictNode.cloneWithSelectWhere(
-        this.#props.onConflictNode,
+    return this.#cloneWithDoSelect(
+      QueryNode.cloneWithWhere(
+        this.#getDoSelectNode(),
         parseReferentialBinaryOperation(lhs, op, rhs),
       ),
-    })
+    )
   }
 
   clearWhere(): OnConflictSelectBuilder<DB, TB> {
-    return new OnConflictSelectBuilder({
-      ...this.#props,
-      onConflictNode: OnConflictNode.cloneWithoutSelectWhere(
-        this.#props.onConflictNode,
-      ),
-    })
+    return this.#cloneWithDoSelect(
+      QueryNode.cloneWithoutWhere(this.#getDoSelectNode()),
+    )
   }
 
   /**
    * Adds the `for update` modifier to the `do select` clause
    */
   forUpdate(): OnConflictSelectBuilder<DB, TB> {
-    return new OnConflictSelectBuilder({
-      ...this.#props,
-      onConflictNode: OnConflictNode.cloneWith(this.#props.onConflictNode, {
-        selectLockStrength: 'ForUpdate',
+    return this.#cloneWithDoSelect(
+      OnConflictDoSelectNode.cloneWith(this.#getDoSelectNode(), {
+        lock: SelectModifierNode.create('ForUpdate'),
       }),
-    })
+    )
   }
 
   /**
    * Adds the `for no key update` modifier to the `do select` clause
    */
   forNoKeyUpdate(): OnConflictSelectBuilder<DB, TB> {
-    return new OnConflictSelectBuilder({
-      ...this.#props,
-      onConflictNode: OnConflictNode.cloneWith(this.#props.onConflictNode, {
-        selectLockStrength: 'ForNoKeyUpdate',
+    return this.#cloneWithDoSelect(
+      OnConflictDoSelectNode.cloneWith(this.#getDoSelectNode(), {
+        lock: SelectModifierNode.create('ForNoKeyUpdate'),
       }),
-    })
+    )
   }
 
   /**
    * Adds the `for share` modifier to the `do select` clause
    */
   forShare(): OnConflictSelectBuilder<DB, TB> {
-    return new OnConflictSelectBuilder({
-      ...this.#props,
-      onConflictNode: OnConflictNode.cloneWith(this.#props.onConflictNode, {
-        selectLockStrength: 'ForShare',
+    return this.#cloneWithDoSelect(
+      OnConflictDoSelectNode.cloneWith(this.#getDoSelectNode(), {
+        lock: SelectModifierNode.create('ForShare'),
       }),
-    })
+    )
   }
 
   /**
    * Adds the `for key share` modifier to the `do select` clause
    */
   forKeyShare(): OnConflictSelectBuilder<DB, TB> {
-    return new OnConflictSelectBuilder({
-      ...this.#props,
-      onConflictNode: OnConflictNode.cloneWith(this.#props.onConflictNode, {
-        selectLockStrength: 'ForKeyShare',
+    return this.#cloneWithDoSelect(
+      OnConflictDoSelectNode.cloneWith(this.#getDoSelectNode(), {
+        lock: SelectModifierNode.create('ForKeyShare'),
       }),
-    })
+    )
   }
 
   /**
@@ -591,5 +585,22 @@ export class OnConflictSelectBuilder<DB, TB extends keyof DB>
 
   toOperationNode(): OnConflictNode {
     return this.#props.onConflictNode
+  }
+
+  #getDoSelectNode(): OnConflictDoSelectNode {
+    return (
+      this.#props.onConflictNode.doSelect ?? OnConflictDoSelectNode.create()
+    )
+  }
+
+  #cloneWithDoSelect(
+    doSelect: OnConflictDoSelectNode,
+  ): OnConflictSelectBuilder<DB, TB> {
+    return new OnConflictSelectBuilder({
+      ...this.#props,
+      onConflictNode: OnConflictNode.cloneWith(this.#props.onConflictNode, {
+        doSelect,
+      }),
+    })
   }
 }
