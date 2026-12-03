@@ -1,3 +1,4 @@
+import { ParseRowsPlugin } from '../plugin/parse-rows/parse-rows-plugin.js'
 import type { OperationNodeSource } from '../operation-node/operation-node-source.js'
 import type { CompiledQuery } from '../query-compiler/compiled-query.js'
 import {
@@ -82,6 +83,11 @@ import type {
   ExecuteTakeFirstOrThrowOptions,
 } from '../util/executable.js'
 import type { AbortableQueryOptions } from '../util/abort.js'
+import type {
+  StandardSchemaV1,
+  ValidRowSchema,
+} from '../util/standard-schema.js'
+import type { SelectQueryBuilder } from './select-query-builder.js'
 
 export class DeleteQueryBuilder<DB, TB extends keyof DB, O>
   implements
@@ -1064,6 +1070,19 @@ export class DeleteQueryBuilder<DB, TB extends keyof DB, O>
     ? DeleteQueryBuilder<DB, TB, T>
     : KyselyTypeError<`$assertType() call failed: The type passed in is not equal to the output type of the query.`> {
     return new DeleteQueryBuilder(this.#props) as unknown as any
+  }
+
+  /**
+   * Similar to {@link SelectQueryBuilder.$parseRows}.
+   */
+  $parseRows<S extends StandardSchemaV1, R>(
+    this: Compilable<R>,
+    rowSchema: S & ValidRowSchema<R, S>,
+  ): Executable<StandardSchemaV1.InferOutput<S>> &
+    Streamable<StandardSchemaV1.InferOutput<S>>
+
+  $parseRows(rowSchema: StandardSchemaV1): Executable<any> & Streamable<any> {
+    return this.withPlugin(new ParseRowsPlugin(rowSchema)) as never
   }
 
   /**
