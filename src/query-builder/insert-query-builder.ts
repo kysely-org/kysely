@@ -853,6 +853,35 @@ export class InsertQueryBuilder<DB, TB extends keyof DB, out O>
    * on conflict ("name") do nothing
    * ```
    *
+   * On PostgreSQL 19 and later, you can create an `on conflict do select`
+   * clause that returns the conflicting row instead of updating it. It
+   * requires a conflict target and a `returning` clause:
+   *
+   * ```ts
+   * const pet = await db
+   *   .insertInto('pet')
+   *   .values({
+   *     name: 'Catto',
+   *     species: 'cat',
+   *     owner_id: 3,
+   *   })
+   *   .onConflict((oc) => oc
+   *     .column('name')
+   *     .doSelect()
+   *   )
+   *   .returningAll()
+   *   .executeTakeFirstOrThrow()
+   * ```
+   *
+   * The generated SQL (PostgreSQL):
+   *
+   * ```sql
+   * insert into "pet" ("name", "species", "owner_id")
+   * values ($1, $2, $3)
+   * on conflict ("name") do select
+   * returning *
+   * ```
+   *
    * You can refer to the columns of the virtual `excluded` table
    * in a type-safe way using a callback and the `ref` method of
    * `ExpressionBuilder`:

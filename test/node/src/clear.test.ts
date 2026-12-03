@@ -135,12 +135,9 @@ for (const dialect of DIALECTS) {
       const query = ctx.db
         .insertInto('person')
         .onConflict((b) =>
-          b
-            .doSelect()
-            .where('gender', '=', 'male')
-            .clearWhere(),
-          )
-          .returningAll()
+          b.doSelect().where('gender', '=', 'male').clearWhere(),
+        )
+        .returningAll()
 
       testSql(query, dialect, {
         postgres: {

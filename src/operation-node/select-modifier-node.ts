@@ -2,16 +2,10 @@ import type { OperationNode } from './operation-node.js'
 import { freeze } from '../util/object-utils.js'
 
 export type SelectLockStrength =
-  | 'ForUpdate'
-  | 'ForNoKeyUpdate'
-  | 'ForShare'
-  | 'ForKeyShare'
+  'ForUpdate' | 'ForNoKeyUpdate' | 'ForShare' | 'ForKeyShare'
 
 export type SelectModifier =
-  | SelectLockStrength
-  | 'NoWait'
-  | 'SkipLocked'
-  | 'Distinct'
+  SelectLockStrength | 'NoWait' | 'SkipLocked' | 'Distinct'
 
 export interface SelectModifierNode extends OperationNode {
   readonly kind: 'SelectModifierNode'

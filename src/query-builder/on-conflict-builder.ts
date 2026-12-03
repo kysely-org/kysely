@@ -264,7 +264,17 @@ export class OnConflictBuilder<
   }
 
   /**
-   * Adds the "do select" conflict action.
+   * Adds the `do select` conflict action.
+   *
+   * Instead of updating or ignoring a conflicting row, `do select` returns it
+   * as is. Rows that don't conflict are inserted and returned as usual.
+   *
+   * This is only supported on PostgreSQL 19 and later. PostgreSQL requires a
+   * conflict target (`column`, `columns`, `constraint` or `expression`) and a
+   * `returning` clause.
+   *
+   * Conflicting rows that don't satisfy the `where` condition are neither
+   * inserted nor returned.
    *
    * ### Examples
    *
@@ -274,12 +284,12 @@ export class OnConflictBuilder<
    *
    * const newOrExisting = await db
    *   .insertInto('person')
-   *   .values({ first_name, email })
+   *   .values({ first_name, email })
    *   .onConflict((oc) => oc
    *     .column('email')
    *     .doSelect()
    *   )
-   #   .returning(["id", "first_name", "email"]))
+   *   .returning(['id', 'first_name', 'email'])
    *   .executeTakeFirstOrThrow()
    * ```
    *
@@ -291,8 +301,41 @@ export class OnConflictBuilder<
    * on conflict ("email") do select
    * returning "id", "first_name", "email"
    * ```
+   *
+   * You can lock the conflicting row and filter it:
+   *
+   * ```ts
+   * const email = 'jon@doe.com'
+   * const first_name = 'John'
+   *
+   * const newOrExisting = await db
+   *   .insertInto('person')
+   *   .values({ first_name, email })
+   *   .onConflict((oc) => oc
+   *     .column('email')
+   *     .doSelect()
+   *     .forUpdate()
+   *     .where('person.first_name', '=', first_name)
+   *   )
+   *   .returningAll()
+   *   .executeTakeFirst()
+   * ```
+   *
+   * The generated SQL (PostgreSQL):
+   *
+   * ```sql
+   * insert into "person" ("first_name", "email")
+   * values ($1, $2)
+   * on conflict ("email") do select
+   * for update
+   * where "person"."first_name" = $3
+   * returning *
+   * ```
    */
-  doSelect(): OnConflictSelectBuilder<OnConflictDatabase<DB, TB>, OnConflictTables<TB>> {
+  doSelect(): OnConflictSelectBuilder<
+    OnConflictDatabase<DB, TB>,
+    OnConflictTables<TB>
+  > {
     return new OnConflictSelectBuilder({
       ...this.#props,
       onConflictNode: OnConflictNode.cloneWith(this.#props.onConflictNode, {

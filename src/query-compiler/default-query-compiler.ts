@@ -942,7 +942,7 @@ export class DefaultQueryCompiler
 
       if (node.selectLockStrength) {
         this.append(' ')
-        this.append(SELECT_MODIFIER_SQL[node.selectLockStrength!])
+        this.append(SELECT_MODIFIER_SQL[node.selectLockStrength])
       }
 
       if (node.selectWhere) {
