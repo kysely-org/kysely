@@ -266,6 +266,13 @@ export const brandLogos: Record<string, BrandLogo> = {
     viewBox: '0 0 78 65',
     id: 'materialize',
   },
+  // jm-academy.com header lockup: the teal mark and ジョブメドレー take the
+  // chip color, the grey アカデミー keeps its tone as opacity.
+  'JobMedley Academy': {
+    label: 'JobMedley Academy',
+    viewBox: '0 0 180 26',
+    id: 'jobmedley-academy',
+  },
   inlang: {
     label: 'inlang',
     viewBox: '0 0 256 256',

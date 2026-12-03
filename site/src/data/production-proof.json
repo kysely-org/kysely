@@ -339,12 +339,6 @@
     "provenAt": "2026-11-07"
   },
   {
-    "name": "MEDLEY",
-    "href": "https://web.archive.org/web/20261203150808/https://www.green-japan.com/company/2060/job/276139",
-    "group": "production",
-    "provenAt": "2026-12-03"
-  },
-  {
     "name": "inlang",
     "repo": "generaltranslation/inlang",
     "path": "packages/sdk/src/import-export/importFiles.ts",
@@ -352,6 +346,13 @@
     "href": "https://github.com/generaltranslation/inlang/blob/24e4cd465f50956df786224446361fcc9fc5ceca/packages/sdk/src/import-export/importFiles.ts",
     "group": "built-into",
     "provenAt": "2026-11-04"
+  },
+  {
+    "name": "JobMedley Academy",
+    "href": "https://web.archive.org/web/20261203150808/https://www.green-japan.com/company/2060/job/276139",
+    "group": "production",
+    "jobPosting": true,
+    "provenAt": "2026-12-03"
   },
   {
     "name": "Langfuse",
