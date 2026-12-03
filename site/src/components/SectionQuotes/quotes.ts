@@ -79,7 +79,7 @@ export const quotes: QuoteProps[] = [
     avatar: 'felipefreitag',
     date: 'Sep 2024',
     link: 'https://bsky.app/profile/felipefreitag.com/post/3l3rasaqnvm27',
-    text: "If you use Postgres and Typescript, don't sleep on Kysely! It's a joy to work with: all the benefits of type safety and staying close to SQL. And it's Postgres ONLY, so you can use all the good stuff. We use it daily at Seasoned.cc for app code and unit testing.",
+    text: "If you use Postgres and Typescript, don't sleep on Kysely! It's a joy to work with: all the benefits of type safety and staying close to SQL.",
   },
   {
     authorName: 'Hendrik Mans',
