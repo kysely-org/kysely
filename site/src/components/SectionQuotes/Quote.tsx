@@ -15,6 +15,7 @@ export interface QuoteProps {
 }
 
 const domainNameToIcon: Record<string, ReactElement> = {
+  bsky: <BlueskyIcon />,
   discord: <DiscordIcon />,
   github: <GithubIcon />,
   reddit: <RedditIcon />,
@@ -90,6 +91,19 @@ function HackerNewsIcon() {
         d="m73.2521756 45.01 22.7478244 47.39130083 22.7478244-47.39130083h19.56569631l-34.32352071 64.48661468v41.49338532h-15.98v-41.49338532l-34.32352071-64.48661468z"
         fill="#fff"
       />
+    </svg>
+  )
+}
+
+function BlueskyIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      className={styles.icon}
+      viewBox={socialIconPaths.bluesky.viewBox}
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path d={socialIconPaths.bluesky.d} fill="#1185FE" />
     </svg>
   )
 }
