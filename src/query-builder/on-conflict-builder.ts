@@ -5,7 +5,6 @@ import { OnConflictDoSelectNode } from '../operation-node/on-conflict-do-select-
 import { OnConflictNode } from '../operation-node/on-conflict-node.js'
 import type { OperationNodeSource } from '../operation-node/operation-node-source.js'
 import { QueryNode } from '../operation-node/query-node.js'
-import { SelectModifierNode } from '../operation-node/select-modifier-node.js'
 import {
   type ComparisonOperatorExpression,
   type OperandValueExpressionOrList,
@@ -537,7 +536,7 @@ export class OnConflictSelectBuilder<DB, TB extends keyof DB>
   forUpdate(): OnConflictSelectBuilder<DB, TB> {
     return this.#cloneWithDoSelect(
       OnConflictDoSelectNode.cloneWith(this.#getDoSelectNode(), {
-        for: SelectModifierNode.create('ForUpdate'),
+        for: 'ForUpdate',
       }),
     )
   }
@@ -548,7 +547,7 @@ export class OnConflictSelectBuilder<DB, TB extends keyof DB>
   forNoKeyUpdate(): OnConflictSelectBuilder<DB, TB> {
     return this.#cloneWithDoSelect(
       OnConflictDoSelectNode.cloneWith(this.#getDoSelectNode(), {
-        for: SelectModifierNode.create('ForNoKeyUpdate'),
+        for: 'ForNoKeyUpdate',
       }),
     )
   }
@@ -559,7 +558,7 @@ export class OnConflictSelectBuilder<DB, TB extends keyof DB>
   forShare(): OnConflictSelectBuilder<DB, TB> {
     return this.#cloneWithDoSelect(
       OnConflictDoSelectNode.cloneWith(this.#getDoSelectNode(), {
-        for: SelectModifierNode.create('ForShare'),
+        for: 'ForShare',
       }),
     )
   }
@@ -570,7 +569,7 @@ export class OnConflictSelectBuilder<DB, TB extends keyof DB>
   forKeyShare(): OnConflictSelectBuilder<DB, TB> {
     return this.#cloneWithDoSelect(
       OnConflictDoSelectNode.cloneWith(this.#getDoSelectNode(), {
-        for: SelectModifierNode.create('ForKeyShare'),
+        for: 'ForKeyShare',
       }),
     )
   }

@@ -1,6 +1,6 @@
 import { freeze } from '../util/object-utils.js'
 import type { OperationNode } from './operation-node.js'
-import type { SelectModifierNode } from './select-modifier-node.js'
+import type { SelectLockStrength } from './select-modifier-node.js'
 import type { WhereNode } from './where-node.js'
 
 export type OnConflictDoSelectNodeProps = Omit<
@@ -10,7 +10,7 @@ export type OnConflictDoSelectNodeProps = Omit<
 
 export interface OnConflictDoSelectNode extends OperationNode {
   readonly kind: 'OnConflictDoSelectNode'
-  readonly for?: SelectModifierNode
+  readonly for?: SelectLockStrength
   readonly where?: WhereNode
 }
 

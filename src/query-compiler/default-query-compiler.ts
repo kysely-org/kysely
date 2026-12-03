@@ -959,7 +959,7 @@ export class DefaultQueryCompiler
 
     if (node.for) {
       this.append(' ')
-      this.visitNode(node.for)
+      this.append(SELECT_MODIFIER_SQL[node.for])
     }
 
     if (node.where) {
