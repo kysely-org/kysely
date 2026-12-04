@@ -753,17 +753,12 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
   /**
    * Just like {@link innerJoin} but adds a `right join` instead of an `inner join`.
    *
-   * Rows of the joined table that have no match get `null` in every column of
-   * the tables joined before it, so those columns become nullable, including
-   * the ones selected before this call.
-   *
-   * Everything selected before this call becomes nullable, not just columns.
-   * Literals, `coalesce` and `count`, for example, can't be `null`, but the
-   * query's output type doesn't record where a selection came from, so Kysely
-   * can't tell them apart. This is a conservative choice: annoyingly imprecise
-   * in those cases, but downstream code is never told a value can't be `null`
-   * when it can. Select them after the join, or use {@link $narrowType}, to
-   * keep their non-nullable types.
+   * Everything selected before this call becomes nullable, including
+   * selections that can't be `null`, like literals. Kysely doesn't track
+   * where a selection came from, so this is a conservative choice: annoyingly
+   * imprecise, but downstream code is never told a value can't be `null` when
+   * it can. Select them after the join, or use {@link $narrowType}, to keep
+   * their non-nullable types.
    *
    * ### Examples
    *
@@ -815,14 +810,8 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
    *
    * This is only supported by some dialects like PostgreSQL, MS SQL Server and SQLite.
    *
-   * Rows without a match on either side get `null` in every column of the
-   * other side, so the columns of all joined tables become nullable, including
-   * the ones selected before this call.
-   *
    * Like {@link rightJoin}, everything selected before this call becomes
-   * nullable, not just columns. This is a conservative choice: annoyingly
-   * imprecise for selections that can't be `null`, but downstream code is never
-   * told a value can't be `null` when it can.
+   * nullable, including selections that can't be `null`.
    */
   fullJoin<
     TE extends TableExpression<DB, TB>,
