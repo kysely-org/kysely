@@ -752,47 +752,99 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
 
   /**
    * Just like {@link innerJoin} but adds a `right join` instead of an `inner join`.
+   *
+   * Rows of the joined table that have no match get `null` in every column of
+   * the tables joined before it, so those columns become nullable, including
+   * the ones selected before this call.
+   *
+   * Everything selected before this call becomes nullable, not just columns.
+   * Literals, `coalesce` and `count`, for example, can't be `null`, but the
+   * query's output type doesn't record where a selection came from, so Kysely
+   * can't tell them apart. This is a conservative choice: annoyingly imprecise
+   * in those cases, but downstream code is never told a value can't be `null`
+   * when it can. Select them after the join, or use {@link $narrowType}, to
+   * keep their non-nullable types.
+   *
+   * ### Examples
+   *
+   * ```ts
+   * import { sql } from 'kysely'
+   *
+   * const result = await db
+   *   .selectFrom('person')
+   *   .select(['person.first_name', sql<number>`1`.as('one')])
+   *   .rightJoin('pet', 'pet.owner_id', 'person.id')
+   *   .select('pet.name')
+   *   .executeTakeFirstOrThrow()
+   *
+   * // `first_name` is `string | null`, `one` is `number | null` and `name` is `string`.
+   * ```
+   *
+   * The generated SQL (PostgreSQL):
+   *
+   * ```sql
+   * select "person"."first_name", 1 as "one", "pet"."name"
+   * from "person"
+   * right join "pet" on "pet"."owner_id" = "person"."id"
+   * ```
    */
   rightJoin<
+    R,
     TE extends TableExpression<DB, TB>,
     K1 extends JoinReferenceExpression<DB, TB, TE>,
     K2 extends JoinReferenceExpression<DB, TB, TE>,
   >(
+    this: Compilable<R>,
     table: TE,
     k1: K1,
     k2: K2,
-  ): SelectQueryBuilderWithRightJoin<DB, TB, O, TE>
+  ): SelectQueryBuilderWithRightJoin<DB, TB, NullableOutput<R>, TE>
 
   rightJoin<
+    R,
     TE extends TableExpression<DB, TB>,
     const FN extends JoinCallbackExpression<DB, TB, TE>,
   >(
+    this: Compilable<R>,
     table: TE,
     callback: FN,
-  ): SelectQueryBuilderWithRightJoin<DB, TB, O, TE>
+  ): SelectQueryBuilderWithRightJoin<DB, TB, NullableOutput<R>, TE>
 
   /**
    * Just like {@link innerJoin} but adds a `full join` instead of an `inner join`.
    *
    * This is only supported by some dialects like PostgreSQL, MS SQL Server and SQLite.
+   *
+   * Rows without a match on either side get `null` in every column of the
+   * other side, so the columns of all joined tables become nullable, including
+   * the ones selected before this call.
+   *
+   * Like {@link rightJoin}, everything selected before this call becomes
+   * nullable, not just columns. This is a conservative choice: annoyingly
+   * imprecise for selections that can't be `null`, but downstream code is never
+   * told a value can't be `null` when it can.
    */
   fullJoin<
+    R,
     TE extends TableExpression<DB, TB>,
     K1 extends JoinReferenceExpression<DB, TB, TE>,
     K2 extends JoinReferenceExpression<DB, TB, TE>,
   >(
+    this: Compilable<R>,
     table: TE,
     k1: K1,
     k2: K2,
-  ): SelectQueryBuilderWithFullJoin<DB, TB, O, TE>
+  ): SelectQueryBuilderWithFullJoin<DB, TB, NullableOutput<R>, TE>
 
   fullJoin<
+    R,
     TE extends TableExpression<DB, TB>,
     const FN extends JoinCallbackExpression<DB, TB, TE>,
   >(
+    this: Compilable<R>,
     table: TE,
     callback: FN,
-  ): SelectQueryBuilderWithFullJoin<DB, TB, O, TE>
+  ): SelectQueryBuilderWithFullJoin<DB, TB, NullableOutput<R>, TE>
 
   /**
    * Just like {@link innerJoin} but adds a `cross join` instead of an `inner join`.
@@ -2809,6 +2861,14 @@ class AliasedSelectQueryBuilderImpl<
  * recognises the pair it is already comparing and stops immediately.
  */
 type JoinResultForUnknownTable<O> = SelectQueryBuilder<any, any, O>
+
+type NullableOutput<O> = string extends keyof O
+  ? O extends { [x: string]: infer V }
+    ? 0 extends 1 & V
+      ? any
+      : Nullable<O>
+    : Nullable<O>
+  : Nullable<O>
 
 export type SelectQueryBuilderWithInnerJoin<
   DB,

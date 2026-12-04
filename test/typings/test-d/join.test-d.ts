@@ -1,4 +1,4 @@
-import type { Kysely, Selectable } from '../index.js'
+import type { Kysely, Selectable, SelectQueryBuilder } from '../index.js'
 import type { Database, Pet } from '../shared.js'
 import { expectType, expectError } from 'tsd'
 
@@ -504,4 +504,65 @@ async function testJoinWithStringKeyedDatabase(
     price: unknown
     stars: unknown
   }>(r2)
+}
+
+async function testSelectionsBeforeOuterJoins(db: Kysely<Database>) {
+  const r1 = await db
+    .selectFrom('person')
+    .select('person.first_name')
+    .rightJoin('pet', 'pet.owner_id', 'person.id')
+    .select('pet.name')
+    .executeTakeFirstOrThrow()
+
+  expectType<{ first_name: string | null; name: string }>(r1)
+
+  const r2 = await db
+    .selectFrom('person')
+    .select('person.first_name')
+    .fullJoin('pet', 'pet.owner_id', 'person.id')
+    .select('pet.name')
+    .executeTakeFirstOrThrow()
+
+  expectType<{ first_name: string | null; name: string | null }>(r2)
+
+  const r3 = await db
+    .selectFrom('person')
+    .select(['person.id', 'person.last_name'])
+    .rightJoin('pet as p', (join) => join.onRef('p.owner_id', '=', 'person.id'))
+    .executeTakeFirstOrThrow()
+
+  expectType<{ id: number | null; last_name: string | null }>(r3)
+
+  const r4 = await db
+    .selectFrom('person')
+    .select((eb) => eb.lit(1).as('one'))
+    .rightJoin('pet', 'pet.owner_id', 'person.id')
+    .executeTakeFirstOrThrow()
+
+  expectType<{ one: 1 | null }>(r4)
+
+  const r5 = await db
+    .selectFrom('person')
+    .select('person.first_name')
+    .leftJoin('pet', 'pet.owner_id', 'person.id')
+    .select('pet.name')
+    .executeTakeFirstOrThrow()
+
+  expectType<{ first_name: string; name: string | null }>(r5)
+}
+
+async function testSelectionsBeforeOuterJoinsOnAnyBuilder(
+  qb: SelectQueryBuilder<any, any, any>,
+) {
+  const r1 = await qb
+    .rightJoin('pet', 'pet.owner_id', 'person.id')
+    .executeTakeFirstOrThrow()
+
+  expectType<any>(r1)
+
+  const r2 = await qb
+    .fullJoin('pet', 'pet.owner_id', 'person.id')
+    .executeTakeFirstOrThrow()
+
+  expectType<any>(r2)
 }
