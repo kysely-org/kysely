@@ -759,29 +759,6 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
    * imprecise, but downstream code is never told a value can't be `null` when
    * it can. Select them after the join, or use {@link $narrowType}, to keep
    * their non-nullable types.
-   *
-   * ### Examples
-   *
-   * ```ts
-   * import { sql } from 'kysely'
-   *
-   * const result = await db
-   *   .selectFrom('person')
-   *   .select(['person.first_name', sql<number>`1`.as('one')])
-   *   .rightJoin('pet', 'pet.owner_id', 'person.id')
-   *   .select('pet.name')
-   *   .executeTakeFirstOrThrow()
-   *
-   * // `first_name` is `string | null`, `one` is `number | null` and `name` is `string`.
-   * ```
-   *
-   * The generated SQL (PostgreSQL):
-   *
-   * ```sql
-   * select "person"."first_name", 1 as "one", "pet"."name"
-   * from "person"
-   * right join "pet" on "pet"."owner_id" = "person"."id"
-   * ```
    */
   rightJoin<
     TE extends TableExpression<DB, TB>,
