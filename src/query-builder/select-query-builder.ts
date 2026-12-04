@@ -789,10 +789,10 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
    * ```
    */
   rightJoin<
-    R,
     TE extends TableExpression<DB, TB>,
     K1 extends JoinReferenceExpression<DB, TB, TE>,
     K2 extends JoinReferenceExpression<DB, TB, TE>,
+    R,
   >(
     this: Compilable<R>,
     table: TE,
@@ -801,9 +801,9 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
   ): SelectQueryBuilderWithRightJoin<DB, TB, Nullable<R>, TE>
 
   rightJoin<
-    R,
     TE extends TableExpression<DB, TB>,
     const FN extends JoinCallbackExpression<DB, TB, TE>,
+    R,
   >(
     this: Compilable<R>,
     table: TE,
@@ -825,10 +825,10 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
    * told a value can't be `null` when it can.
    */
   fullJoin<
-    R,
     TE extends TableExpression<DB, TB>,
     K1 extends JoinReferenceExpression<DB, TB, TE>,
     K2 extends JoinReferenceExpression<DB, TB, TE>,
+    R,
   >(
     this: Compilable<R>,
     table: TE,
@@ -837,9 +837,9 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
   ): SelectQueryBuilderWithFullJoin<DB, TB, Nullable<R>, TE>
 
   fullJoin<
-    R,
     TE extends TableExpression<DB, TB>,
     const FN extends JoinCallbackExpression<DB, TB, TE>,
+    R,
   >(
     this: Compilable<R>,
     table: TE,
