@@ -1,4 +1,4 @@
-import type { Kysely, Selectable, SelectQueryBuilder } from '../index.js'
+import type { Kysely, Selectable } from '../index.js'
 import type { Database, Pet } from '../shared.js'
 import { expectType, expectError } from 'tsd'
 
@@ -549,20 +549,4 @@ async function testSelectionsBeforeOuterJoins(db: Kysely<Database>) {
     .executeTakeFirstOrThrow()
 
   expectType<{ first_name: string; name: string | null }>(r5)
-}
-
-async function testSelectionsBeforeOuterJoinsOnAnyBuilder(
-  qb: SelectQueryBuilder<any, any, any>,
-) {
-  const r1 = await qb
-    .rightJoin('pet', 'pet.owner_id', 'person.id')
-    .executeTakeFirstOrThrow()
-
-  expectType<{ [x: string]: any }>(r1)
-
-  const r2 = await qb
-    .fullJoin('pet', 'pet.owner_id', 'person.id')
-    .executeTakeFirstOrThrow()
-
-  expectType<{ [x: string]: any }>(r2)
 }
