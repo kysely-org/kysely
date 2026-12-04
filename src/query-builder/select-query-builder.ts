@@ -798,7 +798,7 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
     table: TE,
     k1: K1,
     k2: K2,
-  ): SelectQueryBuilderWithRightJoin<DB, TB, NullableOutput<R>, TE>
+  ): SelectQueryBuilderWithRightJoin<DB, TB, Nullable<R>, TE>
 
   rightJoin<
     R,
@@ -808,7 +808,7 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
     this: Compilable<R>,
     table: TE,
     callback: FN,
-  ): SelectQueryBuilderWithRightJoin<DB, TB, NullableOutput<R>, TE>
+  ): SelectQueryBuilderWithRightJoin<DB, TB, Nullable<R>, TE>
 
   /**
    * Just like {@link innerJoin} but adds a `full join` instead of an `inner join`.
@@ -834,7 +834,7 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
     table: TE,
     k1: K1,
     k2: K2,
-  ): SelectQueryBuilderWithFullJoin<DB, TB, NullableOutput<R>, TE>
+  ): SelectQueryBuilderWithFullJoin<DB, TB, Nullable<R>, TE>
 
   fullJoin<
     R,
@@ -844,7 +844,7 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
     this: Compilable<R>,
     table: TE,
     callback: FN,
-  ): SelectQueryBuilderWithFullJoin<DB, TB, NullableOutput<R>, TE>
+  ): SelectQueryBuilderWithFullJoin<DB, TB, Nullable<R>, TE>
 
   /**
    * Just like {@link innerJoin} but adds a `cross join` instead of an `inner join`.
@@ -2861,14 +2861,6 @@ class AliasedSelectQueryBuilderImpl<
  * recognises the pair it is already comparing and stops immediately.
  */
 type JoinResultForUnknownTable<O> = SelectQueryBuilder<any, any, O>
-
-type NullableOutput<O> = string extends keyof O
-  ? O extends { [x: string]: infer V }
-    ? 0 extends 1 & V
-      ? any
-      : Nullable<O>
-    : Nullable<O>
-  : Nullable<O>
 
 export type SelectQueryBuilderWithInnerJoin<
   DB,

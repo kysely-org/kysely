@@ -558,11 +558,11 @@ async function testSelectionsBeforeOuterJoinsOnAnyBuilder(
     .rightJoin('pet', 'pet.owner_id', 'person.id')
     .executeTakeFirstOrThrow()
 
-  expectType<any>(r1)
+  expectType<{ [x: string]: any }>(r1)
 
   const r2 = await qb
     .fullJoin('pet', 'pet.owner_id', 'person.id')
     .executeTakeFirstOrThrow()
 
-  expectType<any>(r2)
+  expectType<{ [x: string]: any }>(r2)
 }
