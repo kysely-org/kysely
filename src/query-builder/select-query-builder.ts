@@ -1906,53 +1906,60 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
    *   )
    * ```
    */
-  $asTuple<K1 extends keyof O, K2 extends Exclude<keyof O, K1>>(
+  $asTuple<R, K1 extends keyof R, K2 extends Exclude<keyof R, K1>>(
+    this: Compilable<R>,
     key1: K1,
     key2: K2,
-  ): keyof O extends K1 | K2
-    ? ExpressionWrapper<DB, TB, [O[K1], O[K2]]>
+  ): keyof R extends K1 | K2
+    ? ExpressionWrapper<DB, TB, [R[K1], R[K2]]>
     : KyselyTypeError<'$asTuple() call failed: All selected columns must be provided as arguments'>
 
   $asTuple<
-    K1 extends keyof O,
-    K2 extends Exclude<keyof O, K1>,
-    K3 extends Exclude<keyof O, K1 | K2>,
+    R,
+    K1 extends keyof R,
+    K2 extends Exclude<keyof R, K1>,
+    K3 extends Exclude<keyof R, K1 | K2>,
   >(
+    this: Compilable<R>,
     key1: K1,
     key2: K2,
     key3: K3,
-  ): keyof O extends K1 | K2 | K3
-    ? ExpressionWrapper<DB, TB, [O[K1], O[K2], O[K3]]>
+  ): keyof R extends K1 | K2 | K3
+    ? ExpressionWrapper<DB, TB, [R[K1], R[K2], R[K3]]>
     : KyselyTypeError<'$asTuple() call failed: All selected columns must be provided as arguments'>
 
   $asTuple<
-    K1 extends keyof O,
-    K2 extends Exclude<keyof O, K1>,
-    K3 extends Exclude<keyof O, K1 | K2>,
-    K4 extends Exclude<keyof O, K1 | K2 | K3>,
+    R,
+    K1 extends keyof R,
+    K2 extends Exclude<keyof R, K1>,
+    K3 extends Exclude<keyof R, K1 | K2>,
+    K4 extends Exclude<keyof R, K1 | K2 | K3>,
   >(
+    this: Compilable<R>,
     key1: K1,
     key2: K2,
     key3: K3,
     key4: K4,
-  ): keyof O extends K1 | K2 | K3 | K4
-    ? ExpressionWrapper<DB, TB, [O[K1], O[K2], O[K3], O[K4]]>
+  ): keyof R extends K1 | K2 | K3 | K4
+    ? ExpressionWrapper<DB, TB, [R[K1], R[K2], R[K3], R[K4]]>
     : KyselyTypeError<'$asTuple() call failed: All selected columns must be provided as arguments'>
 
   $asTuple<
-    K1 extends keyof O,
-    K2 extends Exclude<keyof O, K1>,
-    K3 extends Exclude<keyof O, K1 | K2>,
-    K4 extends Exclude<keyof O, K1 | K2 | K3>,
-    K5 extends Exclude<keyof O, K1 | K2 | K3 | K4>,
+    R,
+    K1 extends keyof R,
+    K2 extends Exclude<keyof R, K1>,
+    K3 extends Exclude<keyof R, K1 | K2>,
+    K4 extends Exclude<keyof R, K1 | K2 | K3>,
+    K5 extends Exclude<keyof R, K1 | K2 | K3 | K4>,
   >(
+    this: Compilable<R>,
     key1: K1,
     key2: K2,
     key3: K3,
     key4: K4,
     key5: K5,
-  ): keyof O extends K1 | K2 | K3 | K4 | K5
-    ? ExpressionWrapper<DB, TB, [O[K1], O[K2], O[K3], O[K4], O[K5]]>
+  ): keyof R extends K1 | K2 | K3 | K4 | K5
+    ? ExpressionWrapper<DB, TB, [R[K1], R[K2], R[K3], R[K4], R[K5]]>
     : KyselyTypeError<'$asTuple() call failed: All selected columns must be provided as arguments'>
 
   /**
