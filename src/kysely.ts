@@ -43,7 +43,6 @@ import { CaseNode } from './operation-node/case-node.js'
 import { parseExpression } from './parser/expression-parser.js'
 import type { Expression } from './expression/expression.js'
 import { WithSchemaPlugin } from './plugin/with-schema/with-schema-plugin.js'
-import type { DrainOuterGeneric } from './util/type-utils.js'
 import type { QueryCompiler } from './query-compiler/query-compiler.js'
 import type {
   ReleaseSavepoint,
@@ -59,6 +58,12 @@ import type {
   AbortableOperationOptions,
   AbortableQueryOptions,
 } from './util/abort.js'
+import type {
+  StandardSchemaV1,
+  ValidRowSchema,
+} from './util/standard-schema.js'
+import { ParseRowsPlugin } from './plugin/parse-rows/parse-rows-plugin.js'
+import type { SelectQueryBuilder } from './query-builder/select-query-builder.js'
 
 declare global {
   interface AsyncDisposable {}
@@ -108,6 +113,10 @@ export class Kysely<DB>
   extends QueryCreator<DB>
   implements QueryExecutorProvider, AsyncDisposable
 {
+  // TODO: Remove when TypeScript 6.0 is the minimum supported version.
+  // TypeScript 5.x needs this inherited marker redeclared for table-subset assignability.
+  declare protected readonly '~DB': QueryCreator<DB>['~DB']
+
   readonly #props: KyselyProps
 
   constructor(args: KyselyConfig)
@@ -524,7 +533,7 @@ export class Kysely<DB>
    * ```
    */
   $extendTables<T extends Record<string, Record<string, any>>>(): Kysely<
-    DrainOuterGeneric<DB & T>
+    DB & T
   > {
     return new Kysely({ ...this.#props })
   }
@@ -605,9 +614,7 @@ export class Kysely<DB>
    * @deprecated use {@link $extendTables} instead.
    */
   // TODO: remove in 0.30
-  withTables<T extends Record<string, Record<string, any>>>(): Kysely<
-    DrainOuterGeneric<DB & T>
-  > {
+  withTables<T extends Record<string, Record<string, any>>>(): Kysely<DB & T> {
     return this.$extendTables()
   }
 
@@ -708,6 +715,20 @@ export class Kysely<DB>
     return await this.#props.executor.executeQuery<R>(compiledQuery, options)
   }
 
+  /**
+   * Similar to {@link SelectQueryBuilder.$parseRows}, for {@link executeQuery}.
+   */
+  $parseRows<S extends StandardSchemaV1>(
+    rowSchema: S,
+  ): {
+    executeQuery<R>(
+      query: (CompiledQuery<R> | Compilable<R>) & NoInfer<ValidRowSchema<R, S>>,
+      options?: AbortableQueryOptions,
+    ): Promise<QueryResult<StandardSchemaV1.InferOutput<S>>>
+  } {
+    return this.withPlugin(new ParseRowsPlugin(rowSchema)) as never
+  }
+
   async [Symbol.asyncDispose]() {
     await this.destroy()
   }
@@ -805,19 +826,19 @@ export class Transaction<DB> extends Kysely<DB> {
   // Keep the transaction overload first for calls and last for ReturnType.
   override withTables<
     T extends Record<string, Record<string, any>>,
-  >(): Transaction<DrainOuterGeneric<DB & T>>
+  >(): Transaction<DB & T>
 
   override withTables<T extends Record<string, Record<string, any>>>(): Kysely<
-    DrainOuterGeneric<DB & T>
+    DB & T
   >
 
   override withTables<
     T extends Record<string, Record<string, any>>,
-  >(): Transaction<DrainOuterGeneric<DB & T>>
+  >(): Transaction<DB & T>
 
   override withTables<
     T extends Record<string, Record<string, any>>,
-  >(): Transaction<DrainOuterGeneric<DB & T>> {
+  >(): Transaction<DB & T> {
     return new Transaction({ ...this.#props })
   }
 
@@ -826,19 +847,19 @@ export class Transaction<DB> extends Kysely<DB> {
    */
   override $extendTables<
     T extends Record<string, Record<string, any>>,
-  >(): Transaction<DrainOuterGeneric<DB & T>>
+  >(): Transaction<DB & T>
 
   override $extendTables<
     T extends Record<string, Record<string, any>>,
-  >(): Kysely<DrainOuterGeneric<DB & T>>
+  >(): Kysely<DB & T>
 
   override $extendTables<
     T extends Record<string, Record<string, any>>,
-  >(): Transaction<DrainOuterGeneric<DB & T>>
+  >(): Transaction<DB & T>
 
   override $extendTables<
     T extends Record<string, Record<string, any>>,
-  >(): Transaction<DrainOuterGeneric<DB & T>> {
+  >(): Transaction<DB & T> {
     return new Transaction({ ...this.#props })
   }
 
@@ -1444,37 +1465,37 @@ export class ControlledTransaction<
   // Keep the controlled transaction overload first for calls and last for ReturnType.
   override withTables<
     T extends Record<string, Record<string, any>>,
-  >(): ControlledTransaction<DrainOuterGeneric<DB & T>, S>
+  >(): ControlledTransaction<DB & T, S>
 
   override withTables<T extends Record<string, Record<string, any>>>(): Kysely<
-    DrainOuterGeneric<DB & T>
+    DB & T
   >
 
   override withTables<
     T extends Record<string, Record<string, any>>,
-  >(): ControlledTransaction<DrainOuterGeneric<DB & T>, S>
+  >(): ControlledTransaction<DB & T, S>
 
   override withTables<
     T extends Record<string, Record<string, any>>,
-  >(): ControlledTransaction<DrainOuterGeneric<DB & T>, S> {
+  >(): ControlledTransaction<DB & T, S> {
     return new ControlledTransaction({ ...this.#props })
   }
 
   override $extendTables<
     T extends Record<string, Record<string, any>>,
-  >(): ControlledTransaction<DrainOuterGeneric<DB & T>, S>
+  >(): ControlledTransaction<DB & T, S>
 
   override $extendTables<
     T extends Record<string, Record<string, any>>,
-  >(): Kysely<DrainOuterGeneric<DB & T>>
+  >(): Kysely<DB & T>
 
   override $extendTables<
     T extends Record<string, Record<string, any>>,
-  >(): ControlledTransaction<DrainOuterGeneric<DB & T>, S>
+  >(): ControlledTransaction<DB & T, S>
 
   override $extendTables<
     T extends Record<string, Record<string, any>>,
-  >(): ControlledTransaction<DrainOuterGeneric<DB & T>, S> {
+  >(): ControlledTransaction<DB & T, S> {
     return new ControlledTransaction({ ...this.#props })
   }
 
@@ -1484,6 +1505,10 @@ export class ControlledTransaction<
   >
 
   override $omitTables<T extends keyof DB>(): Kysely<
+    DB extends object ? Omit<DB, T> : DB
+  >
+
+  override $omitTables<T extends keyof DB>(): Transaction<
     DB extends object ? Omit<DB, T> : DB
   >
 
@@ -1498,6 +1523,20 @@ export class ControlledTransaction<
   > {
     return new ControlledTransaction({ ...this.#props })
   }
+
+  override $pickTables<T extends keyof DB>(): ControlledTransaction<
+    DB extends object ? Pick<DB, T> : DB,
+    S
+  >
+
+  override $pickTables<T extends keyof DB>(): Kysely<
+    DB extends object ? Pick<DB, T> : DB
+  >
+
+  override $pickTables<T extends keyof DB>(): ControlledTransaction<
+    DB extends object ? Pick<DB, T> : DB,
+    S
+  >
 
   override $pickTables<T extends keyof DB>(): ControlledTransaction<
     DB extends object ? Pick<DB, T> : DB,
