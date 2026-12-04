@@ -1,3 +1,4 @@
+import type { Compilable } from '../util/compilable.js'
 import type { ExpressionBuilder } from '../expression/expression-builder.js'
 import type { AliasedExpressionOrFactory } from '../parser/expression-parser.js'
 import type {
@@ -14,7 +15,7 @@ export interface OutputInterface<
   TB extends keyof DB,
   O,
   OP extends OutputPrefix = OutputPrefix,
-> {
+> extends Compilable<O> {
   /**
    * Allows you to return data from modified rows.
    *
@@ -129,30 +130,33 @@ export interface OutputInterface<
    * ```
    *
    */
-  output<OE extends OutputExpression<DB, TB, OP>>(
+  output<R, OE extends OutputExpression<DB, TB, OP>>(
+    this: Compilable<R>,
     selections: ReadonlyArray<OE>,
   ): OutputInterface<
     DB,
     TB,
-    ReturningRow<DB, TB, O, SelectExpressionFromOutputExpression<OE>>,
+    ReturningRow<DB, TB, R, SelectExpressionFromOutputExpression<OE>>,
     OP
   >
 
-  output<const CB extends OutputCallback<DB, TB, OP>>(
+  output<R, const CB extends OutputCallback<DB, TB, OP>>(
+    this: Compilable<R>,
     callback: CB,
   ): OutputInterface<
     DB,
     TB,
-    ReturningRow<DB, TB, O, SelectExpressionFromOutputCallback<CB>>,
+    ReturningRow<DB, TB, R, SelectExpressionFromOutputCallback<CB>>,
     OP
   >
 
-  output<OE extends OutputExpression<DB, TB, OP>>(
+  output<R, OE extends OutputExpression<DB, TB, OP>>(
+    this: Compilable<R>,
     selection: OE,
   ): OutputInterface<
     DB,
     TB,
-    ReturningRow<DB, TB, O, SelectExpressionFromOutputExpression<OE>>,
+    ReturningRow<DB, TB, R, SelectExpressionFromOutputExpression<OE>>,
     OP
   >
 
@@ -162,7 +166,10 @@ export interface OutputInterface<
    *
    * Also see the {@link output} method.
    */
-  outputAll(table: OP): OutputInterface<DB, TB, ReturningAllRow<DB, TB, O>, OP>
+  outputAll<R>(
+    this: Compilable<R>,
+    table: OP,
+  ): OutputInterface<DB, TB, ReturningAllRow<DB, TB, R>, OP>
 }
 
 export type OutputPrefix = 'deleted' | 'inserted'

@@ -311,6 +311,20 @@ export class MergeQueryBuilder<DB, TT extends keyof DB, O>
       ),
     })
   }
+
+  toOperationNode(): MergeQueryNode {
+    return this.#props.executor.transformQuery(
+      this.#props.queryNode,
+      this.#props.queryId,
+    )
+  }
+
+  compile(): CompiledQuery<O> {
+    return this.#props.executor.compileQuery(
+      this.toOperationNode(),
+      this.#props.queryId,
+    )
+  }
 }
 
 export interface MergeQueryBuilderProps {

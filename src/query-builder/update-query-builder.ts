@@ -745,21 +745,22 @@ export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
     })
   }
 
-  returning<SE extends SelectExpression<DB, TB>>(
+  returning<R, SE extends SelectExpression<DB, TB>>(
+    this: Compilable<R>,
     selections: ReadonlyArray<SE>,
-  ): UpdateQueryBuilder<DB, UT, TB, ReturningRow<DB, TB, O, SE>>
+  ): UpdateQueryBuilder<DB, UT, TB, ReturningRow<DB, TB, R, SE>>
 
-  returning<const CB extends SelectCallback<DB, TB>>(
+  returning<R, const CB extends SelectCallback<DB, TB>>(
+    this: Compilable<R>,
     callback: CB,
-  ): UpdateQueryBuilder<DB, UT, TB, ReturningCallbackRow<DB, TB, O, CB>>
+  ): UpdateQueryBuilder<DB, UT, TB, ReturningCallbackRow<DB, TB, R, CB>>
 
-  returning<SE extends SelectExpression<DB, TB>>(
+  returning<R, SE extends SelectExpression<DB, TB>>(
+    this: Compilable<R>,
     selection: SE,
-  ): UpdateQueryBuilder<DB, UT, TB, ReturningRow<DB, TB, O, SE>>
+  ): UpdateQueryBuilder<DB, UT, TB, ReturningRow<DB, TB, R, SE>>
 
-  returning<SE extends SelectExpression<DB, TB>>(
-    selection: SelectArg<DB, TB, SE>,
-  ): UpdateQueryBuilder<DB, UT, TB, ReturningRow<DB, TB, O, SE>> {
+  returning(selection: SelectArg<DB, TB, any>): any {
     return new UpdateQueryBuilder({
       ...this.#props,
       queryNode: QueryNode.cloneWithReturning(
@@ -769,15 +770,19 @@ export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
     })
   }
 
-  returningAll<T extends TB>(
+  returningAll<R, T extends TB>(
+    this: Compilable<R>,
     tables: ReadonlyArray<T>,
-  ): UpdateQueryBuilder<DB, UT, TB, ReturningAllRow<DB, T, O>>
+  ): UpdateQueryBuilder<DB, UT, TB, ReturningAllRow<DB, T, R>>
 
-  returningAll<T extends TB>(
+  returningAll<R, T extends TB>(
+    this: Compilable<R>,
     table: T,
-  ): UpdateQueryBuilder<DB, UT, TB, ReturningAllRow<DB, T, O>>
+  ): UpdateQueryBuilder<DB, UT, TB, ReturningAllRow<DB, T, R>>
 
-  returningAll(): UpdateQueryBuilder<DB, UT, TB, ReturningAllRow<DB, TB, O>>
+  returningAll<R>(
+    this: Compilable<R>,
+  ): UpdateQueryBuilder<DB, UT, TB, ReturningAllRow<DB, TB, R>>
 
   returningAll(table?: any): any {
     return new UpdateQueryBuilder({
@@ -789,31 +794,34 @@ export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
     })
   }
 
-  output<OE extends OutputExpression<DB, UT>>(
+  output<R, OE extends OutputExpression<DB, UT>>(
+    this: Compilable<R>,
     selections: readonly OE[],
   ): UpdateQueryBuilder<
     DB,
     UT,
     TB,
-    ReturningRow<DB, UT, O, SelectExpressionFromOutputExpression<OE>>
+    ReturningRow<DB, UT, R, SelectExpressionFromOutputExpression<OE>>
   >
 
-  output<const CB extends OutputCallback<DB, UT>>(
+  output<R, const CB extends OutputCallback<DB, UT>>(
+    this: Compilable<R>,
     callback: CB,
   ): UpdateQueryBuilder<
     DB,
     UT,
     TB,
-    ReturningRow<DB, UT, O, SelectExpressionFromOutputCallback<CB>>
+    ReturningRow<DB, UT, R, SelectExpressionFromOutputCallback<CB>>
   >
 
-  output<OE extends OutputExpression<DB, UT>>(
+  output<R, OE extends OutputExpression<DB, UT>>(
+    this: Compilable<R>,
     selection: OE,
   ): UpdateQueryBuilder<
     DB,
     UT,
     TB,
-    ReturningRow<DB, UT, O, SelectExpressionFromOutputExpression<OE>>
+    ReturningRow<DB, UT, R, SelectExpressionFromOutputExpression<OE>>
   >
 
   output(args: any): any {
@@ -826,9 +834,12 @@ export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
     })
   }
 
-  outputAll(
+  outputAll<R>(
+    this: Compilable<R>,
     table: OutputPrefix,
-  ): UpdateQueryBuilder<DB, UT, TB, ReturningAllRow<DB, UT, O>> {
+  ): UpdateQueryBuilder<DB, UT, TB, ReturningAllRow<DB, UT, R>>
+
+  outputAll(table: OutputPrefix): any {
     return new UpdateQueryBuilder({
       ...this.#props,
       queryNode: QueryNode.cloneWithOutput(
