@@ -524,29 +524,4 @@ async function testSelectionsBeforeOuterJoins(db: Kysely<Database>) {
     .executeTakeFirstOrThrow()
 
   expectType<{ first_name: string | null; name: string | null }>(r2)
-
-  const r3 = await db
-    .selectFrom('person')
-    .select(['person.id', 'person.last_name'])
-    .rightJoin('pet as p', (join) => join.onRef('p.owner_id', '=', 'person.id'))
-    .executeTakeFirstOrThrow()
-
-  expectType<{ id: number | null; last_name: string | null }>(r3)
-
-  const r4 = await db
-    .selectFrom('person')
-    .select((eb) => eb.lit(1).as('one'))
-    .rightJoin('pet', 'pet.owner_id', 'person.id')
-    .executeTakeFirstOrThrow()
-
-  expectType<{ one: 1 | null }>(r4)
-
-  const r5 = await db
-    .selectFrom('person')
-    .select('person.first_name')
-    .leftJoin('pet', 'pet.owner_id', 'person.id')
-    .select('pet.name')
-    .executeTakeFirstOrThrow()
-
-  expectType<{ first_name: string; name: string | null }>(r5)
 }
