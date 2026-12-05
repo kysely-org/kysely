@@ -16,18 +16,22 @@ permissions:
 
 jobs:
   pullfrog:
+    name: Run Pullfrog agent
     runs-on: ubuntu-latest
+    concurrency:
+      cancel-in-progress: true
+      group: ${{ github.workflow }}-${{ github.run_id }}
     permissions:
-      id-token: write
-      contents: read
+      id-token: write # Required for OIDC
+      contents: read # Required to checkout the repository
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
           persist-credentials: false
       - name: Run agent
-        uses: pullfrog/pullfrog@v0
+        uses: pullfrog/pullfrog@4c869d474c6dbee54234b6d311124eedcec9729b # v0.1.167
         with:
           prompt: ${{ inputs.prompt }}
         env:
