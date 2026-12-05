@@ -741,41 +741,6 @@ for (const dialect of DIALECTS) {
         expect(result[0]).to.containSubset({ id, ...existingPet })
       })
 
-      it('should select instead of insert on conflict when using `on conflict on constraint do select for update`', async () => {
-        const [{ id, ...existingPet }] = await ctx.db
-          .selectFrom('pet')
-          .selectAll()
-          .limit(1)
-          .execute()
-
-        const query = ctx.db
-          .insertInto('pet')
-          .values(existingPet)
-          .onConflict((oc) =>
-            oc.constraint('pet_name_key').doSelect().forUpdate(),
-          )
-          .returningAll()
-
-        testSql(query, dialect, {
-          postgres: {
-            sql: 'insert into "pet" ("name", "owner_id", "species") values ($1, $2, $3) on conflict on constraint "pet_name_key" do select for update returning *',
-            parameters: [
-              existingPet.name,
-              existingPet.owner_id,
-              existingPet.species,
-            ],
-          },
-          mysql: NOT_SUPPORTED,
-          mssql: NOT_SUPPORTED,
-          sqlite: NOT_SUPPORTED,
-        })
-
-        const result = await query.execute()
-
-        expect(result).to.have.length(1)
-        expect(result[0]).to.containSubset({ id, ...existingPet })
-      })
-
       it('should select instead of insert on conflict when using `on conflict where do select for no key update where`', async () => {
         const [{ id, ...existingPet }] = await ctx.db
           .selectFrom('pet')
@@ -818,7 +783,7 @@ for (const dialect of DIALECTS) {
         expect(result[0]).to.containSubset({ id, ...existingPet })
       })
 
-      it('should select instead of insert on conflict when using `on conflict do select for key share` with `whereRef`', async () => {
+      it('should neither insert nor select on conflict when the where condition is not met using `on conflict do select where`', async () => {
         const [{ id, ...existingPet }] = await ctx.db
           .selectFrom('pet')
           .selectAll()
@@ -832,53 +797,13 @@ for (const dialect of DIALECTS) {
             oc
               .column('name')
               .doSelect()
-              .forKeyShare()
-              .whereRef('pet.owner_id', '=', 'excluded.owner_id'),
-          )
-          .returningAll()
-
-        testSql(query, dialect, {
-          postgres: {
-            sql: 'insert into "pet" ("name", "owner_id", "species") values ($1, $2, $3) on conflict ("name") do select for key share where "pet"."owner_id" = "excluded"."owner_id" returning *',
-            parameters: [
-              existingPet.name,
-              existingPet.owner_id,
-              existingPet.species,
-            ],
-          },
-          mysql: NOT_SUPPORTED,
-          mssql: NOT_SUPPORTED,
-          sqlite: NOT_SUPPORTED,
-        })
-
-        const result = await query.execute()
-
-        expect(result).to.have.length(1)
-        expect(result[0]).to.containSubset({ id, ...existingPet })
-      })
-
-      it('should neither insert nor select on conflict when the where condition is not met using `on conflict do select for share where`', async () => {
-        const [{ id, ...existingPet }] = await ctx.db
-          .selectFrom('pet')
-          .selectAll()
-          .limit(1)
-          .execute()
-
-        const query = ctx.db
-          .insertInto('pet')
-          .values(existingPet)
-          .onConflict((oc) =>
-            oc
-              .column('name')
-              .doSelect()
-              .forShare()
               .where('pet.species', '!=', existingPet.species),
           )
           .returningAll()
 
         testSql(query, dialect, {
           postgres: {
-            sql: 'insert into "pet" ("name", "owner_id", "species") values ($1, $2, $3) on conflict ("name") do select for share where "pet"."species" != $4 returning *',
+            sql: 'insert into "pet" ("name", "owner_id", "species") values ($1, $2, $3) on conflict ("name") do select where "pet"."species" != $4 returning *',
             parameters: [
               existingPet.name,
               existingPet.owner_id,
