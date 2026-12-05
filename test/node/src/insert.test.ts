@@ -677,7 +677,7 @@ for (const dialect of DIALECTS) {
       })
     }
 
-    if (sqlSpec === 'postgres' && variant !== 'pglite') {
+    if (variant === 'postgres') {
       it('should insert one row when there is no conflict using `on conflict do select`', async () => {
         const [{ id, ...existingPet }] = await ctx.db
           .selectFrom('pet')
