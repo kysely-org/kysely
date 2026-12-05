@@ -273,43 +273,37 @@ export class OnConflictBuilder<
    * ### Examples
    *
    * ```ts
-   * const email = 'jon@doe.com'
-   * const first_name = 'John'
-   *
-   * const newOrExisting = await db
-   *   .insertInto('person')
-   *   .values({ first_name, email })
+   * const pet = await db
+   *   .insertInto('pet')
+   *   .values({ name: 'Catto', species: 'cat', owner_id: 3 })
    *   .onConflict((oc) => oc
-   *     .column('email')
+   *     .column('name')
    *     .doSelect()
    *   )
-   *   .returning(['id', 'first_name', 'email'])
+   *   .returning(['id', 'name', 'species'])
    *   .executeTakeFirstOrThrow()
    * ```
    *
    * The generated SQL (PostgreSQL):
    *
    * ```sql
-   * insert into "person" ("first_name", "email")
-   * values ($1, $2)
-   * on conflict ("email") do select
-   * returning "id", "first_name", "email"
+   * insert into "pet" ("name", "species", "owner_id")
+   * values ($1, $2, $3)
+   * on conflict ("name") do select
+   * returning "id", "name", "species"
    * ```
    *
    * In the next example we use `forUpdate` and `where`:
    *
    * ```ts
-   * const email = 'jon@doe.com'
-   * const first_name = 'John'
-   *
-   * const newOrExisting = await db
-   *   .insertInto('person')
-   *   .values({ first_name, email })
+   * const pet = await db
+   *   .insertInto('pet')
+   *   .values({ name: 'Catto', species: 'cat', owner_id: 3 })
    *   .onConflict((oc) => oc
-   *     .column('email')
+   *     .column('name')
    *     .doSelect()
    *     .forUpdate()
-   *     .where('person.first_name', '=', first_name)
+   *     .where('pet.owner_id', '=', 3)
    *   )
    *   .returningAll()
    *   .executeTakeFirst()
@@ -318,11 +312,11 @@ export class OnConflictBuilder<
    * The generated SQL (PostgreSQL):
    *
    * ```sql
-   * insert into "person" ("first_name", "email")
-   * values ($1, $2)
-   * on conflict ("email") do select
+   * insert into "pet" ("name", "species", "owner_id")
+   * values ($1, $2, $3)
+   * on conflict ("name") do select
    * for update
-   * where "person"."first_name" = $3
+   * where "pet"."owner_id" = $4
    * returning *
    * ```
    */
