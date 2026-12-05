@@ -48,6 +48,7 @@ import {
   type OnConflictDoNothingBuilder,
   type OnConflictTables,
   type OnConflictUpdateBuilder,
+  type OnConflictDoSelectBuilder,
 } from './on-conflict-builder.js'
 import { OnConflictNode } from '../operation-node/on-conflict-node.js'
 import type { Explainable, ExplainFormat } from '../util/explainable.js'
@@ -884,12 +885,45 @@ export class InsertQueryBuilder<DB, TB extends keyof DB, out O>
    *  "first_name" = "excluded"."first_name",
    *  "last_name" = "excluded"."last_name"
    * ```
+   *
+   * On PostgreSQL, you can create an `on conflict do select` clause that
+   * returns the conflicting row instead of updating it. It requires a
+   * conflict target and a `returning` clause:
+   *
+   * ```ts
+   * const pet = await db
+   *   .insertInto('pet')
+   *   .values({
+   *     name: 'Catto',
+   *     species: 'cat',
+   *     owner_id: 3,
+   *   })
+   *   .onConflict((oc) => oc
+   *     .column('name')
+   *     .doSelect()
+   *   )
+   *   .returningAll()
+   *   .executeTakeFirstOrThrow()
+   * ```
+   *
+   * The generated SQL (PostgreSQL):
+   *
+   * ```sql
+   * insert into "pet" ("name", "species", "owner_id")
+   * values ($1, $2, $3)
+   * on conflict ("name") do select
+   * returning *
+   * ```
    */
   onConflict(
     callback: (
       builder: OnConflictBuilder<DB, TB>,
     ) =>
       | OnConflictUpdateBuilder<
+          OnConflictDatabase<DB, TB>,
+          OnConflictTables<TB>
+        >
+      | OnConflictDoSelectBuilder<
           OnConflictDatabase<DB, TB>,
           OnConflictTables<TB>
         >
