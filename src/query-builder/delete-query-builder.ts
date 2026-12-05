@@ -454,12 +454,7 @@ export class DeleteQueryBuilder<DB, TB extends keyof DB, O>
     table: TE,
     k1: K1,
     k2: K2,
-  ): DeleteQueryBuilderWithRightJoin<
-    DB,
-    TB,
-    R extends DeleteResult ? R : Nullable<R>,
-    TE
-  >
+  ): DeleteQueryBuilderWithRightJoin<DB, TB, R, TE>
 
   rightJoin<
     TE extends TableExpression<DB, TB>,
@@ -469,12 +464,7 @@ export class DeleteQueryBuilder<DB, TB extends keyof DB, O>
     this: Compilable<R>,
     table: TE,
     callback: FN,
-  ): DeleteQueryBuilderWithRightJoin<
-    DB,
-    TB,
-    R extends DeleteResult ? R : Nullable<R>,
-    TE
-  >
+  ): DeleteQueryBuilderWithRightJoin<DB, TB, R, TE>
 
   rightJoin(...args: any): any {
     return this.#join('RightJoin', args)
@@ -496,12 +486,7 @@ export class DeleteQueryBuilder<DB, TB extends keyof DB, O>
     table: TE,
     k1: K1,
     k2: K2,
-  ): DeleteQueryBuilderWithFullJoin<
-    DB,
-    TB,
-    R extends DeleteResult ? R : Nullable<R>,
-    TE
-  >
+  ): DeleteQueryBuilderWithFullJoin<DB, TB, R, TE>
 
   fullJoin<
     TE extends TableExpression<DB, TB>,
@@ -511,12 +496,7 @@ export class DeleteQueryBuilder<DB, TB extends keyof DB, O>
     this: Compilable<R>,
     table: TE,
     callback: FN,
-  ): DeleteQueryBuilderWithFullJoin<
-    DB,
-    TB,
-    R extends DeleteResult ? R : Nullable<R>,
-    TE
-  >
+  ): DeleteQueryBuilderWithFullJoin<DB, TB, R, TE>
 
   fullJoin(...args: any): any {
     return this.#join('FullJoin', args)
@@ -1245,6 +1225,8 @@ export type DeleteQueryBuilderWithLeftJoin<
         ? DeleteQueryBuilder<ShadowTableWith<DB, QA, Nullable<QO>>, TB | QA, O>
         : never
 
+type DeleteOutputAfterOuterJoin<O> = O extends DeleteResult ? O : Nullable<O>
+
 export type DeleteQueryBuilderWithRightJoin<
   DB,
   TB extends keyof DB,
@@ -1255,26 +1237,26 @@ export type DeleteQueryBuilderWithRightJoin<
     ? DeleteQueryBuilder<
         NullifyTablesAndShadowWith<DB, TB, A, DB[T]>,
         TB | A,
-        O
+        DeleteOutputAfterOuterJoin<O>
       >
     : never
   : TE extends keyof DB
     ? DeleteQueryBuilder<
         NullifyTablesAndShadowWith<DB, TB, TE, DB[TE]>,
         TB | TE,
-        O
+        DeleteOutputAfterOuterJoin<O>
       >
     : TE extends AliasedExpression<infer QO, infer QA>
       ? DeleteQueryBuilder<
           NullifyTablesAndShadowWith<DB, TB, QA, QO>,
           TB | QA,
-          O
+          DeleteOutputAfterOuterJoin<O>
         >
       : TE extends (qb: any) => AliasedExpression<infer QO, infer QA>
         ? DeleteQueryBuilder<
             NullifyTablesAndShadowWith<DB, TB, QA, QO>,
             TB | QA,
-            O
+            DeleteOutputAfterOuterJoin<O>
           >
         : never
 
@@ -1288,25 +1270,25 @@ export type DeleteQueryBuilderWithFullJoin<
     ? DeleteQueryBuilder<
         NullifyTablesAndShadowWith<DB, TB, A, Nullable<DB[T]>>,
         TB | A,
-        O
+        DeleteOutputAfterOuterJoin<O>
       >
     : never
   : TE extends keyof DB
     ? DeleteQueryBuilder<
         NullifyTablesAndShadowWith<DB, TB, TE, Nullable<DB[TE]>>,
         TB | TE,
-        O
+        DeleteOutputAfterOuterJoin<O>
       >
     : TE extends AliasedExpression<infer QO, infer QA>
       ? DeleteQueryBuilder<
           NullifyTablesAndShadowWith<DB, TB, QA, Nullable<QO>>,
           TB | QA,
-          O
+          DeleteOutputAfterOuterJoin<O>
         >
       : TE extends (qb: any) => AliasedExpression<infer QO, infer QA>
         ? DeleteQueryBuilder<
             NullifyTablesAndShadowWith<DB, TB, QA, Nullable<QO>>,
             TB | QA,
-            O
+            DeleteOutputAfterOuterJoin<O>
           >
         : never
