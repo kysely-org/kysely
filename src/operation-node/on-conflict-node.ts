@@ -2,6 +2,7 @@ import { freeze } from '../util/object-utils.js'
 import type { ColumnNode } from './column-node.js'
 import type { ColumnUpdateNode } from './column-update-node.js'
 import type { IdentifierNode } from './identifier-node.js'
+import type { OnConflictDoSelectNode } from './on-conflict-do-select-node.js'
 import type { OperationNode } from './operation-node.js'
 import { WhereNode } from './where-node.js'
 
@@ -14,11 +15,12 @@ export interface OnConflictNode extends OperationNode {
   readonly kind: 'OnConflictNode'
   readonly columns?: ReadonlyArray<ColumnNode>
   readonly constraint?: IdentifierNode
+  readonly doNothing?: boolean
+  readonly doSelect?: OnConflictDoSelectNode
   readonly indexExpression?: OperationNode
   readonly indexWhere?: WhereNode
   readonly updates?: ReadonlyArray<ColumnUpdateNode>
   readonly updateWhere?: WhereNode
-  readonly doNothing?: boolean
 }
 
 type OnConflictNodeFactory = Readonly<{

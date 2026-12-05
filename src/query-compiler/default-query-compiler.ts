@@ -19,6 +19,7 @@ import type { LimitNode } from '../operation-node/limit-node.js'
 import type { ListNode } from '../operation-node/list-node.js'
 import type { OffsetNode } from '../operation-node/offset-node.js'
 import type { OnConflictNode } from '../operation-node/on-conflict-node.js'
+import type { OnConflictDoSelectNode } from '../operation-node/on-conflict-do-select-node.js'
 import type { OperationNode } from '../operation-node/operation-node.js'
 import { OperationNodeVisitor } from '../operation-node/operation-node-visitor.js'
 import { OperatorNode } from '../operation-node/operator-node.js'
@@ -937,6 +938,9 @@ export class DefaultQueryCompiler
 
     if (node.doNothing === true) {
       this.append(' do nothing')
+    } else if (node.doSelect) {
+      this.append(' ')
+      this.visitNode(node.doSelect)
     } else if (node.updates) {
       this.append(' do update set ')
       this.compileList(node.updates)
@@ -945,6 +949,22 @@ export class DefaultQueryCompiler
         this.append(' ')
         this.visitNode(node.updateWhere)
       }
+    }
+  }
+
+  protected override visitOnConflictDoSelect(
+    node: OnConflictDoSelectNode,
+  ): void {
+    this.append('do select')
+
+    if (node.for) {
+      this.append(' ')
+      this.append(SELECT_MODIFIER_SQL[node.for])
+    }
+
+    if (node.where) {
+      this.append(' ')
+      this.visitNode(node.where)
     }
   }
 

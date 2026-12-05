@@ -137,3 +137,30 @@ function testImmutableSetColumns() {
       .where('person.employerId', '=', 1)
   })
 }
+
+function testDoSelectPredicates() {
+  db.insertInto('person')
+    .onConflict((oc) =>
+      oc
+        .column('id')
+        .doSelect()
+        .forUpdate()
+        .where('person.employerId', '=', 1)
+        .where('excluded.deletedAt', 'is', null)
+        .whereRef('person.employerId', '=', 'excluded.employerId')
+        .clearWhere()
+        .$call((builder) => builder.where('excluded.employerId', '=', 2)),
+    )
+    .returningAll()
+
+  db.insertInto('person').onConflict((oc) => {
+    const select = oc.column('id').doSelect()
+    // @ts-expect-error the column does not exist
+    select.where('person.missing', '=', 1)
+    // @ts-expect-error excluded contains person columns
+    select.whereRef('person.id', '=', 'excluded.missing')
+    // @ts-expect-error employerId selects numbers
+    select.where('excluded.employerId', '=', '1')
+    return select
+  })
+}
