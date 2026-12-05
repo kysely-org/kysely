@@ -266,17 +266,9 @@ export class OnConflictBuilder<
   }
 
   /**
-   * Adds the `do select` conflict action.
+   * Adds the "do select" conflict action.
    *
-   * Instead of updating or ignoring a conflicting row, `do select` returns it
-   * as is. Rows that don't conflict are inserted and returned as usual.
-   *
-   * This is only supported by some dialects like PostgreSQL. PostgreSQL
-   * requires a conflict target (`column`, `columns`, `constraint` or
-   * `expression`) and a `returning` clause.
-   *
-   * Conflicting rows that don't satisfy the `where` condition are neither
-   * inserted nor returned.
+   * This is only supported by some dialects like PostgreSQL.
    *
    * ### Examples
    *
@@ -304,7 +296,7 @@ export class OnConflictBuilder<
    * returning "id", "first_name", "email"
    * ```
    *
-   * You can lock the conflicting row and filter it:
+   * In the next example we use `forUpdate` and `where`:
    *
    * ```ts
    * const email = 'jon@doe.com'
