@@ -331,8 +331,10 @@ export class OnConflictBuilder<
     OnConflictTables<TB>
   > {
     return new OnConflictDoSelectBuilder({
-      onConflictNode: this.#props.onConflictNode,
-      node: OnConflictDoSelectNode.create(),
+      parentNode: freeze({
+        ...this.#props.onConflictNode,
+        doSelect: OnConflictDoSelectNode.create(),
+      }),
     })
   }
 
@@ -480,13 +482,12 @@ export class OnConflictDoSelectBuilder<DB, TB extends keyof DB>
   ): OnConflictDoSelectBuilder<DB, TB>
 
   where(...args: any[]): OnConflictDoSelectBuilder<DB, TB> {
-    return new OnConflictDoSelectBuilder({
-      ...this.#props,
-      node: QueryNode.cloneWithWhere(
-        this.#props.node,
+    return this.#cloneWithDoSelect(
+      QueryNode.cloneWithWhere(
+        this.#props.parentNode.doSelect,
         parseValueBinaryOperationOrExpression(args),
       ),
-    })
+    )
   }
 
   whereRef<
@@ -497,68 +498,62 @@ export class OnConflictDoSelectBuilder<DB, TB extends keyof DB>
     op: ComparisonOperatorExpression,
     rhs: RRE,
   ): OnConflictDoSelectBuilder<DB, TB> {
-    return new OnConflictDoSelectBuilder({
-      ...this.#props,
-      node: QueryNode.cloneWithWhere(
-        this.#props.node,
+    return this.#cloneWithDoSelect(
+      QueryNode.cloneWithWhere(
+        this.#props.parentNode.doSelect,
         parseReferentialBinaryOperation(lhs, op, rhs),
       ),
-    })
+    )
   }
 
   clearWhere(): OnConflictDoSelectBuilder<DB, TB> {
-    return new OnConflictDoSelectBuilder({
-      ...this.#props,
-      node: QueryNode.cloneWithoutWhere(this.#props.node),
-    })
+    return this.#cloneWithDoSelect(
+      QueryNode.cloneWithoutWhere(this.#props.parentNode.doSelect),
+    )
   }
 
   /**
    * Adds the `for update` modifier to the `do select` clause
    */
   forUpdate(): OnConflictDoSelectBuilder<DB, TB> {
-    return new OnConflictDoSelectBuilder({
-      ...this.#props,
-      node: OnConflictDoSelectNode.cloneWith(this.#props.node, {
+    return this.#cloneWithDoSelect(
+      OnConflictDoSelectNode.cloneWith(this.#props.parentNode.doSelect, {
         for: 'ForUpdate',
       }),
-    })
+    )
   }
 
   /**
    * Adds the `for no key update` modifier to the `do select` clause
    */
   forNoKeyUpdate(): OnConflictDoSelectBuilder<DB, TB> {
-    return new OnConflictDoSelectBuilder({
-      ...this.#props,
-      node: OnConflictDoSelectNode.cloneWith(this.#props.node, {
+    return this.#cloneWithDoSelect(
+      OnConflictDoSelectNode.cloneWith(this.#props.parentNode.doSelect, {
         for: 'ForNoKeyUpdate',
       }),
-    })
+    )
   }
 
   /**
    * Adds the `for share` modifier to the `do select` clause
    */
   forShare(): OnConflictDoSelectBuilder<DB, TB> {
-    return new OnConflictDoSelectBuilder({
-      ...this.#props,
-      node: OnConflictDoSelectNode.cloneWith(this.#props.node, {
+    return this.#cloneWithDoSelect(
+      OnConflictDoSelectNode.cloneWith(this.#props.parentNode.doSelect, {
         for: 'ForShare',
       }),
-    })
+    )
   }
 
   /**
    * Adds the `for key share` modifier to the `do select` clause
    */
   forKeyShare(): OnConflictDoSelectBuilder<DB, TB> {
-    return new OnConflictDoSelectBuilder({
-      ...this.#props,
-      node: OnConflictDoSelectNode.cloneWith(this.#props.node, {
+    return this.#cloneWithDoSelect(
+      OnConflictDoSelectNode.cloneWith(this.#props.parentNode.doSelect, {
         for: 'ForKeyShare',
       }),
-    })
+    )
   }
 
   /**
@@ -570,13 +565,20 @@ export class OnConflictDoSelectBuilder<DB, TB extends keyof DB>
   }
 
   toOperationNode(): OnConflictNode {
-    return OnConflictNode.cloneWith(this.#props.onConflictNode, {
-      doSelect: this.#props.node,
+    return this.#props.parentNode
+  }
+
+  #cloneWithDoSelect(
+    doSelect: OnConflictDoSelectNode,
+  ): OnConflictDoSelectBuilder<DB, TB> {
+    return new OnConflictDoSelectBuilder({
+      parentNode: freeze({ ...this.#props.parentNode, doSelect }),
     })
   }
 }
 
 export interface OnConflictDoSelectBuilderProps {
-  readonly onConflictNode: OnConflictNode
-  readonly node: OnConflictDoSelectNode
+  readonly parentNode: OnConflictNode & {
+    readonly doSelect: OnConflictDoSelectNode
+  }
 }
