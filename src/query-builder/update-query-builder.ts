@@ -405,11 +405,12 @@ export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
    * Just like {@link innerJoin} but adds a right join instead of an inner join.
    *
    * Everything returned before this call becomes nullable, including the
-   * target table's columns, which can't be `null`. Kysely doesn't track where
-   * a returned value came from, so this is a conservative choice: annoyingly
-   * imprecise, but downstream code is never told a value can't be `null` when
-   * it can. Call `returning` after the join, or use {@link $narrowType}, to
-   * keep their non-nullable types.
+   * target table's columns, which can't be `null`, unless the target table is
+   * the only table in the query so far. Kysely doesn't track where a returned
+   * value came from, so this is a conservative choice: annoyingly imprecise,
+   * but downstream code is never told a value can't be `null` when it can.
+   * Call `returning` after the join, or use {@link $narrowType}, to keep their
+   * non-nullable types.
    */
   rightJoin<
     TE extends TableExpression<DB, TB>,
@@ -425,7 +426,7 @@ export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
     DB,
     UT,
     TB,
-    R extends UpdateResult ? R : Nullable<R>,
+    UpdateOutputAfterOuterJoin<UT, TB, R>,
     TE
   >
 
@@ -441,7 +442,7 @@ export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
     DB,
     UT,
     TB,
-    R extends UpdateResult ? R : Nullable<R>,
+    UpdateOutputAfterOuterJoin<UT, TB, R>,
     TE
   >
 
@@ -469,7 +470,7 @@ export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
     DB,
     UT,
     TB,
-    R extends UpdateResult ? R : Nullable<R>,
+    UpdateOutputAfterOuterJoin<UT, TB, R>,
     TE
   >
 
@@ -485,7 +486,7 @@ export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
     DB,
     UT,
     TB,
-    R extends UpdateResult ? R : Nullable<R>,
+    UpdateOutputAfterOuterJoin<UT, TB, R>,
     TE
   >
 
@@ -1354,6 +1355,12 @@ export type UpdateQueryBuilderWithLeftJoin<
             O
           >
         : never
+
+type UpdateOutputAfterOuterJoin<UT, TB, O> = [Exclude<TB, UT>] extends [never]
+  ? O
+  : O extends UpdateResult
+    ? O
+    : Nullable<O>
 
 export type UpdateQueryBuilderWithRightJoin<
   DB,
