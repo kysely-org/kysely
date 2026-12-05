@@ -468,11 +468,6 @@ export class OnConflictDoSelectBuilder<DB, TB extends keyof DB>
     this.#props = freeze(props)
   }
 
-  /**
-   * Specify a where condition for the select operation.
-   *
-   * See {@link WhereInterface.where} for more info.
-   */
   where<
     RE extends ReferenceExpression<DB, TB>,
     VE extends OperandValueExpressionOrList<DB, TB, RE>,
@@ -495,11 +490,6 @@ export class OnConflictDoSelectBuilder<DB, TB extends keyof DB>
     )
   }
 
-  /**
-   * Specify a where condition for the select operation.
-   *
-   * See {@link WhereInterface.whereRef} for more info.
-   */
   whereRef<
     LRE extends ReferenceExpression<DB, TB>,
     RRE extends ReferenceExpression<DB, TB>,
