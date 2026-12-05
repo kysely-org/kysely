@@ -752,47 +752,65 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
 
   /**
    * Just like {@link innerJoin} but adds a `right join` instead of an `inner join`.
+   *
+   * Everything selected before this call becomes nullable, including
+   * selections that can't be `null`, like literals. Kysely doesn't track
+   * where a selection came from, so this is a conservative choice: annoyingly
+   * imprecise, but downstream code is never told a value can't be `null` when
+   * it can. Select them after the join, or use {@link $narrowType}, to keep
+   * their non-nullable types.
    */
   rightJoin<
     TE extends TableExpression<DB, TB>,
     K1 extends JoinReferenceExpression<DB, TB, TE>,
     K2 extends JoinReferenceExpression<DB, TB, TE>,
+    R,
   >(
+    this: Compilable<R>,
     table: TE,
     k1: K1,
     k2: K2,
-  ): SelectQueryBuilderWithRightJoin<DB, TB, O, TE>
+  ): SelectQueryBuilderWithRightJoin<DB, TB, Nullable<R>, TE>
 
   rightJoin<
     TE extends TableExpression<DB, TB>,
     const FN extends JoinCallbackExpression<DB, TB, TE>,
+    R,
   >(
+    this: Compilable<R>,
     table: TE,
     callback: FN,
-  ): SelectQueryBuilderWithRightJoin<DB, TB, O, TE>
+  ): SelectQueryBuilderWithRightJoin<DB, TB, Nullable<R>, TE>
 
   /**
    * Just like {@link innerJoin} but adds a `full join` instead of an `inner join`.
    *
    * This is only supported by some dialects like PostgreSQL, MS SQL Server and SQLite.
+   *
+   * Like {@link rightJoin}, everything selected before this call becomes
+   * nullable, including selections that can't be `null`.
    */
   fullJoin<
     TE extends TableExpression<DB, TB>,
     K1 extends JoinReferenceExpression<DB, TB, TE>,
     K2 extends JoinReferenceExpression<DB, TB, TE>,
+    R,
   >(
+    this: Compilable<R>,
     table: TE,
     k1: K1,
     k2: K2,
-  ): SelectQueryBuilderWithFullJoin<DB, TB, O, TE>
+  ): SelectQueryBuilderWithFullJoin<DB, TB, Nullable<R>, TE>
 
   fullJoin<
     TE extends TableExpression<DB, TB>,
     const FN extends JoinCallbackExpression<DB, TB, TE>,
+    R,
   >(
+    this: Compilable<R>,
     table: TE,
     callback: FN,
-  ): SelectQueryBuilderWithFullJoin<DB, TB, O, TE>
+  ): SelectQueryBuilderWithFullJoin<DB, TB, Nullable<R>, TE>
 
   /**
    * Just like {@link innerJoin} but adds a `cross join` instead of an `inner join`.

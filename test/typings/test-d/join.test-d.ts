@@ -505,3 +505,23 @@ async function testJoinWithStringKeyedDatabase(
     stars: unknown
   }>(r2)
 }
+
+async function testSelectionsBeforeOuterJoins(db: Kysely<Database>) {
+  const r1 = await db
+    .selectFrom('person')
+    .select('person.first_name')
+    .rightJoin('pet', 'pet.owner_id', 'person.id')
+    .select('pet.name')
+    .executeTakeFirstOrThrow()
+
+  expectType<{ first_name: string | null; name: string }>(r1)
+
+  const r2 = await db
+    .selectFrom('person')
+    .select('person.first_name')
+    .fullJoin('pet', 'pet.owner_id', 'person.id')
+    .select('pet.name')
+    .executeTakeFirstOrThrow()
+
+  expectType<{ first_name: string | null; name: string | null }>(r2)
+}
