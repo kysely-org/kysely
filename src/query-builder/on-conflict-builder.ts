@@ -266,7 +266,7 @@ export class OnConflictBuilder<
   }
 
   /**
-   * Adds the "do select" conflict action.
+   * Adds the `do select` conflict action.
    *
    * This is only supported by some dialects like PostgreSQL.
    *
