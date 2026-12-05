@@ -178,7 +178,8 @@ async function testUpdateWithJoins(db: Kysely<Database>) {
 
   const r8 = await db
     .updateTable('person')
-    .returning('person.first_name')
+    .from('person')
+    .output('inserted.first_name')
     .rightJoin('pet', 'pet.owner_id', 'person.id')
     .set({ last_name: 'Jennifer' })
     .executeTakeFirstOrThrow()
