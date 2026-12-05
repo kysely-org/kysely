@@ -164,6 +164,17 @@ async function testUpdateWithJoins(db: Kysely<Database>) {
     name: string | null
     price: number | null
   }>(r6)
+
+  const r7 = await db
+    .updateTable('person')
+    .from('pet')
+    .returning(['person.first_name', 'pet.name'])
+    .rightJoin('toy', 'toy.pet_id', 'pet.id')
+    .whereRef('person.id', '=', 'pet.owner_id')
+    .set({ last_name: 'Jennifer' })
+    .executeTakeFirstOrThrow()
+
+  expectType<{ first_name: string | null; name: string | null }>(r7)
 }
 
 async function testOutput(db: Kysely<Database>) {

@@ -357,4 +357,14 @@ async function testDeleteWithOuterJoins(db: Kysely<Database>) {
     .executeTakeFirstOrThrow()
 
   expectType<{ first_name: string; name: string; price: number | null }>(r3)
+
+  const r4 = await db
+    .deleteFrom('person')
+    .using('pet')
+    .returning(['person.first_name', 'pet.name'])
+    .fullJoin('toy', 'toy.pet_id', 'pet.id')
+    .whereRef('person.id', '=', 'pet.owner_id')
+    .executeTakeFirstOrThrow()
+
+  expectType<{ first_name: string | null; name: string | null }>(r4)
 }
