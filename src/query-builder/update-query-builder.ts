@@ -1332,7 +1332,9 @@ export type UpdateQueryBuilderWithLeftJoin<
           >
         : never
 
-type UpdateOutputAfterOuterJoin<UT, TB, O> = [Exclude<TB, UT>] extends [never]
+type UpdateOutputAfterRightOrFullJoin<UT, TB, O> = [Exclude<TB, UT>] extends [
+  never,
+]
   ? O
   : O extends UpdateResult
     ? O
@@ -1350,7 +1352,7 @@ export type UpdateQueryBuilderWithRightJoin<
         NullifyTablesAndShadowWith<DB, Exclude<TB, UT>, A, DB[T]>,
         UT,
         TB | A,
-        UpdateOutputAfterOuterJoin<UT, TB, O>
+        UpdateOutputAfterRightOrFullJoin<UT, TB, O>
       >
     : never
   : TE extends keyof DB
@@ -1358,21 +1360,21 @@ export type UpdateQueryBuilderWithRightJoin<
         NullifyTablesAndShadowWith<DB, Exclude<TB, UT>, TE, DB[TE]>,
         UT,
         TB | TE,
-        UpdateOutputAfterOuterJoin<UT, TB, O>
+        UpdateOutputAfterRightOrFullJoin<UT, TB, O>
       >
     : TE extends AliasedExpression<infer QO, infer QA>
       ? UpdateQueryBuilder<
           NullifyTablesAndShadowWith<DB, Exclude<TB, UT>, QA, QO>,
           UT,
           TB | QA,
-          UpdateOutputAfterOuterJoin<UT, TB, O>
+          UpdateOutputAfterRightOrFullJoin<UT, TB, O>
         >
       : TE extends (qb: any) => AliasedExpression<infer QO, infer QA>
         ? UpdateQueryBuilder<
             NullifyTablesAndShadowWith<DB, Exclude<TB, UT>, QA, QO>,
             UT,
             TB | QA,
-            UpdateOutputAfterOuterJoin<UT, TB, O>
+            UpdateOutputAfterRightOrFullJoin<UT, TB, O>
           >
         : never
 
@@ -1388,7 +1390,7 @@ export type UpdateQueryBuilderWithFullJoin<
         NullifyTablesAndShadowWith<DB, Exclude<TB, UT>, A, Nullable<DB[T]>>,
         UT,
         TB | A,
-        UpdateOutputAfterOuterJoin<UT, TB, O>
+        UpdateOutputAfterRightOrFullJoin<UT, TB, O>
       >
     : never
   : TE extends keyof DB
@@ -1396,20 +1398,20 @@ export type UpdateQueryBuilderWithFullJoin<
         NullifyTablesAndShadowWith<DB, Exclude<TB, UT>, TE, Nullable<DB[TE]>>,
         UT,
         TB | TE,
-        UpdateOutputAfterOuterJoin<UT, TB, O>
+        UpdateOutputAfterRightOrFullJoin<UT, TB, O>
       >
     : TE extends AliasedExpression<infer QO, infer QA>
       ? UpdateQueryBuilder<
           NullifyTablesAndShadowWith<DB, Exclude<TB, UT>, QA, Nullable<QO>>,
           UT,
           TB | QA,
-          UpdateOutputAfterOuterJoin<UT, TB, O>
+          UpdateOutputAfterRightOrFullJoin<UT, TB, O>
         >
       : TE extends (qb: any) => AliasedExpression<infer QO, infer QA>
         ? UpdateQueryBuilder<
             NullifyTablesAndShadowWith<DB, Exclude<TB, UT>, QA, Nullable<QO>>,
             UT,
             TB | QA,
-            UpdateOutputAfterOuterJoin<UT, TB, O>
+            UpdateOutputAfterRightOrFullJoin<UT, TB, O>
           >
         : never
