@@ -15,6 +15,7 @@ import { GeneratedNode } from '../operation-node/generated-node.js'
 import { DefaultValueNode } from '../operation-node/default-value-node.js'
 import { parseOnModifyForeignAction } from '../parser/on-modify-action-parser.js'
 import type { Expression } from '../expression/expression.js'
+import { RawNode } from '../operation-node/raw-node.js'
 
 export class ColumnDefinitionBuilder implements OperationNodeSource {
   readonly #node: ColumnDefinitionNode
@@ -367,6 +368,38 @@ export class ColumnDefinitionBuilder implements OperationNodeSource {
     return new ColumnDefinitionBuilder(
       ColumnDefinitionNode.cloneWith(this.#node, {
         defaultTo: DefaultValueNode.create(parseDefaultValueExpression(value)),
+      }),
+    )
+  }
+
+  /**
+   * Adds a `default current_timestamp` modifier to the column.
+   *
+   * ### Examples
+   *
+   * ```ts
+   * await db.schema
+   *   .createTable('person')
+   *   .addColumn('created_at', 'timestamp', (col) =>
+   *     col.defaultToCurrentTimestamp()
+   *   )
+   *   .execute()
+   * ```
+   *
+   * The generated SQL (MySQL):
+   *
+   * ```sql
+   * create table `person` (
+   *   `created_at` timestamp default current_timestamp
+   * )
+   * ```
+   */
+  defaultToCurrentTimestamp(): ColumnDefinitionBuilder {
+    return new ColumnDefinitionBuilder(
+      ColumnDefinitionNode.cloneWith(this.#node, {
+        defaultTo: DefaultValueNode.create(
+          RawNode.createWithSql('current_timestamp'),
+        ),
       }),
     )
   }
