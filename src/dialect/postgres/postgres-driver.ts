@@ -18,6 +18,7 @@ import type {
   PostgresDialectConfig,
   PostgresPool,
   PostgresPoolClient,
+  PostgresQueryResult,
 } from './postgres-dialect-config.js'
 
 const PRIVATE_RELEASE_METHOD: unique symbol = Symbol()
@@ -228,12 +229,13 @@ class PostgresConnection implements DatabaseConnection {
       // this helps ensure we don't cancel the wrong query when aborted.
       this.#queryId = compiledQuery.queryId
 
-      const result = await this.#client.query<O>(
-        compiledQuery.sql,
-        compiledQuery.parameters,
-      )
+      const result = await this.#client.query<O>({
+        text: compiledQuery.sql,
+        values: compiledQuery.parameters,
+        rowMode: 'array',
+      })
 
-      const { command, rowCount, rows } = result
+      const { command, rowCount } = result
 
       if (command === 'ROLLBACK' || command === 'COMMIT') {
         return { rows: [{ command } as O] }
@@ -247,7 +249,7 @@ class PostgresConnection implements DatabaseConnection {
           command === 'MERGE'
             ? BigInt(rowCount)
             : undefined,
-        rows: rows ?? [],
+        rows: processRows(result),
       }
     } catch (err) {
       throw extendStackTrace(err, new Error())
@@ -285,12 +287,20 @@ class PostgresConnection implements DatabaseConnection {
       new this.#options.cursor<O>(
         compiledQuery.sql,
         compiledQuery.parameters.slice(),
+        { rowMode: 'array' },
       ),
     )
 
     try {
       while (true) {
-        const rows = await cursor.read(chunkSize)
+        const rows = processRows(
+          await new Promise<PostgresQueryResult<O> | undefined>(
+            (resolve, reject) =>
+              cursor.read(chunkSize, (err, _rows, result) =>
+                err ? reject(err) : resolve(result),
+              ),
+          ),
+        )
 
         if (rows.length === 0) {
           break
@@ -365,4 +375,34 @@ class PostgresConnection implements DatabaseConnection {
       controlClient.end()
     }
   }
+}
+
+function processRows<R>(
+  result:
+    Pick<PostgresQueryResult<R>, 'fields' | 'rows' | 'rowAsArray'> | undefined,
+): R[] {
+  const { fields, rows, rowAsArray } = result || {}
+
+  if (!rows?.length) {
+    return []
+  }
+
+  if (!rowAsArray) {
+    return rows
+  }
+
+  const processedRows: R[] = []
+
+  for (let i = 0, len = rows.length; i < len; i++) {
+    const row = rows[i] as unknown[]
+    const processedRow = {} as R
+
+    for (let j = 0, len = row.length; j < len; j++) {
+      processedRow[fields![j].name] = row[j] as R[keyof R]
+    }
+
+    processedRows.push(processedRow)
+  }
+
+  return processedRows
 }

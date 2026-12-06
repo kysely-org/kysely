@@ -43,7 +43,7 @@ bench('kysely.mergeInto(table)..returning(column as alias)', () =>
 
 bench('kysely.mergeInto(table)..returningAll()', () =>
   mergeQuery.returningAll(),
-).types([84, 'instantiations'])
+).types([164, 'instantiations'])
 
 bench('kyselyAny.mergeInto(table)..returning(column)', () =>
   mergeQueryAny.returning('col_164b7896ec8e770207febe0812c5f052'),
@@ -61,4 +61,4 @@ bench('kyselyAny.mergeInto(table)..returning(table.column as alias)', () =>
 
 bench('kyselyAny.mergeInto(table)..returningAll()', () =>
   mergeQueryAny.returningAll(),
-).types([84, 'instantiations'])
+).types([202, 'instantiations'])

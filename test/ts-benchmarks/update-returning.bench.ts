@@ -43,7 +43,7 @@ bench('kysely.updateTable(table)..returning(column as alias)', () =>
 
 bench('kysely.updateTable(table)..returningAll()', () =>
   updateQuery.returningAll(),
-).types([131, 'instantiations'])
+).types([211, 'instantiations'])
 
 bench('kyselyAny.updateTable(table)..returning(column)', () =>
   updateQueryAny.returning('col_164b7896ec8e770207febe0812c5f052'),
@@ -61,4 +61,4 @@ bench('kyselyAny.updateTable(table)..returning(table.column as alias)', () =>
 
 bench('kyselyAny.updateTable(table)..returningAll()', () =>
   updateQueryAny.returningAll(),
-).types([131, 'instantiations'])
+).types([249, 'instantiations'])

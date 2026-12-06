@@ -156,11 +156,17 @@ type ExtractTypeFromStringSelectExpression<
             ? ExtractColumnType<DB, TB, SE>
             : never
 
-export type AllSelection<DB, TB extends keyof DB> = DrainOuterGeneric<{
-  [C in AnyColumn<DB, TB>]: {
-    [T in TB]: SelectType<C extends keyof DB[T] ? DB[T][C] : never>
-  }[TB]
-}>
+export type AllSelection<DB, TB extends keyof DB, O = {}> = Flatten<
+  {
+    [C in keyof O as C extends AnyColumn<DB, TB> ? never : C]: O[C]
+  } & {
+    [C in AnyColumn<DB, TB>]: {
+      [T in TB]: SelectType<C extends keyof DB[T] ? DB[T][C] : never>
+    }[TB]
+  }
+>
+
+type Flatten<T> = DrainOuterGeneric<{ [K in keyof T]: T[K] }>
 
 export function parseSelectArg(
   selection: SelectArg<any, any, SelectExpression<any, any>>,

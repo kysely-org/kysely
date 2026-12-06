@@ -1,4 +1,9 @@
-import { expectError, expectType } from 'tsd'
+import {
+  expectAssignable,
+  expectError,
+  expectNotAssignable,
+  expectType,
+} from 'tsd'
 import {
   type Expression,
   type ExpressionWrapper,
@@ -271,6 +276,26 @@ async function testSelectAll(db: Kysely<Database>) {
     species: 'dog' | 'cat'
     deleted_at: Date | null
   }>(r5)
+
+  const r6 = await db
+    .selectFrom('person')
+    .leftJoin('pet', 'person.id', 'pet.owner_id')
+    .selectAll('person')
+    .selectAll('pet')
+    .executeTakeFirstOrThrow()
+
+  expectAssignable<{ id: string | null }>(r6)
+  expectNotAssignable<{ id: number }>(r6)
+
+  const r7 = await db
+    .selectFrom('person')
+    .leftJoin('pet', 'person.id', 'pet.owner_id')
+    .selectAll('pet')
+    .selectAll('person')
+    .executeTakeFirstOrThrow()
+
+  expectAssignable<{ id: number }>(r7)
+  expectNotAssignable<{ id: string | null }>(r7)
 }
 
 async function testSelectMultiple(db: Kysely<Database>) {
