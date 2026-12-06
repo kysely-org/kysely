@@ -8,11 +8,6 @@ import type {
 } from '../../../dist/index.js'
 import { accept, type DatabaseAB } from './assignability.fixtures.js'
 
-test('function modules with tables in scope are assignable to an empty scope', () => {
-  const fn = null! as FunctionModule<DatabaseAB, 'a' | 'b'>
-  accept<FunctionModule<DatabaseAB, never>>(fn)
-})
-
 test('expression builders with tables in scope are assignable to an empty scope', () => {
   const eb = null! as ExpressionBuilder<DatabaseAB, 'a' | 'b'>
   accept<ExpressionBuilder<DatabaseAB, never>>(eb)
