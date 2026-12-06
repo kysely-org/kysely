@@ -1,4 +1,0 @@
-{
-  "extends": "./tsconfig.vitest.json",
-  "exclude": ["vitest/kysely-column-assignability.test-d.ts"]
-}

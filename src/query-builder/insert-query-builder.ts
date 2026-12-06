@@ -1,3 +1,4 @@
+import { ParseRowsPlugin } from '../plugin/parse-rows/parse-rows-plugin.js'
 import type { OperationNodeSource } from '../operation-node/operation-node-source.js'
 import type { CompiledQuery } from '../query-compiler/compiled-query.js'
 import {
@@ -47,6 +48,7 @@ import {
   type OnConflictDoNothingBuilder,
   type OnConflictTables,
   type OnConflictUpdateBuilder,
+  type OnConflictDoSelectBuilder,
 } from './on-conflict-builder.js'
 import { OnConflictNode } from '../operation-node/on-conflict-node.js'
 import type { Explainable, ExplainFormat } from '../util/explainable.js'
@@ -67,6 +69,11 @@ import type {
   ExecuteTakeFirstOrThrowOptions,
 } from '../util/executable.js'
 import type { AbortableQueryOptions } from '../util/abort.js'
+import type {
+  StandardSchemaV1,
+  ValidRowSchema,
+} from '../util/standard-schema.js'
+import type { SelectQueryBuilder } from './select-query-builder.js'
 
 export class InsertQueryBuilder<DB, TB extends keyof DB, out O>
   implements
@@ -878,12 +885,45 @@ export class InsertQueryBuilder<DB, TB extends keyof DB, out O>
    *  "first_name" = "excluded"."first_name",
    *  "last_name" = "excluded"."last_name"
    * ```
+   *
+   * On PostgreSQL, you can create an `on conflict do select` clause that
+   * returns the conflicting row instead of updating it. It requires a
+   * conflict target and a `returning` clause:
+   *
+   * ```ts
+   * const pet = await db
+   *   .insertInto('pet')
+   *   .values({
+   *     name: 'Catto',
+   *     species: 'cat',
+   *     owner_id: 3,
+   *   })
+   *   .onConflict((oc) => oc
+   *     .column('name')
+   *     .doSelect()
+   *   )
+   *   .returningAll()
+   *   .executeTakeFirstOrThrow()
+   * ```
+   *
+   * The generated SQL (PostgreSQL):
+   *
+   * ```sql
+   * insert into "pet" ("name", "species", "owner_id")
+   * values ($1, $2, $3)
+   * on conflict ("name") do select
+   * returning *
+   * ```
    */
   onConflict(
     callback: (
       builder: OnConflictBuilder<DB, TB>,
     ) =>
       | OnConflictUpdateBuilder<
+          OnConflictDatabase<DB, TB>,
+          OnConflictTables<TB>
+        >
+      | OnConflictDoSelectBuilder<
           OnConflictDatabase<DB, TB>,
           OnConflictTables<TB>
         >
@@ -1259,6 +1299,19 @@ export class InsertQueryBuilder<DB, TB extends keyof DB, out O>
     ? InsertQueryBuilder<DB, TB, T>
     : KyselyTypeError<`$assertType() call failed: The type passed in is not equal to the output type of the query.`> {
     return new InsertQueryBuilder(this.#props) as unknown as any
+  }
+
+  /**
+   * Similar to {@link SelectQueryBuilder.$parseRows}.
+   */
+  $parseRows<S extends StandardSchemaV1, R>(
+    this: Compilable<R>,
+    rowSchema: S & ValidRowSchema<R, S>,
+  ): Executable<StandardSchemaV1.InferOutput<S>> &
+    Streamable<StandardSchemaV1.InferOutput<S>>
+
+  $parseRows(rowSchema: StandardSchemaV1): Executable<any> & Streamable<any> {
+    return this.withPlugin(new ParseRowsPlugin(rowSchema)) as never
   }
 
   /**
