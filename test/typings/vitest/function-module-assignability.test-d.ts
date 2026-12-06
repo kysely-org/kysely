@@ -39,6 +39,12 @@ test('preserves function-module table scope independently of other tables', () =
   accept<Functions<DatabaseAB, 'b'>>(large)
 })
 
+test('accepts function modules with tables in scope as an empty scope', () => {
+  const source = null! as Functions<DatabaseAB, 'a' | 'b'>
+  accept<FunctionModule<DatabaseAB, never>>(source.fn)
+  accept<Functions<DatabaseAB, never>>(source)
+})
+
 test('allows wider nullable function-module reads', () => {
   const source = null! as Functions<DatabaseA>
   accept<Functions<{ a: { id: number | null } }>>(source)
