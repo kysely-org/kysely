@@ -75,7 +75,7 @@ bench('kyselyAny..selectAll()', () => queryAny.selectAll()).types([
 
 bench('kyselyAny..selectAll(table)', () =>
   queryAny.selectAll('my_table'),
-).types([73, 'instantiations'])
+).types([75, 'instantiations'])
 
 bench('kyselyAny..selectAll(~table)', () =>
   // @ts-expect-error

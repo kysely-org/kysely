@@ -71,3 +71,9 @@ test('fn.any keeps column inference and errors with tables in scope', () => {
   // @ts-expect-error unknown references remain invalid
   eb.fn.any('a.missing')
 })
+
+test('scopes with tables are not assignable to scopes with incompatible column types', () => {
+  const eb = null! as ExpressionBuilder<{ a: { id: string } }, 'a'>
+  // @ts-expect-error an in-scope string column cannot satisfy a numeric column
+  accept<ExpressionBuilder<{ a: { id: number } }, 'a'>>(eb)
+})
