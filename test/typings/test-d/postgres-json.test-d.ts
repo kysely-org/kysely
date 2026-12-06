@@ -285,6 +285,108 @@ async function testPostgresJsonAgg(db: Kysely<Database>) {
   >(r5)
 }
 
+async function testPostgresJsonAggStrict(db: Kysely<Database>) {
+  const r1 = await db
+    .selectFrom('pet')
+    .innerJoin('person', 'pet.owner_id', 'person.id')
+    .select((eb) => ['pet.name', eb.fn.jsonAggStrict('person').as('people')])
+    .groupBy('pet.name')
+    .execute()
+
+  expectType<
+    {
+      name: string
+      people: {
+        id: number
+        first_name: string
+        last_name: string | null
+        age: number
+        gender: 'male' | 'female' | 'other'
+        marital_status: 'single' | 'married' | 'divorced' | 'widowed' | null
+        modified_at: string
+        deleted_at: string | null
+      }[]
+    }[]
+  >(r1)
+
+  const r2 = await db
+    .selectFrom('pet')
+    .select((eb) => [
+      'name',
+      eb
+        .selectFrom('person')
+        .select((eb) => eb.fn.jsonAggStrict('person').as('people'))
+        .whereRef('pet.owner_id', '=', 'person.id')
+        .as('people'),
+    ])
+    .execute()
+
+  expectType<
+    {
+      name: string
+      people:
+        | {
+            id: number
+            first_name: string
+            last_name: string | null
+            age: number
+            gender: 'male' | 'female' | 'other'
+            marital_status: 'single' | 'married' | 'divorced' | 'widowed' | null
+            modified_at: string
+            deleted_at: string | null
+          }[]
+        | null
+    }[]
+  >(r2)
+
+  const r3 = await db
+    .selectFrom('pet')
+    .select((eb) => [
+      'name',
+      eb
+        .selectFrom('person')
+        .select((eb) => eb.fn.jsonAggStrict(eb.table('person')).as('people'))
+        .whereRef('pet.owner_id', '=', 'person.id')
+        .as('people'),
+    ])
+    .execute()
+
+  expectType<
+    {
+      name: string
+      people:
+        | {
+            id: number
+            first_name: string
+            last_name: string | null
+            age: number
+            gender: 'male' | 'female' | 'other'
+            marital_status: 'single' | 'married' | 'divorced' | 'widowed' | null
+            modified_at: string
+            deleted_at: string | null
+          }[]
+        | null
+    }[]
+  >(r3)
+
+  const r4 = await db
+    .selectFrom('pet')
+    .innerJoin('person', 'pet.owner_id', 'person.id')
+    .select((eb) => [
+      'name',
+      eb.fn.jsonAggStrict('person.last_name').as('last_names'),
+    ])
+    .groupBy('name')
+    .execute()
+
+  expectType<
+    {
+      name: string
+      last_names: string[] | null
+    }[]
+  >(r4)
+}
+
 async function testPostgresToJson(db: Kysely<Database>) {
   const r1 = await db
     .selectFrom('pet')
