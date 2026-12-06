@@ -66,7 +66,7 @@ bench('kysely..leftJoin(table, cb)', () =>
       'table_000a8a0cb7f265a624c851d3e7f8b946.col_454ff479a3b5a9ef082d9be9ac02a6f4',
     ),
   ),
-).types([2274, 'instantiations'])
+).types([2342, 'instantiations'])
 
 bench('kysely..leftJoin(table, cb with ~column)', () =>
   query.leftJoin('table_000a8a0cb7f265a624c851d3e7f8b946', (join) =>
@@ -77,7 +77,7 @@ bench('kysely..leftJoin(table, cb with ~column)', () =>
       'table_000a8a0cb7f265a624c851d3e7f8b946.col_454ff479a3b5a9ef082d9be9ac02a6f4',
     ),
   ),
-).types([2316, 'instantiations'])
+).types([2385, 'instantiations'])
 
 //
 
@@ -283,7 +283,7 @@ bench('kysely..leftJoin(table as alias, cb) x40', () =>
         .onRef('t40.id', '=', 'my_table.id')
         .on('t40.col_f606ffbc02200e165ccbe5bd6e0ce11a', 'is', null),
     ),
-).types([90615, 'instantiations'])
+).types([90683, 'instantiations'])
 
 bench('kyselyAny..leftJoin(table, k1, k2)', () =>
   queryAny.leftJoin(
@@ -333,7 +333,7 @@ bench('kyselyAny..leftJoin(table, cb)', () =>
       'table_000a8a0cb7f265a624c851d3e7f8b946.col_454ff479a3b5a9ef082d9be9ac02a6f4',
     ),
   ),
-).types([1521, 'instantiations'])
+).types([1589, 'instantiations'])
 
 bench('kyselyAny..leftJoin(table, cb with ~column)', () =>
   queryAny.leftJoin('table_000a8a0cb7f265a624c851d3e7f8b946', (join) =>
@@ -343,4 +343,4 @@ bench('kyselyAny..leftJoin(table, cb with ~column)', () =>
       'table_000a8a0cb7f265a624c851d3e7f8b946.col_454ff479a3b5a9ef082d9be9ac02a6f4',
     ),
   ),
-).types([1521, 'instantiations'])
+).types([1589, 'instantiations'])
