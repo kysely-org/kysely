@@ -15,6 +15,7 @@ import { GeneratedNode } from '../operation-node/generated-node.js'
 import { DefaultValueNode } from '../operation-node/default-value-node.js'
 import { parseOnModifyForeignAction } from '../parser/on-modify-action-parser.js'
 import type { Expression } from '../expression/expression.js'
+import { RawNode } from '../operation-node/raw-node.js'
 
 export class ColumnDefinitionBuilder implements OperationNodeSource {
   readonly #node: ColumnDefinitionNode
@@ -236,6 +237,41 @@ export class ColumnDefinitionBuilder implements OperationNodeSource {
           parseOnModifyForeignAction(onUpdate),
         ),
       }),
+    )
+  }
+
+  /**
+   * Adds an `on update current_timestamp` modifier to the column.
+   *
+   * This is only supported by some dialects like MySQL.
+   *
+   * ### Examples
+   *
+   * ```ts
+   * import { sql } from 'kysely'
+   *
+   * await db.schema
+   *   .createTable('person')
+   *   .addColumn('updated_at', 'datetime', (col) =>
+   *     col.defaultTo(sql`current_timestamp`).onUpdateCurrentTimestamp()
+   *   )
+   *   .execute()
+   * ```
+   *
+   * The generated SQL (MySQL):
+   *
+   * ```sql
+   * create table `person` (
+   *   `updated_at` datetime default current_timestamp on update current_timestamp
+   * )
+   * ```
+   */
+  onUpdateCurrentTimestamp(): ColumnDefinitionBuilder {
+    return new ColumnDefinitionBuilder(
+      ColumnDefinitionNode.cloneWithEndModifier(
+        this.#node,
+        RawNode.createWithSql('on update current_timestamp'),
+      ),
     )
   }
 
