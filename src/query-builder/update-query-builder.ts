@@ -405,21 +405,36 @@ export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
 
   /**
    * Just like {@link innerJoin} but adds a right join instead of an inner join.
+   *
+   * Everything returned before this call becomes nullable, including the
+   * target table's columns, which can't be `null`, unless the target table is
+   * the only table in {@link from}. Kysely doesn't track where a returned value
+   * came from, so this is a conservative choice: annoyingly imprecise, but
+   * downstream code is never told a value can't be `null` when it can. Call
+   * `returning` after the join, or use {@link $narrowType}, to keep their
+   * non-nullable types.
    */
   rightJoin<
     TE extends TableExpression<DB, TB>,
     K1 extends JoinReferenceExpression<DB, TB, TE>,
     K2 extends JoinReferenceExpression<DB, TB, TE>,
+    R,
   >(
+    this: Compilable<R>,
     table: TE,
     k1: K1,
     k2: K2,
-  ): UpdateQueryBuilderWithRightJoin<DB, UT, TB, O, TE>
+  ): UpdateQueryBuilderWithRightJoin<DB, UT, TB, R, TE>
 
   rightJoin<
     TE extends TableExpression<DB, TB>,
     FN extends JoinCallbackExpression<DB, TB, TE>,
-  >(table: TE, callback: FN): UpdateQueryBuilderWithRightJoin<DB, UT, TB, O, TE>
+    R,
+  >(
+    this: Compilable<R>,
+    table: TE,
+    callback: FN,
+  ): UpdateQueryBuilderWithRightJoin<DB, UT, TB, R, TE>
 
   rightJoin(...args: any): any {
     return this.#join('RightJoin', args)
@@ -427,21 +442,31 @@ export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
 
   /**
    * Just like {@link innerJoin} but adds a full join instead of an inner join.
+   *
+   * Like {@link rightJoin}, everything returned before this call becomes
+   * nullable, including values that can't be `null`.
    */
   fullJoin<
     TE extends TableExpression<DB, TB>,
     K1 extends JoinReferenceExpression<DB, TB, TE>,
     K2 extends JoinReferenceExpression<DB, TB, TE>,
+    R,
   >(
+    this: Compilable<R>,
     table: TE,
     k1: K1,
     k2: K2,
-  ): UpdateQueryBuilderWithFullJoin<DB, UT, TB, O, TE>
+  ): UpdateQueryBuilderWithFullJoin<DB, UT, TB, R, TE>
 
   fullJoin<
     TE extends TableExpression<DB, TB>,
     FN extends JoinCallbackExpression<DB, TB, TE>,
-  >(table: TE, callback: FN): UpdateQueryBuilderWithFullJoin<DB, UT, TB, O, TE>
+    R,
+  >(
+    this: Compilable<R>,
+    table: TE,
+    callback: FN,
+  ): UpdateQueryBuilderWithFullJoin<DB, UT, TB, R, TE>
 
   fullJoin(...args: any): any {
     return this.#join('FullJoin', args)
@@ -1320,6 +1345,14 @@ type LeftJoinedDB<DB, A extends keyof any, R> = DrainOuterGeneric<{
       : never
 }>
 
+type UpdateOutputAfterRightOrFullJoin<UT, TB, O> = [Exclude<TB, UT>] extends [
+  never,
+]
+  ? O
+  : O extends UpdateResult
+    ? O
+    : Nullable<O>
+
 export type UpdateQueryBuilderWithRightJoin<
   DB,
   UT extends keyof DB,
@@ -1328,14 +1361,14 @@ export type UpdateQueryBuilderWithRightJoin<
   TE extends TableExpression<DB, TB>,
 > = TE extends `${infer T} as ${infer A}`
   ? T extends keyof DB
-    ? RightJoinedBuilder<DB, UT, TB, O, A, DB[T]>
+    ? RightJoinedBuilder<DB, UT, TB, UpdateOutputAfterRightOrFullJoin<UT, TB, O>, A, DB[T]>
     : never
   : TE extends keyof DB
-    ? RightJoinedBuilder<DB, UT, TB, O, TE, DB[TE]>
+    ? RightJoinedBuilder<DB, UT, TB, UpdateOutputAfterRightOrFullJoin<UT, TB, O>, TE, DB[TE]>
     : TE extends AliasedExpression<infer QO, infer QA>
-      ? RightJoinedBuilder<DB, UT, TB, O, QA, QO>
+      ? RightJoinedBuilder<DB, UT, TB, UpdateOutputAfterRightOrFullJoin<UT, TB, O>, QA, QO>
       : TE extends (qb: any) => AliasedExpression<infer QO, infer QA>
-        ? RightJoinedBuilder<DB, UT, TB, O, QA, QO>
+        ? RightJoinedBuilder<DB, UT, TB, UpdateOutputAfterRightOrFullJoin<UT, TB, O>, QA, QO>
         : never
 
 type RightJoinedBuilder<
@@ -1370,14 +1403,14 @@ export type UpdateQueryBuilderWithFullJoin<
   TE extends TableExpression<DB, TB>,
 > = TE extends `${infer T} as ${infer A}`
   ? T extends keyof DB
-    ? OuterJoinedBuilder<DB, UT, TB, O, A, DB[T]>
+    ? OuterJoinedBuilder<DB, UT, TB, UpdateOutputAfterRightOrFullJoin<UT, TB, O>, A, DB[T]>
     : never
   : TE extends keyof DB
-    ? OuterJoinedBuilder<DB, UT, TB, O, TE, DB[TE]>
+    ? OuterJoinedBuilder<DB, UT, TB, UpdateOutputAfterRightOrFullJoin<UT, TB, O>, TE, DB[TE]>
     : TE extends AliasedExpression<infer QO, infer QA>
-      ? OuterJoinedBuilder<DB, UT, TB, O, QA, QO>
+      ? OuterJoinedBuilder<DB, UT, TB, UpdateOutputAfterRightOrFullJoin<UT, TB, O>, QA, QO>
       : TE extends (qb: any) => AliasedExpression<infer QO, infer QA>
-        ? OuterJoinedBuilder<DB, UT, TB, O, QA, QO>
+        ? OuterJoinedBuilder<DB, UT, TB, UpdateOutputAfterRightOrFullJoin<UT, TB, O>, QA, QO>
         : never
 
 type OuterJoinedBuilder<

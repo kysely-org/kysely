@@ -768,7 +768,7 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
     table: TE,
     k1: K1,
     k2: K2,
-  ): SelectQueryBuilderWithRightJoin<DB, TB, Nullable<R>, TE>
+  ): SelectQueryBuilderWithRightJoin<DB, TB, R, TE>
 
   rightJoin<
     TE extends TableExpression<DB, TB>,
@@ -778,7 +778,7 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
     this: Compilable<R>,
     table: TE,
     callback: FN,
-  ): SelectQueryBuilderWithRightJoin<DB, TB, Nullable<R>, TE>
+  ): SelectQueryBuilderWithRightJoin<DB, TB, R, TE>
 
   /**
    * Just like {@link innerJoin} but adds a `full join` instead of an `inner join`.
@@ -798,7 +798,7 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
     table: TE,
     k1: K1,
     k2: K2,
-  ): SelectQueryBuilderWithFullJoin<DB, TB, Nullable<R>, TE>
+  ): SelectQueryBuilderWithFullJoin<DB, TB, R, TE>
 
   fullJoin<
     TE extends TableExpression<DB, TB>,
@@ -808,7 +808,7 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
     this: Compilable<R>,
     table: TE,
     callback: FN,
-  ): SelectQueryBuilderWithFullJoin<DB, TB, Nullable<R>, TE>
+  ): SelectQueryBuilderWithFullJoin<DB, TB, R, TE>
 
   /**
    * Just like {@link innerJoin} but adds a `cross join` instead of an `inner join`.
@@ -2890,17 +2890,17 @@ export type SelectQueryBuilderWithRightJoin<
   TE extends TableExpression<DB, TB>,
 > =
   TableExpression<DB, TB> extends TE
-    ? JoinResultForUnknownTable<O>
+    ? JoinResultForUnknownTable<Nullable<O>>
     : TE extends `${infer T} as ${infer A}`
       ? T extends keyof DB
-        ? RightJoinedBuilder<DB, TB, O, A, DB[T]>
+        ? RightJoinedBuilder<DB, TB, Nullable<O>, A, DB[T]>
         : never
       : TE extends keyof DB
-        ? RightJoinedBuilder<DB, TB, O, TE, DB[TE]>
+        ? RightJoinedBuilder<DB, TB, Nullable<O>, TE, DB[TE]>
         : TE extends AliasedExpression<infer QO, infer QA>
-          ? RightJoinedBuilder<DB, TB, O, QA, QO>
+          ? RightJoinedBuilder<DB, TB, Nullable<O>, QA, QO>
           : TE extends (qb: any) => AliasedExpression<infer QO, infer QA>
-            ? RightJoinedBuilder<DB, TB, O, QA, QO>
+            ? RightJoinedBuilder<DB, TB, Nullable<O>, QA, QO>
             : never
 
 type RightJoinedBuilder<
@@ -2933,17 +2933,17 @@ export type SelectQueryBuilderWithFullJoin<
   TE extends TableExpression<DB, TB>,
 > =
   TableExpression<DB, TB> extends TE
-    ? JoinResultForUnknownTable<O>
+    ? JoinResultForUnknownTable<Nullable<O>>
     : TE extends `${infer T} as ${infer A}`
       ? T extends keyof DB
-        ? OuterJoinedBuilder<DB, TB, O, A, DB[T]>
+        ? OuterJoinedBuilder<DB, TB, Nullable<O>, A, DB[T]>
         : never
       : TE extends keyof DB
-        ? OuterJoinedBuilder<DB, TB, O, TE, DB[TE]>
+        ? OuterJoinedBuilder<DB, TB, Nullable<O>, TE, DB[TE]>
         : TE extends AliasedExpression<infer QO, infer QA>
-          ? OuterJoinedBuilder<DB, TB, O, QA, QO>
+          ? OuterJoinedBuilder<DB, TB, Nullable<O>, QA, QO>
           : TE extends (qb: any) => AliasedExpression<infer QO, infer QA>
-            ? OuterJoinedBuilder<DB, TB, O, QA, QO>
+            ? OuterJoinedBuilder<DB, TB, Nullable<O>, QA, QO>
             : never
 
 type OuterJoinedBuilder<
