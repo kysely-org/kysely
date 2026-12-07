@@ -239,6 +239,14 @@ export const brandLogos: Record<string, BrandLogo> = {
     viewBox: '0 0 683 95',
     id: 'farcaster',
   },
+  // opensteer.com header orb (.orb, also the opensteer.png app icon): an 18px
+  // circle whose near-flat gray-to-peach gradient becomes currentColor, with
+  // the name beside it as in their header.
+  Opensteer: {
+    label: 'Opensteer',
+    viewBox: '0 0 18 18',
+    id: 'opensteer',
+  },
   // Official fastgpt.io header mark (logo-nav.svg); its blue gradient
   // flattens to currentColor and the name sits beside it as on their site.
   FastGPT: {
