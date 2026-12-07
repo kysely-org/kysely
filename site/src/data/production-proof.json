@@ -18,6 +18,17 @@
     "provenAt": "2026-11-06"
   },
   {
+    "name": "ArtCraft AutoCraft",
+    "repo": "storytold/autocraft",
+    "path": "src/data/item/index.ts",
+    "sha": "3bd6095621ab831fe79b685993a5ff99904e0b2f",
+    "href": "https://github.com/storytold/autocraft/blob/3bd6095621ab831fe79b685993a5ff99904e0b2f/src/data/item/index.ts",
+    "group": "production",
+    "provenAt": "2026-12-07",
+    "hiddenReason": "Kept for downstream testing (an item repository with ~40 selectFroms, joins, onConflict upserts, and returning over Postgres and node:sqlite); AutoCraft is the internal maintenance harness that triages and merges pull requests for ArtCraft's Craft apps, not a customer-facing product, so it doesn't carry adoption weight on the wall.",
+    "hidden": true
+  },
+  {
     "name": "AWS CDK Blocks",
     "repo": "aws/cdk-blocks",
     "path": "packages/data-common/src/kysely-adapter.ts",
