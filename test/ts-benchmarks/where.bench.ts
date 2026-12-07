@@ -17,25 +17,25 @@ bench.baseline(() => {
 
 bench('kysely..where(column, op, value)', () =>
   query.where('col_1d726898491fbca9a8dac855d2be1be8', '=', 123),
-).types([2147, 'instantiations'])
+).types([167, 'instantiations'])
 
 bench('kysely..where(~column, op, value)', () =>
   // @ts-expect-error
   query.where('col_1d726898491fbca9a8dac855d2be1be8_', '=', 123),
-).types([3580, 'instantiations'])
+).types([1600, 'instantiations'])
 
 bench('kysely..where(table.column, op, value)', () =>
   query.where('my_table.col_1d726898491fbca9a8dac855d2be1be8', '=', 123),
-).types([2138, 'instantiations'])
+).types([158, 'instantiations'])
 
 bench('kysely..where(~table.column, op, value)', () =>
   // @ts-expect-error
   query.where('my_table_.col_1d726898491fbca9a8dac855d2be1be8', '=', 123),
-).types([3580, 'instantiations'])
+).types([1600, 'instantiations'])
 
 bench('kysely..where(column, is, null)', () =>
   query.where('col_6f5e1903664b084bf6197f2b86849d5e', 'is', null),
-).types([2153, 'instantiations'])
+).types([173, 'instantiations'])
 
 bench('kysely..where(column, op, select)', () =>
   query.where(
@@ -46,11 +46,11 @@ bench('kysely..where(column, op, select)', () =>
       .select('t2.col_1d726898491fbca9a8dac855d2be1be8')
       .limit(1),
   ),
-).types([3277, 'instantiations'])
+).types([1299, 'instantiations'])
 
 bench('kysely..where(eb => eb(...))', () =>
   query.where((eb) => eb('col_1d726898491fbca9a8dac855d2be1be8', '=', 123)),
-).types([2406, 'instantiations'])
+).types([106, 'instantiations'])
 
 bench('kysely..where(eb => eb.and([...]))', () =>
   query.where((eb) =>
@@ -59,11 +59,11 @@ bench('kysely..where(eb => eb.and([...]))', () =>
       eb('col_4d742b2f247bec99b41a60acbebc149a', '=', 456),
     ]),
   ),
-).types([2514, 'instantiations'])
+).types([208, 'instantiations'])
 
 bench('kysely..where(sql`...`)', () =>
   query.where(sql<boolean>`col = 'foo'`),
-).types([45, 'instantiations'])
+).types([26, 'instantiations'])
 
 bench('kysely..whereRef(column, op, column)', () =>
   query.whereRef(
@@ -71,7 +71,7 @@ bench('kysely..whereRef(column, op, column)', () =>
     '=',
     'col_4d742b2f247bec99b41a60acbebc149a',
   ),
-).types([142, 'instantiations'])
+).types([41, 'instantiations'])
 
 bench('kysely..whereRef(~column, op, column)', () =>
   query.whereRef(
@@ -80,29 +80,29 @@ bench('kysely..whereRef(~column, op, column)', () =>
     '=',
     'col_4d742b2f247bec99b41a60acbebc149a',
   ),
-).types([155, 'instantiations'])
+).types([40, 'instantiations'])
 
 //
 
 bench('kyselyAny..where(column, op, value)', () =>
   queryAny.where('col_1d726898491fbca9a8dac855d2be1be8', '=', 123),
-).types([702, 'instantiations'])
+).types([319, 'instantiations'])
 
 bench('kyselyAny..where(~column, op, value)', () =>
   queryAny.where('col_1d726898491fbca9a8dac855d2be1be8_', '=', 123),
-).types([702, 'instantiations'])
+).types([319, 'instantiations'])
 
 bench('kyselyAny..where(table.column, op, value)', () =>
   queryAny.where('my_table.col_1d726898491fbca9a8dac855d2be1be8', '=', 123),
-).types([693, 'instantiations'])
+).types([310, 'instantiations'])
 
 bench('kyselyAny..where(eb => eb(...))', () =>
   queryAny.where((eb) => eb('col_1d726898491fbca9a8dac855d2be1be8', '=', 123)),
-).types([963, 'instantiations'])
+).types([531, 'instantiations'])
 
 bench('kyselyAny..where(sql`...`)', () =>
   queryAny.where(sql<boolean>`col = 'foo'`),
-).types([45, 'instantiations'])
+).types([26, 'instantiations'])
 
 bench('kyselyAny..whereRef(column, op, column)', () =>
   queryAny.whereRef(
@@ -110,4 +110,4 @@ bench('kyselyAny..whereRef(column, op, column)', () =>
     '=',
     'col_4d742b2f247bec99b41a60acbebc149a',
   ),
-).types([142, 'instantiations'])
+).types([60, 'instantiations'])

@@ -11,26 +11,26 @@ bench.baseline(() => {})
 
 bench('kysely.deleteFrom(table)', () => {
   return kysely.deleteFrom('table_fff4c6195261874920bc7ce92d67d2c2')
-}).types([342, 'instantiations'])
+}).types([260, 'instantiations'])
 
 bench('kysely.deleteFrom(~table)', () => {
   // @ts-expect-error
   return kysely.deleteFrom('my_table2')
-}).types([5085, 'instantiations'])
+}).types([499, 'instantiations'])
 
 bench('kysely.deleteFrom(table as alias)', () => {
   return kysely.deleteFrom('my_table as mt')
-}).types([356, 'instantiations'])
+}).types([273, 'instantiations'])
 
 bench('kysely.deleteFrom(table as table)', () => {
   return kysely.deleteFrom('my_table as table_fff4c6195261874920bc7ce92d67d2c2')
-}).types([356, 'instantiations'])
+}).types([273, 'instantiations'])
 
 bench('kysely.deleteFrom(table as alias).where(alias.column)', () => {
   return kysely
     .deleteFrom('my_table as mt')
     .where('mt.col_1d726898491fbca9a8dac855d2be1be8', '=', 1)
-}).types([2644, 'instantiations'])
+}).types([1964, 'instantiations'])
 
 bench('kysely.deleteFrom(table as table).where(table.column)', () => {
   return kysely
@@ -40,27 +40,27 @@ bench('kysely.deleteFrom(table as table).where(table.column)', () => {
       '=',
       1,
     )
-}).types([2644, 'instantiations'])
+}).types([1964, 'instantiations'])
 
 bench('kysely.deleteFrom([table])', () => {
   return kysely.deleteFrom(['my_table'])
-}).types([379, 'instantiations'])
+}).types([279, 'instantiations'])
 
 bench('kysely.deleteFrom([~table])', () => {
   // @ts-expect-error
   return kysely.deleteFrom(['my_table2'])
-}).types([5126, 'instantiations'])
+}).types([540, 'instantiations'])
 
 bench('kysely.deleteFrom([table as alias])', () => {
   return kysely.deleteFrom(['my_table as mt'])
-}).types([379, 'instantiations'])
+}).types([279, 'instantiations'])
 
 bench('kysely.deleteFrom([table, table])', () => {
   return kysely.deleteFrom([
     'my_table',
     'table_000a8a0cb7f265a624c851d3e7f8b946',
   ])
-}).types([379, 'instantiations'])
+}).types([279, 'instantiations'])
 
 bench('kysely.deleteFrom([table, ~table])', () => {
   return kysely.deleteFrom([
@@ -68,24 +68,24 @@ bench('kysely.deleteFrom([table, ~table])', () => {
     // @ts-expect-error
     'table_000a8a0cb7f265a624c851d3e7f8b9462',
   ])
-}).types([5129, 'instantiations'])
+}).types([543, 'instantiations'])
 
 bench('kysely.deleteFrom([table as alias, table as alias])', () => {
   return kysely.deleteFrom([
     'my_table as mt',
     'table_000a8a0cb7f265a624c851d3e7f8b946 as t',
   ])
-}).types([379, 'instantiations'])
+}).types([279, 'instantiations'])
 
 bench('kysely.deleteFrom(kysely.selectFrom(table).as(t))', () => {
   return kysely.deleteFrom(kysely.selectFrom('my_table').as('t'))
-}).types([1263, 'instantiations'])
+}).types([1055, 'instantiations'])
 
 bench('kysely.$pickTables<tables>.deleteFrom(table)', () => {
   return kysely
     .$pickTables<'table_fff4c6195261874920bc7ce92d67d2c2'>()
     .deleteFrom('table_fff4c6195261874920bc7ce92d67d2c2')
-}).types([115, 'instantiations'])
+}).types([67, 'instantiations'])
 
 bench('kysely.$pickTables<tables>.deleteFrom(~table)', () => {
   return (
@@ -94,49 +94,49 @@ bench('kysely.$pickTables<tables>.deleteFrom(~table)', () => {
       // @ts-expect-error
       .deleteFrom('my_table2')
   )
-}).types([208, 'instantiations'])
+}).types([146, 'instantiations'])
 
 bench('kyselyAny.deleteFrom(table)', () => {
   return kyselyAny.deleteFrom('table_fff4c6195261874920bc7ce92d67d2c2')
-}).types([94, 'instantiations'])
+}).types([45, 'instantiations'])
 
 bench('kyselyAny.deleteFrom(~table)', () => {
   return kyselyAny.deleteFrom('my_table2')
-}).types([94, 'instantiations'])
+}).types([48, 'instantiations'])
 
 bench('kyselyAny.deleteFrom(table as alias)', () => {
   return kyselyAny.deleteFrom('my_table as mt')
-}).types([94, 'instantiations'])
+}).types([48, 'instantiations'])
 
 bench('kyselyAny.deleteFrom([table])', () => {
   return kyselyAny.deleteFrom(['my_table'])
-}).types([131, 'instantiations'])
+}).types([74, 'instantiations'])
 
 bench('kyselyAny.deleteFrom([~table])', () => {
   return kyselyAny.deleteFrom(['my_table2'])
-}).types([131, 'instantiations'])
+}).types([74, 'instantiations'])
 
 bench('kyselyAny.deleteFrom([table as alias])', () => {
   return kyselyAny.deleteFrom(['my_table as mt'])
-}).types([131, 'instantiations'])
+}).types([74, 'instantiations'])
 
 bench('kyselyAny.deleteFrom([table, table])', () => {
   return kyselyAny.deleteFrom([
     'my_table',
     'table_000a8a0cb7f265a624c851d3e7f8b946',
   ])
-}).types([131, 'instantiations'])
+}).types([74, 'instantiations'])
 
 bench('kyselyAny.deleteFrom([table, ~table])', () => {
   return kyselyAny.deleteFrom([
     'my_table',
     'table_000a8a0cb7f265a624c851d3e7f8b9462',
   ])
-}).types([131, 'instantiations'])
+}).types([74, 'instantiations'])
 
 bench('kyselyAny.deleteFrom([table as alias, table as alias])', () => {
   return kyselyAny.deleteFrom([
     'my_table as mt',
     'table_000a8a0cb7f265a624c851d3e7f8b946 as t',
   ])
-}).types([131, 'instantiations'])
+}).types([74, 'instantiations'])
