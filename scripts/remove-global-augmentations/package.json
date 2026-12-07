@@ -1,0 +1,8 @@
+{
+  "name": "kysely-remove-global-augmentations",
+  "type": "module",
+  "private": true,
+  "devDependencies": {
+    "typescript": "7.1.1-rc"
+  }
+}
