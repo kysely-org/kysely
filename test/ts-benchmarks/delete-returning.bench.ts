@@ -47,17 +47,17 @@ bench('kysely.deleteFrom(table)..returningAll()', () =>
 
 bench('kyselyAny.deleteFrom(table)..returning(column)', () =>
   deleteQueryAny.returning('col_164b7896ec8e770207febe0812c5f052'),
-).types([718, 'instantiations'])
+).types([715, 'instantiations'])
 
 bench('kyselyAny.deleteFrom(table)..returning(table.column)', () =>
   deleteQueryAny.returning('my_table.col_164b7896ec8e770207febe0812c5f052'),
-).types([688, 'instantiations'])
+).types([685, 'instantiations'])
 
 bench('kyselyAny.deleteFrom(table)..returning(table.column as alias)', () =>
   deleteQueryAny.returning(
     'my_table.col_164b7896ec8e770207febe0812c5f052 as foo',
   ),
-).types([643, 'instantiations'])
+).types([640, 'instantiations'])
 
 bench('kyselyAny.deleteFrom(table)..returningAll()', () =>
   deleteQueryAny.returningAll(),
