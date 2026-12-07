@@ -469,6 +469,17 @@
     "provenAt": "2026-11-06"
   },
   {
+    "name": "Opensteer",
+    "repo": "steerlabs/opensteer",
+    "path": "packages/database/src/thread-inbox.ts",
+    "sha": "667b3410aa180c31e194d659c4c7aa7758ff11a8",
+    "href": "https://github.com/steerlabs/opensteer/blob/667b3410aa180c31e194d659c4c7aa7758ff11a8/packages/database/src/thread-inbox.ts",
+    "group": "production",
+    "provenAt": "2026-12-07",
+    "hiddenReason": "Kept for downstream testing (a 6,000-line thread inbox store with ~150 selectFroms, ~60 updateTables, inner joins, $if, and returning over Postgres); Opensteer is a one-person YC S23 company with no disclosed funding beyond YC, so it doesn't carry adoption weight on the wall.",
+    "hidden": true
+  },
+  {
     "name": "OpenWork",
     "href": "https://techblog.openwork.co.jp/entry/tech-selection-megasearch",
     "group": "production",

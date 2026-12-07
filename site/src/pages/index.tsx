@@ -418,6 +418,7 @@ const LOGO_WITH_NAME = new Set([
   'OpenClaw',
   'OpenCRVS',
   'OpenPencil',
+  'Opensteer',
   'Prisma Studio',
   'PubPub Platform',
   'Remnawave',
