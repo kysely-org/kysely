@@ -35,12 +35,18 @@ export const brandLogos: Record<string, BrandLogo> = {
     viewBox: '0 0 794.549 198.437',
     id: 'a2a-javascript-sdk',
   },
-  // lissy93/domain-locker src/assets/logo.svg: keep the outer shadow's
-  // opacity and leave the three inset stripes as transparent cutouts.
-  'Domain Locker': {
-    label: 'Domain Locker',
-    viewBox: '0 0 959.7 998',
-    id: 'domain-locker',
+  AirTrail: {
+    label: 'AirTrail',
+    viewBox: '0 0 24 24',
+    id: 'airtrail',
+  },
+  // Official getartcraft.com header mark (artcraft-icon.svg); its blue fill
+  // becomes currentColor and the name sits beside it, since the header pairs
+  // the bare mark with an "ArtCraft" alt.
+  'ArtCraft AutoCraft': {
+    label: 'ArtCraft AutoCraft',
+    viewBox: '0 0 116.34 97.5',
+    id: 'artcraft-autocraft',
   },
   // Wikimedia Commons Best_Western_Hotels_&_Resorts_logo.svg (public domain);
   // its single fill inherits currentColor.
@@ -48,6 +54,16 @@ export const brandLogos: Record<string, BrandLogo> = {
     label: 'Best Western',
     viewBox: '0 0 300 59.636',
     id: 'best-western',
+  },
+  'Better Auth': {
+    label: 'Better Auth',
+    viewBox: '0 0 400 51.657',
+    id: 'better-auth',
+  },
+  bknd: {
+    label: 'bknd',
+    viewBox: '0 0 102 38',
+    id: 'bknd',
   },
   Bluesky: {
     label: 'Bluesky',
@@ -64,123 +80,17 @@ export const brandLogos: Record<string, BrandLogo> = {
     viewBox: '0 0 101 22',
     id: 'cal-com',
   },
+  'Canton Network': {
+    label: 'Canton',
+    viewBox: '0 0 1432 369',
+    id: 'canton-network',
+  },
   // Official header mark from capacities.io: a disc inside an arc, already
   // currentColor.
   Capacities: {
     label: 'Capacities',
     viewBox: '0 0 78 78',
     id: 'capacities',
-  },
-  // Monochrome trace of CraigChat/craig apps/dashboard/src/assets/craig.png.
-  // Dark facial outlines and microphone inherit currentColor; other areas are cutouts.
-  Craig: {
-    label: 'Craig',
-    viewBox: '0 0 723 723',
-    id: 'craig',
-  },
-  // Official akiver/cs-demo-manager.com static/img/logo.svg: the film reel;
-  // its white strokes and fills inherit currentColor.
-  'CS Demo Manager': {
-    label: 'CS Demo Manager',
-    viewBox: '0 0 128 128',
-    id: 'cs-demo-manager',
-  },
-  Cypress: {
-    label: 'Cypress',
-    viewBox: '0 0 119 48',
-    id: 'cypress',
-  },
-  'Canton Network': {
-    label: 'Canton',
-    viewBox: '0 0 1432 369',
-    id: 'canton-network',
-  },
-  Deco: {
-    label: 'Deco',
-    viewBox: '0 0 482 200',
-    id: 'deco',
-  },
-  Deno: {
-    label: 'Deno',
-    viewBox: '0 0 1025 331',
-    id: 'deno',
-  },
-  // Wikimedia Commons Disney_wordmark.svg (public domain), a single path.
-  Disney: {
-    label: 'Disney',
-    viewBox: '0 0 700 294.42258',
-    id: 'disney',
-  },
-  Depot: {
-    label: 'Depot',
-    viewBox: '0 0 256 64',
-    id: 'depot',
-  },
-  Documenso: {
-    label: 'Documenso',
-    viewBox: '0 0 2248 320',
-    id: 'documenso',
-  },
-  // duvo.ai/logo/duvo-logo-light.svg lockup; the mark's three fading
-  // strokes keep their fades as opacity masks (Cypress pattern) so the
-  // sprite inherits the chip color.
-  Duvo: {
-    label: 'Duvo',
-    viewBox: '0 0 1924 475',
-    id: 'duvo',
-  },
-  // Official monochrome wordmark: https://langfuse.com/brand
-  Langfuse: {
-    label: 'Langfuse',
-    viewBox: '0 0 2245 527',
-    id: 'langfuse',
-  },
-  // Official wordmark: logtide-dev/logtide packages/frontend/static/logo/dark.svg.
-  LogTide: {
-    label: 'LogTide',
-    viewBox: '-1 137 5387 1463',
-    id: 'logtide',
-  },
-  Maersk: {
-    label: 'Maersk',
-    viewBox: '0 0 135 31',
-    id: 'maersk',
-  },
-  Mozilla: {
-    label: 'Mozilla',
-    viewBox: '-179.044 -17.834 1000 239.22326',
-    id: 'mozilla',
-  },
-  Parabol: {
-    label: 'Parabol',
-    viewBox: '0 0 132 27',
-    id: 'parabol',
-  },
-  // Official prisma/presskit Assets/black/black.svg, the 2026 brand.
-  'Prisma Studio': {
-    label: 'Prisma',
-    viewBox: '0 0 264 67',
-    id: 'prisma-studio',
-  },
-  tldraw: {
-    label: 'tldraw',
-    viewBox: '0 0 6530 1601',
-    id: 'tldraw',
-  },
-  AirTrail: {
-    label: 'AirTrail',
-    viewBox: '0 0 24 24',
-    id: 'airtrail',
-  },
-  'Better Auth': {
-    label: 'Better Auth',
-    viewBox: '0 0 400 51.657',
-    id: 'better-auth',
-  },
-  bknd: {
-    label: 'bknd',
-    viewBox: '0 0 102 38',
-    id: 'bknd',
   },
   Carbon: {
     label: 'Carbon',
@@ -204,6 +114,66 @@ export const brandLogos: Record<string, BrandLogo> = {
     label: 'ColorStack',
     viewBox: '0 0 1200 1251',
     id: 'colorstack',
+  },
+  // Monochrome trace of CraigChat/craig apps/dashboard/src/assets/craig.png.
+  // Dark facial outlines and microphone inherit currentColor; other areas are cutouts.
+  Craig: {
+    label: 'Craig',
+    viewBox: '0 0 723 723',
+    id: 'craig',
+  },
+  // Official akiver/cs-demo-manager.com static/img/logo.svg: the film reel;
+  // its white strokes and fills inherit currentColor.
+  'CS Demo Manager': {
+    label: 'CS Demo Manager',
+    viewBox: '0 0 128 128',
+    id: 'cs-demo-manager',
+  },
+  Cypress: {
+    label: 'Cypress',
+    viewBox: '0 0 119 48',
+    id: 'cypress',
+  },
+  Deco: {
+    label: 'Deco',
+    viewBox: '0 0 482 200',
+    id: 'deco',
+  },
+  Deno: {
+    label: 'Deno',
+    viewBox: '0 0 1025 331',
+    id: 'deno',
+  },
+  Depot: {
+    label: 'Depot',
+    viewBox: '0 0 256 64',
+    id: 'depot',
+  },
+  // Wikimedia Commons Disney_wordmark.svg (public domain), a single path.
+  Disney: {
+    label: 'Disney',
+    viewBox: '0 0 700 294.42258',
+    id: 'disney',
+  },
+  Documenso: {
+    label: 'Documenso',
+    viewBox: '0 0 2248 320',
+    id: 'documenso',
+  },
+  // lissy93/domain-locker src/assets/logo.svg: keep the outer shadow's
+  // opacity and leave the three inset stripes as transparent cutouts.
+  'Domain Locker': {
+    label: 'Domain Locker',
+    viewBox: '0 0 959.7 998',
+    id: 'domain-locker',
+  },
+  // duvo.ai/logo/duvo-logo-light.svg lockup; the mark's three fading
+  // strokes keep their fades as opacity masks (Cypress pattern) so the
+  // sprite inherits the chip color.
+  Duvo: {
+    label: 'Duvo',
+    viewBox: '0 0 1924 475',
+    id: 'duvo',
   },
   EmbedPDF: {
     label: 'EmbedPDF',
@@ -239,22 +209,6 @@ export const brandLogos: Record<string, BrandLogo> = {
     viewBox: '0 0 683 95',
     id: 'farcaster',
   },
-  // opensteer.com header orb (.orb, also the opensteer.png app icon): an 18px
-  // circle whose near-flat gray-to-peach gradient becomes currentColor, with
-  // the name beside it as in their header.
-  Opensteer: {
-    label: 'Opensteer',
-    viewBox: '0 0 18 18',
-    id: 'opensteer',
-  },
-  // Official getartcraft.com header mark (artcraft-icon.svg); its blue fill
-  // becomes currentColor and the name sits beside it, since the header pairs
-  // the bare mark with an "ArtCraft" alt.
-  'ArtCraft AutoCraft': {
-    label: 'ArtCraft AutoCraft',
-    viewBox: '0 0 116.34 97.5',
-    id: 'artcraft-autocraft',
-  },
   // Official fastgpt.io header mark (logo-nav.svg); its blue gradient
   // flattens to currentColor and the name sits beside it as on their site.
   FastGPT: {
@@ -277,10 +231,10 @@ export const brandLogos: Record<string, BrandLogo> = {
     viewBox: '0 0 792 266.25',
     id: 'immich',
   },
-  Materialize: {
-    label: 'Materialize',
-    viewBox: '0 0 78 65',
-    id: 'materialize',
+  inlang: {
+    label: 'inlang',
+    viewBox: '0 0 256 256',
+    id: 'inlang',
   },
   // jm-academy.com header lockup: the teal mark and ジョブメドレー take the
   // chip color, the grey アカデミー keeps its tone as opacity.
@@ -289,15 +243,37 @@ export const brandLogos: Record<string, BrandLogo> = {
     viewBox: '0 0 180 26',
     id: 'jobmedley-academy',
   },
-  inlang: {
-    label: 'inlang',
-    viewBox: '0 0 256 256',
-    id: 'inlang',
+  // Official monochrome wordmark: https://langfuse.com/brand
+  Langfuse: {
+    label: 'Langfuse',
+    viewBox: '0 0 2245 527',
+    id: 'langfuse',
+  },
+  // Official wordmark: logtide-dev/logtide packages/frontend/static/logo/dark.svg.
+  LogTide: {
+    label: 'LogTide',
+    viewBox: '-1 137 5387 1463',
+    id: 'logtide',
+  },
+  Maersk: {
+    label: 'Maersk',
+    viewBox: '0 0 135 31',
+    id: 'maersk',
+  },
+  Materialize: {
+    label: 'Materialize',
+    viewBox: '0 0 78 65',
+    id: 'materialize',
   },
   MikroORM: {
     label: 'MikroORM',
     viewBox: '0 0 3063.6 460.827',
     id: 'mikroorm',
+  },
+  Mozilla: {
+    label: 'Mozilla',
+    viewBox: '-179.044 -17.834 1000 239.22326',
+    id: 'mozilla',
   },
   Notesnook: {
     label: 'Notesnook',
@@ -315,16 +291,16 @@ export const brandLogos: Record<string, BrandLogo> = {
     viewBox: '0 0 137 23',
     id: 'open-collective',
   },
-  'Open.cx': {
-    label: 'Open.cx',
-    viewBox: '0 0 310 112',
-    id: 'open-cx',
-  },
   // Official apps/mercato/public/open-mercato.svg; omit the gradient tile.
   'Open Mercato': {
     label: 'Open Mercato',
     viewBox: '38 33 100 111',
     id: 'open-mercato',
+  },
+  'Open.cx': {
+    label: 'Open.cx',
+    viewBox: '0 0 310 112',
+    id: 'open-cx',
   },
   OpenClaw: {
     label: 'OpenClaw',
@@ -345,6 +321,19 @@ export const brandLogos: Record<string, BrandLogo> = {
     viewBox: '28 28 228 228',
     id: 'openpencil',
   },
+  OpenSanctions: {
+    label: 'OpenSanctions',
+    viewBox: '0 0 505 78',
+    id: 'opensanctions',
+  },
+  // opensteer.com header orb (.orb, also the opensteer.png app icon): an 18px
+  // circle whose near-flat gray-to-peach gradient becomes currentColor, with
+  // the name beside it as in their header.
+  Opensteer: {
+    label: 'Opensteer',
+    viewBox: '0 0 18 18',
+    id: 'opensteer',
+  },
   // Official lockup: assets.openwork.jp/images/common/logo_with_icon.svg.
   // The gradient icon facets keep their depth as tonal opacity.
   OpenWork: {
@@ -352,10 +341,16 @@ export const brandLogos: Record<string, BrandLogo> = {
     viewBox: '0 0 300.2 47',
     id: 'openwork',
   },
-  OpenSanctions: {
-    label: 'OpenSanctions',
-    viewBox: '0 0 505 78',
-    id: 'opensanctions',
+  Parabol: {
+    label: 'Parabol',
+    viewBox: '0 0 132 27',
+    id: 'parabol',
+  },
+  // Official prisma/presskit Assets/black/black.svg, the 2026 brand.
+  'Prisma Studio': {
+    label: 'Prisma',
+    viewBox: '0 0 264 67',
+    id: 'prisma-studio',
   },
   Profilarr: {
     label: 'Profilarr',
@@ -438,17 +433,17 @@ export const brandLogos: Record<string, BrandLogo> = {
     viewBox: '0 0 88 24',
     id: 'talentir',
   },
-  Teable: {
-    label: 'Teable',
-    viewBox: '0 0 24 24',
-    id: 'teable',
-  },
   // wannabespace/tamery packages/ui/src/components/brand/app-logo.tsx; its
   // currentColor fills carry over.
   Tamery: {
     label: 'Tamery',
     viewBox: '0 0 475 475',
     id: 'tamery',
+  },
+  Teable: {
+    label: 'Teable',
+    viewBox: '0 0 24 24',
+    id: 'teable',
   },
   // Official wordmark: teamspective.com/_astro/logo-text.svg; its white fills
   // inherit currentColor.
@@ -463,6 +458,11 @@ export const brandLogos: Record<string, BrandLogo> = {
     label: 'Tempo',
     viewBox: '0 0 830 185',
     id: 'tempo',
+  },
+  tldraw: {
+    label: 'tldraw',
+    viewBox: '0 0 6530 1601',
+    id: 'tldraw',
   },
   // Official lockup: liketrek/TREK client/public/logo-light.svg; its white
   // fills inherit currentColor and the icon's clip+rect flattens to a
