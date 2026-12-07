@@ -10,7 +10,7 @@ import { API } from 'typescript/sync'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 
-const kyselyTSPath = join(__dirname, '../../src/kysely.ts')
+const kyselyTSPath = join(__dirname, '../src/kysely.ts')
 
 const sourceCode = readFileSync(kyselyTSPath, 'utf8')
 

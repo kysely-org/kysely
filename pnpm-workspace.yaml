@@ -1,5 +1,5 @@
 packages:
-  - './scripts/remove-global-augmentations'
+  - './scripts'
   - './site'
   - './test/cloudflare-workers'
   - './test/ts-benchmarks'

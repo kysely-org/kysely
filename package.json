@@ -81,7 +81,7 @@
     "script:align-versions": "node --experimental-strip-types scripts/align-versions.mts",
     "script:generate-site-examples": "node scripts/generate-site-examples.mts",
     "script:override-tsconfig-target": "node --experimental-strip-types scripts/override-tsconfig-target.mts",
-    "script:remove-global-augmentations": "node --experimental-strip-types scripts/remove-global-augmentations/index.mts",
+    "script:remove-global-augmentations": "node --experimental-strip-types scripts/remove-global-augmentations.mts",
     "prepublishOnly": "pnpm run build && pnpm run test:exports",
     "version": "pnpm run script:align-versions && git add ."
   },

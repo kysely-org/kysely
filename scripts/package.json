@@ -1,5 +1,5 @@
 {
-  "name": "kysely-remove-global-augmentations",
+  "name": "kysely-scripts",
   "type": "module",
   "private": true,
   "devDependencies": {
