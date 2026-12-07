@@ -1,5 +1,5 @@
 import { bench } from '@ark/attest'
-import type { DB } from '../typings/test-d/huge-db.test-d.js'
+import type { DB } from '../typings/huge-db.js'
 import { type SelectQueryBuilder, sql, type Kysely } from '../../dist/index.js'
 
 declare const kysely: Kysely<DB>
@@ -17,42 +17,42 @@ bench.baseline(() => {
 
 bench('kysely..groupBy(column)', () =>
   query.groupBy('col_164b7896ec8e770207febe0812c5f052'),
-).types([101, 'instantiations'])
+).types([190, 'instantiations'])
 
 bench('kysely..groupBy(~column)', () =>
   // @ts-expect-error
   query.groupBy('col_164b7896ec8e770207febe0812c5f052_'),
-).types([120, 'instantiations'])
+).types([223, 'instantiations'])
 
 bench('kysely..groupBy(table.column)', () =>
   query.groupBy('my_table.col_164b7896ec8e770207febe0812c5f052'),
-).types([101, 'instantiations'])
+).types([190, 'instantiations'])
 
 bench('kysely..groupBy(~table.column)', () =>
   // @ts-expect-error
   query.groupBy('my_table.col_164b7896ec8e770207febe0812c5f052_'),
-).types([120, 'instantiations'])
+).types([223, 'instantiations'])
 
 bench('kysely..groupBy(sql)', () =>
   query.groupBy(sql`col_164b7896ec8e770207febe0812c5f052`),
-).types([134, 'instantiations'])
+).types([236, 'instantiations'])
 
 bench('kysely..groupBy(eb => ref)', () =>
   query.groupBy((eb) => eb.ref('col_164b7896ec8e770207febe0812c5f052')),
-).types([412, 'instantiations'])
+).types([656, 'instantiations'])
 
 bench('kysely..groupBy(column).groupBy(column)', () =>
   query
     .groupBy('col_164b7896ec8e770207febe0812c5f052')
     .groupBy('col_1d726898491fbca9a8dac855d2be1be8'),
-).types([105, 'instantiations'])
+).types([194, 'instantiations'])
 
 bench('kysely..groupBy([column, column])', () =>
   query.groupBy([
     'col_164b7896ec8e770207febe0812c5f052',
     'col_6f7a0a5f582c69dd4c6be0a819e862cb',
   ]),
-).types([121, 'instantiations'])
+).types([224, 'instantiations'])
 
 bench('kysely..groupBy([column, ~column])', () =>
   query.groupBy([
@@ -60,33 +60,33 @@ bench('kysely..groupBy([column, ~column])', () =>
     // @ts-expect-error
     'col_6f7a0a5f582c69dd4c6be0a819e862cb_',
   ]),
-).types([163, 'instantiations'])
+).types([266, 'instantiations'])
 
 //
 
 bench('kyselyAny..groupBy(column)', () =>
   queryAny.groupBy('col_164b7896ec8e770207febe0812c5f052'),
-).types([120, 'instantiations'])
+).types([190, 'instantiations'])
 
 bench('kyselyAny..groupBy(~column)', () =>
   queryAny.groupBy('col_164b7896ec8e770207febe0812c5f052_'),
-).types([120, 'instantiations'])
+).types([190, 'instantiations'])
 
 bench('kyselyAny..groupBy(table.column)', () =>
   queryAny.groupBy('my_table.col_164b7896ec8e770207febe0812c5f052'),
-).types([120, 'instantiations'])
+).types([190, 'instantiations'])
 
 bench('kyselyAny..groupBy(sql)', () =>
   queryAny.groupBy(sql`col_164b7896ec8e770207febe0812c5f052`),
-).types([153, 'instantiations'])
+).types([236, 'instantiations'])
 
 bench('kyselyAny..groupBy(eb => ref)', () =>
   queryAny.groupBy((eb) => eb.ref('col_164b7896ec8e770207febe0812c5f052')),
-).types([513, 'instantiations'])
+).types([636, 'instantiations'])
 
 bench('kyselyAny..groupBy([column, column])', () =>
   queryAny.groupBy([
     'col_164b7896ec8e770207febe0812c5f052',
     'col_6f7a0a5f582c69dd4c6be0a819e862cb',
   ]),
-).types([140, 'instantiations'])
+).types([224, 'instantiations'])

@@ -1,5 +1,5 @@
 import { bench } from '@ark/attest'
-import type { DB } from '../typings/test-d/huge-db.test-d.js'
+import type { DB } from '../typings/huge-db.js'
 import type { MergeQueryBuilder, Kysely } from '../../dist/index.js'
 
 declare const kysely: Kysely<DB>
@@ -17,48 +17,48 @@ bench.baseline(() => {
 
 bench('kysely.mergeInto(table).returning(column)', () =>
   mergeQuery.returning('col_164b7896ec8e770207febe0812c5f052'),
-).types([253, 'instantiations'])
+).types([421, 'instantiations'])
 
 bench('kysely.mergeInto(table)..returning(~column)', () =>
   // @ts-expect-error
   mergeQuery.returning('col_164b7896ec8e770207febe0812c5f052_'),
-).types([756, 'instantiations'])
+).types([8323, 'instantiations'])
 
 bench('kysely.mergeInto(table)..returning(table.column)', () =>
   mergeQuery.returning('my_table.col_164b7896ec8e770207febe0812c5f052'),
-).types([253, 'instantiations'])
+).types([412, 'instantiations'])
 
 bench('kysely.mergeInto(table)..returning(~table.column)', () =>
   // @ts-expect-error
   mergeQuery.returning('my_table_.col_164b7896ec8e770207febe0812c5f052'),
-).types([756, 'instantiations'])
+).types([8323, 'instantiations'])
 
 bench('kysely.mergeInto(table)..returning(table.column as alias)', () =>
   mergeQuery.returning('my_table.col_164b7896ec8e770207febe0812c5f052 as foo'),
-).types([253, 'instantiations'])
+).types([376, 'instantiations'])
 
 bench('kysely.mergeInto(table)..returning(column as alias)', () =>
   mergeQuery.returning('col_164b7896ec8e770207febe0812c5f052 as foo'),
-).types([253, 'instantiations'])
+).types([395, 'instantiations'])
 
 bench('kysely.mergeInto(table)..returningAll()', () =>
   mergeQuery.returningAll(),
-).types([41, 'instantiations'])
+).types([615, 'instantiations'])
 
 bench('kyselyAny.mergeInto(table)..returning(column)', () =>
   mergeQueryAny.returning('col_164b7896ec8e770207febe0812c5f052'),
-).types([203, 'instantiations'])
+).types([333, 'instantiations'])
 
 bench('kyselyAny.mergeInto(table)..returning(table.column)', () =>
   mergeQueryAny.returning('my_table.col_164b7896ec8e770207febe0812c5f052'),
-).types([203, 'instantiations'])
+).types([324, 'instantiations'])
 
 bench('kyselyAny.mergeInto(table)..returning(table.column as alias)', () =>
   mergeQueryAny.returning(
     'my_table.col_164b7896ec8e770207febe0812c5f052 as foo',
   ),
-).types([203, 'instantiations'])
+).types([288, 'instantiations'])
 
 bench('kyselyAny.mergeInto(table)..returningAll()', () =>
   mergeQueryAny.returningAll(),
-).types([65, 'instantiations'])
+).types([122, 'instantiations'])

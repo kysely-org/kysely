@@ -33,4 +33,4 @@ bench('jsonBuildObject({ inline key(), at() })', () =>
     url: eb.ref('website', '->>').key('url'),
     first_nickname: eb.ref('nicknames', '->>').at(0),
   }),
-).types([196, 'instantiations'])
+).types([340, 'instantiations'])

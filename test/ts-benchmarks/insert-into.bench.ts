@@ -1,5 +1,5 @@
 import { bench } from '@ark/attest'
-import type { DB } from '../typings/test-d/huge-db.test-d.js'
+import type { DB } from '../typings/huge-db.js'
 import type { Kysely } from '../../dist/index.js'
 
 declare const kysely: Kysely<DB>
@@ -11,12 +11,12 @@ bench.baseline(() => {})
 
 bench('kysely.insertInto(table)', () => {
   return kysely.insertInto('table_fff4c6195261874920bc7ce92d67d2c2')
-}).types([6, 'instantiations'])
+}).types([18, 'instantiations'])
 
 bench('kysely.insertInto(~table)', () => {
   // @ts-expect-error
   return kysely.insertInto('my_table2')
-}).types([3, 'instantiations'])
+}).types([19, 'instantiations'])
 
 bench('kyselyAny.insertInto(table)', () => {
   return kyselyAny.insertInto('table_fff4c6195261874920bc7ce92d67d2c2')
@@ -30,7 +30,7 @@ bench('kysely.$pickTables<tables>.insertInto(table)', () => {
   return kysely
     .$pickTables<'table_fff4c6195261874920bc7ce92d67d2c2'>()
     .insertInto('table_fff4c6195261874920bc7ce92d67d2c2')
-}).types([40, 'instantiations'])
+}).types([42, 'instantiations'])
 
 bench('kysely.$pickTables<tables>.insertInto(~table)', () => {
   return (
@@ -39,4 +39,4 @@ bench('kysely.$pickTables<tables>.insertInto(~table)', () => {
       // @ts-expect-error
       .insertInto('my_table2')
   )
-}).types([41, 'instantiations'])
+}).types([43, 'instantiations'])

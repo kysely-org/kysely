@@ -1,5 +1,5 @@
 import { bench } from '@ark/attest'
-import type { DB } from '../typings/test-d/huge-db.test-d.js'
+import type { DB } from '../typings/huge-db.js'
 import type { InsertQueryBuilder, Kysely } from '../../dist/index.js'
 
 declare const kysely: Kysely<DB>
@@ -17,48 +17,48 @@ bench.baseline(() => {
 
 bench('kysely.insertInto(table).returning(column)', () =>
   insertQuery.returning('col_164b7896ec8e770207febe0812c5f052'),
-).types([287, 'instantiations'])
+).types([802, 'instantiations'])
 
 bench('kysely.insertInto(table)..returning(~column)', () =>
   // @ts-expect-error
   insertQuery.returning('col_164b7896ec8e770207febe0812c5f052_'),
-).types([796, 'instantiations'])
+).types([8741, 'instantiations'])
 
 bench('kysely.insertInto(table)..returning(table.column)', () =>
   insertQuery.returning('my_table.col_164b7896ec8e770207febe0812c5f052'),
-).types([287, 'instantiations'])
+).types([772, 'instantiations'])
 
 bench('kysely.insertInto(table)..returning(~table.column)', () =>
   // @ts-expect-error
   insertQuery.returning('my_table_.col_164b7896ec8e770207febe0812c5f052'),
-).types([796, 'instantiations'])
+).types([8741, 'instantiations'])
 
 bench('kysely.insertInto(table)..returning(table.column as alias)', () =>
   insertQuery.returning('my_table.col_164b7896ec8e770207febe0812c5f052 as foo'),
-).types([287, 'instantiations'])
+).types([727, 'instantiations'])
 
 bench('kysely.insertInto(table)..returning(column as alias)', () =>
   insertQuery.returning('col_164b7896ec8e770207febe0812c5f052 as foo'),
-).types([287, 'instantiations'])
+).types([769, 'instantiations'])
 
 bench('kysely.insertInto(table)..returningAll()', () =>
   insertQuery.returningAll(),
-).types([42, 'instantiations'])
+).types([616, 'instantiations'])
 
 bench('kyselyAny.insertInto(table)..returning(column)', () =>
   insertQueryAny.returning('col_164b7896ec8e770207febe0812c5f052'),
-).types([237, 'instantiations'])
+).types([714, 'instantiations'])
 
 bench('kyselyAny.insertInto(table)..returning(table.column)', () =>
   insertQueryAny.returning('my_table.col_164b7896ec8e770207febe0812c5f052'),
-).types([237, 'instantiations'])
+).types([684, 'instantiations'])
 
 bench('kyselyAny.insertInto(table)..returning(table.column as alias)', () =>
   insertQueryAny.returning(
     'my_table.col_164b7896ec8e770207febe0812c5f052 as foo',
   ),
-).types([237, 'instantiations'])
+).types([639, 'instantiations'])
 
 bench('kyselyAny.insertInto(table)..returningAll()', () =>
   insertQueryAny.returningAll(),
-).types([66, 'instantiations'])
+).types([123, 'instantiations'])

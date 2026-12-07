@@ -112,12 +112,7 @@ function parseBlocks(input: string): BenchmarkBlock[] {
       const baseline = parseFloat(baselineString)
       const result = parseFloat(resultString)
 
-      const delta =
-        result === baseline
-          ? 0
-          : baseline === 0
-            ? Infinity
-            : (result / baseline - 1) * 100
+      const delta = baseline === 0 ? Infinity : (result / baseline - 1) * 100
 
       return {
         delta,
