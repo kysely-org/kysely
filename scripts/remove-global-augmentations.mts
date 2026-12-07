@@ -5,7 +5,8 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'pathe'
-import ts from 'typescript-6'
+import { isIdentifier, isModuleDeclaration } from 'typescript/ast'
+import { API } from 'typescript/sync'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 
@@ -13,33 +14,21 @@ const kyselyTSPath = join(__dirname, '../src/kysely.ts')
 
 const sourceCode = readFileSync(kyselyTSPath, 'utf8')
 
-const sourceFile = ts.createSourceFile(
-  kyselyTSPath,
-  sourceCode,
-  ts.ScriptTarget.Latest,
-  true,
+using api = new API()
+
+using retained = api.createSourceFile(kyselyTSPath, sourceCode)
+
+const globalAugmentations = retained.sourceFile.statements.filter(
+  (statement) =>
+    isModuleDeclaration(statement) &&
+    isIdentifier(statement.name) &&
+    statement.name.text === 'global',
 )
 
-const printer = ts.createPrinter({ newLine: ts.NewLineKind.LineFeed })
+let result = sourceCode
 
-const nodesToRemove = new Set<ts.Node>()
-
-function visit(node: ts.Node) {
-  if (ts.isModuleDeclaration(node) && node.name.text === 'global') {
-    return nodesToRemove.add(node)
-  }
-
-  ts.forEachChild(node, visit)
+for (const { pos, end } of globalAugmentations.toReversed()) {
+  result = result.slice(0, pos) + result.slice(end)
 }
-
-visit(sourceFile)
-
-const newStatements = sourceFile.statements.filter(
-  (stmt) => !nodesToRemove.has(stmt),
-)
-
-const newSourceFile = ts.factory.updateSourceFile(sourceFile, newStatements)
-
-const result = printer.printFile(newSourceFile)
 
 writeFileSync(kyselyTSPath, result, 'utf8')

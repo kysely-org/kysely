@@ -1,5 +1,5 @@
 import { bench } from '@ark/attest'
-import type { DB } from '../typings/test-d/huge-db.test-d.js'
+import type { DB } from '../typings/huge-db.js'
 import { type SelectQueryBuilder, sql, type Kysely } from '../../dist/index.js'
 
 declare const kysely: Kysely<DB>
@@ -39,7 +39,7 @@ bench('kysely..groupBy(sql)', () =>
 
 bench('kysely..groupBy(eb => ref)', () =>
   query.groupBy((eb) => eb.ref('col_164b7896ec8e770207febe0812c5f052')),
-).types([657, 'instantiations'])
+).types([656, 'instantiations'])
 
 bench('kysely..groupBy(column).groupBy(column)', () =>
   query
@@ -52,7 +52,7 @@ bench('kysely..groupBy([column, column])', () =>
     'col_164b7896ec8e770207febe0812c5f052',
     'col_6f7a0a5f582c69dd4c6be0a819e862cb',
   ]),
-).types([225, 'instantiations'])
+).types([224, 'instantiations'])
 
 bench('kysely..groupBy([column, ~column])', () =>
   query.groupBy([
@@ -60,7 +60,7 @@ bench('kysely..groupBy([column, ~column])', () =>
     // @ts-expect-error
     'col_6f7a0a5f582c69dd4c6be0a819e862cb_',
   ]),
-).types([267, 'instantiations'])
+).types([266, 'instantiations'])
 
 //
 
@@ -82,11 +82,11 @@ bench('kyselyAny..groupBy(sql)', () =>
 
 bench('kyselyAny..groupBy(eb => ref)', () =>
   queryAny.groupBy((eb) => eb.ref('col_164b7896ec8e770207febe0812c5f052')),
-).types([637, 'instantiations'])
+).types([636, 'instantiations'])
 
 bench('kyselyAny..groupBy([column, column])', () =>
   queryAny.groupBy([
     'col_164b7896ec8e770207febe0812c5f052',
     'col_6f7a0a5f582c69dd4c6be0a819e862cb',
   ]),
-).types([225, 'instantiations'])
+).types([224, 'instantiations'])

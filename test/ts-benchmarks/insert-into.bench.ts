@@ -1,5 +1,5 @@
 import { bench } from '@ark/attest'
-import type { DB } from '../typings/test-d/huge-db.test-d.js'
+import type { DB } from '../typings/huge-db.js'
 import type { Kysely } from '../../dist/index.js'
 
 declare const kysely: Kysely<DB>

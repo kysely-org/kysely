@@ -1,5 +1,5 @@
 import { bench } from '@ark/attest'
-import type { DB } from '../typings/test-d/huge-db.test-d.js'
+import type { DB } from '../typings/huge-db.js'
 import type { Kysely, UpdateQueryBuilder } from '../../dist/index.js'
 
 declare const kysely: Kysely<DB>
@@ -17,48 +17,48 @@ bench.baseline(() => {
 
 bench('kysely.updateTable(table).returning(column)', () =>
   updateQuery.returning('col_164b7896ec8e770207febe0812c5f052'),
-).types([355, 'instantiations'])
+).types([850, 'instantiations'])
 
 bench('kysely.updateTable(table)..returning(~column)', () =>
   // @ts-expect-error
   updateQuery.returning('col_164b7896ec8e770207febe0812c5f052_'),
-).types([7119, 'instantiations'])
+).types([8788, 'instantiations'])
 
 bench('kysely.updateTable(table)..returning(table.column)', () =>
   updateQuery.returning('my_table.col_164b7896ec8e770207febe0812c5f052'),
-).types([355, 'instantiations'])
+).types([820, 'instantiations'])
 
 bench('kysely.updateTable(table)..returning(~table.column)', () =>
   // @ts-expect-error
   updateQuery.returning('my_table_.col_164b7896ec8e770207febe0812c5f052'),
-).types([7119, 'instantiations'])
+).types([8788, 'instantiations'])
 
 bench('kysely.updateTable(table)..returning(table.column as alias)', () =>
   updateQuery.returning('my_table.col_164b7896ec8e770207febe0812c5f052 as foo'),
-).types([355, 'instantiations'])
+).types([775, 'instantiations'])
 
 bench('kysely.updateTable(table)..returning(column as alias)', () =>
   updateQuery.returning('col_164b7896ec8e770207febe0812c5f052 as foo'),
-).types([355, 'instantiations'])
+).types([817, 'instantiations'])
 
 bench('kysely.updateTable(table)..returningAll()', () =>
   updateQuery.returningAll(),
-).types([131, 'instantiations'])
+).types([662, 'instantiations'])
 
 bench('kyselyAny.updateTable(table)..returning(column)', () =>
   updateQueryAny.returning('col_164b7896ec8e770207febe0812c5f052'),
-).types([289, 'instantiations'])
+).types([762, 'instantiations'])
 
 bench('kyselyAny.updateTable(table)..returning(table.column)', () =>
   updateQueryAny.returning('my_table.col_164b7896ec8e770207febe0812c5f052'),
-).types([289, 'instantiations'])
+).types([732, 'instantiations'])
 
 bench('kyselyAny.updateTable(table)..returning(table.column as alias)', () =>
   updateQueryAny.returning(
     'my_table.col_164b7896ec8e770207febe0812c5f052 as foo',
   ),
-).types([289, 'instantiations'])
+).types([687, 'instantiations'])
 
 bench('kyselyAny.updateTable(table)..returningAll()', () =>
   updateQueryAny.returningAll(),
-).types([131, 'instantiations'])
+).types([169, 'instantiations'])

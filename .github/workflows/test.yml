@@ -253,6 +253,8 @@ jobs:
             tsd-version: ''
           - typescript-version: ~7.0.0
             tsd-version: ''
+          - typescript-version: rc
+            tsd-version: ''
 
     steps:
       - name: harden runner

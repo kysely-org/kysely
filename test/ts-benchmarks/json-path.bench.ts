@@ -15,7 +15,7 @@ bench.baseline(() => {
 })
 
 bench('eb.ref(->>).key()', () => eb.ref('website', '->>').key('url')).types([
-  57,
+  65,
   'instantiations',
 ])
 
@@ -26,11 +26,11 @@ bench('eb.ref(->>).at()', () => eb.ref('nicknames', '->>').at(0)).types([
 
 bench('eb.ref(->).key().at().key()', () =>
   eb.ref('profile', '->').key('addresses').at(0).key('city'),
-).types([158, 'instantiations'])
+).types([166, 'instantiations'])
 
 bench('jsonBuildObject({ inline key(), at() })', () =>
   jsonBuildObject({
     url: eb.ref('website', '->>').key('url'),
     first_nickname: eb.ref('nicknames', '->>').at(0),
   }),
-).types([188, 'instantiations'])
+).types([340, 'instantiations'])

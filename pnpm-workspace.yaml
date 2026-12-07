@@ -1,4 +1,5 @@
 packages:
+  - './scripts'
   - './site'
   - './test/cloudflare-workers'
   - './test/ts-benchmarks'
