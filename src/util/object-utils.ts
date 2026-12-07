@@ -86,6 +86,8 @@ export function isPlainObject(obj: unknown): obj is Record<string, unknown> {
  * created. Objects created before the call stay frozen. It affects every
  * consumer of this copy of Kysely in the process, including other libraries.
  * It cannot be undone.
+ *
+ * @deprecated we do not recommend doing this, and are not accountable for any issues it causes.
  */
 export function dangerouslySkipFreeze(): void {
   freezeImpl = (obj) => obj
