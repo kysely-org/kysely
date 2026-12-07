@@ -203,5 +203,32 @@ for (const dialect of DIALECTS) {
 
       await query.execute()
     })
+
+    it('distance operator <->', () => {
+      const query = ctx.db
+        .selectFrom('pet')
+        .select((eb) => eb('name', '<->', 'Doggo').as('distance'))
+        .where((eb) => eb(eb('name', '<->', 'Doggo'), '<', 0.5))
+        .orderBy('distance')
+
+      testSql(query, dialect, {
+        postgres: {
+          sql: 'select "name" <-> $1 as "distance" from "pet" where "name" <-> $2 < $3 order by "distance"',
+          parameters: ['Doggo', 'Doggo', 0.5],
+        },
+        mysql: {
+          sql: 'select `name` <-> ? as `distance` from `pet` where `name` <-> ? < ? order by `distance`',
+          parameters: ['Doggo', 'Doggo', 0.5],
+        },
+        mssql: {
+          sql: 'select "name" <-> @1 as "distance" from "pet" where "name" <-> @2 < @3 order by "distance"',
+          parameters: ['Doggo', 'Doggo', 0.5],
+        },
+        sqlite: {
+          sql: 'select "name" <-> ? as "distance" from "pet" where "name" <-> ? < ? order by "distance"',
+          parameters: ['Doggo', 'Doggo', 0.5],
+        },
+      })
+    })
   })
 }

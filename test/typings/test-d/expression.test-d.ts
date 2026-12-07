@@ -40,6 +40,19 @@ async function testExpressionBuilder(
   // Binary expression
   expectAssignable<Expression<number>>(eb('age', '+', 1))
   expectAssignable<Expression<SqlBool>>(eb('age', '=', 1))
+  expectAssignable<Expression<unknown>>(eb('first_name', '<->', 'Jennifer'))
+  expectNotAssignable<Expression<SqlBool>>(eb('first_name', '<->', 'Jennifer'))
+  expectNotAssignable<Expression<string>>(eb('first_name', '<->', 'Jennifer'))
+  expectNotAssignable<Expression<number>>(eb('first_name', '<->', 'Jennifer'))
+  expectAssignable<Expression<SqlBool>>(
+    eb(eb('first_name', '<->', 'Jennifer'), '<', 0.5),
+  )
+  expectAssignable<Expression<unknown>>(
+    eb.parens('first_name', '<->', 'Jennifer'),
+  )
+  expectNotAssignable<Expression<SqlBool>>(
+    eb.parens('first_name', '<->', 'Jennifer'),
+  )
   expectAssignable<Expression<SqlBool>>(eb('age', sql`OP`, 1))
   expectAssignable<Expression<SqlBool>>(eb('age', sql<SqlBool>`OP`, 1))
   expectAssignable<Expression<number>>(eb('age', sql<number>`OP`, 1))

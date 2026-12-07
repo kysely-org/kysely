@@ -36,7 +36,6 @@ export type ComparisonOperator =
   | '@@'
   | '@@@'
   | '!!'
-  | '<->'
   | 'regexp'
   | 'is distinct from'
   | 'is not distinct from'
@@ -78,7 +77,6 @@ const COMPARISON_OPERATORS_DICTIONARY: Readonly<
   '@@': true,
   '@@@': true,
   '!!': true,
-  '<->': true,
   regexp: true,
   'is distinct from': true,
   'is not distinct from': true,
@@ -132,13 +130,15 @@ export const JSON_OPERATORS: readonly JSONOperator[] = Object.keys(
   JSON_OPERATORS_DICTIONARY,
 ) as never
 
-export type BinaryOperator = ComparisonOperator | ArithmeticOperator | '||'
+export type BinaryOperator =
+  ComparisonOperator | ArithmeticOperator | '||' | '<->'
 
 const BINARY_OPERATORS_DICTIONARY: Readonly<Record<BinaryOperator, true>> =
   freeze({
     ...COMPARISON_OPERATORS_DICTIONARY,
     ...ARITHMETIC_OPERATORS_DICTIONARY,
     '||': true,
+    '<->': true,
   })
 
 /**

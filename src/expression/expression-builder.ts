@@ -182,11 +182,13 @@ export interface ExpressionBuilder<DB, TB extends keyof DB> {
     TB,
     OP extends ComparisonOperator
       ? SqlBool
-      : OP extends Expression<infer T>
-        ? unknown extends T
-          ? SqlBool
-          : T
-        : ExtractTypeFromReferenceExpression<DB, TB, RE>
+      : OP extends '<->'
+        ? unknown
+        : OP extends Expression<infer T>
+          ? unknown extends T
+            ? SqlBool
+            : T
+          : ExtractTypeFromReferenceExpression<DB, TB, RE>
   >
 
   /**
@@ -1109,7 +1111,9 @@ export interface ExpressionBuilder<DB, TB extends keyof DB> {
     TB,
     OP extends ComparisonOperator
       ? SqlBool
-      : ExtractTypeFromReferenceExpression<DB, TB, RE>
+      : OP extends '<->'
+        ? unknown
+        : ExtractTypeFromReferenceExpression<DB, TB, RE>
   >
 
   parens<T>(expr: Expression<T>): ExpressionWrapper<DB, TB, T>
@@ -1160,11 +1164,13 @@ export function createExpressionBuilder<DB, TB extends keyof DB>(
     TB,
     OP extends ComparisonOperator
       ? SqlBool
-      : OP extends Expression<infer T>
-        ? unknown extends T
-          ? SqlBool
-          : T
-        : ExtractTypeFromReferenceExpression<DB, TB, RE>
+      : OP extends '<->'
+        ? unknown
+        : OP extends Expression<infer T>
+          ? unknown extends T
+            ? SqlBool
+            : T
+          : ExtractTypeFromReferenceExpression<DB, TB, RE>
   > {
     return new ExpressionWrapper(parseValueBinaryOperation(lhs, op, rhs))
   }
