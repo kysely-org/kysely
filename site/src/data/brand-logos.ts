@@ -393,6 +393,14 @@ export const brandLogos: Record<string, BrandLogo> = {
     viewBox: '0 0 156 48',
     id: 'roost-coop',
   },
+  // sendou.ink's app icon (static-assets img/app-icon.png): the "S ink"
+  // mark from its SiteLogoMark, outlined from the site's own Lexend at
+  // weight 600 with the same 0.875em/0.75em sizes and quarter-em offsets.
+  'sendou.ink': {
+    label: 'sendou.ink',
+    viewBox: '0 0 167.29 112.47',
+    id: 'sendou-ink',
+  },
   'Sesame Care': {
     label: 'Sesame Care',
     viewBox: '0 0 1556 502',
