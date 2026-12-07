@@ -425,6 +425,7 @@ const LOGO_WITH_NAME = new Set([
   'Remnawave',
   'Replicas',
   'Robotics Plus',
+  'sendou.ink',
   'StudioCMS',
   'Supabase Lite',
   'Tamery',

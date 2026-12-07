@@ -585,6 +585,17 @@
     "provenAt": "2026-11-05"
   },
   {
+    "name": "sendou.ink",
+    "repo": "sendou-ink/sendou.ink",
+    "path": "app/features/tournament/TournamentRepository.server.ts",
+    "sha": "bac29193297055400a6b25fa442a16d1335a1321",
+    "href": "https://github.com/sendou-ink/sendou.ink/blob/bac29193297055400a6b25fa442a16d1335a1321/app/features/tournament/TournamentRepository.server.ts",
+    "group": "production",
+    "provenAt": "2026-12-07",
+    "hiddenReason": "Kept for downstream testing (a 2,100-line tournament repository with ~60 selectFroms, ~40 inner joins, jsonArrayFrom/jsonObjectFrom, onConflict upserts, and transactions over node:sqlite through a custom dialect); sendou.ink is a community-run Splatoon competitive hub maintained mostly by one developer, so it doesn't carry adoption weight on the wall.",
+    "hidden": true
+  },
+  {
     "name": "Sesame Care",
     "href": "https://github.com/kysely-org/kysely/issues/320#issuecomment-1993016822",
     "group": "production",
