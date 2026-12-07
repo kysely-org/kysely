@@ -37,7 +37,7 @@ type LooseAliasedTable = `${string} as ${string}`
 export type ValidTableExpression<DB, TE> = [TE] extends [LooseAliasedTable]
   ? ValidAliasedTables<DB, TE, TE>
   : [TE] extends [ReadonlyArray<any>]
-    ? ValidAliasedTables<DB, TE, ArrayElement<TE>>
+    ? ValidAliasedTables<DB, TE, TE[number]>
     : TE
 
 type ValidAliasedTables<DB, TE, A> = [A] extends [`${infer T} as ${string}`]
@@ -49,8 +49,6 @@ type ValidAliasedTables<DB, TE, A> = [A] extends [`${infer T} as ${string}`]
 type ValidAliasedTable<DB, T> =
   | `${T & keyof DB & string} as ${string}`
   | KyselyTypeError<`table '${T & string}' does not exist`>
-
-type ArrayElement<T> = T extends ReadonlyArray<infer E> ? E : never
 
 export type AnyTable<DB> = keyof DB & string
 

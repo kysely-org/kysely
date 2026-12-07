@@ -11,20 +11,20 @@ bench.baseline(() => {})
 
 bench('kysely.mergeInto(table)', () => {
   return kysely.mergeInto('table_fff4c6195261874920bc7ce92d67d2c2')
-}).types([313, 'instantiations'])
+}).types([292, 'instantiations'])
 
 bench('kysely.mergeInto(~table)', () => {
   // @ts-expect-error
   return kysely.mergeInto('my_table2')
-}).types([302, 'instantiations'])
+}).types([281, 'instantiations'])
 
 bench('kysely.mergeInto(table as alias)', () => {
   return kysely.mergeInto('my_table as mt')
-}).types([368, 'instantiations'])
+}).types([347, 'instantiations'])
 
 bench('kysely.mergeInto(table as table)', () => {
   return kysely.mergeInto('my_table as table_fff4c6195261874920bc7ce92d67d2c2')
-}).types([368, 'instantiations'])
+}).types([347, 'instantiations'])
 
 bench('kysely.mergeInto(table as alias).using(table)', () => {
   return kysely
@@ -34,7 +34,7 @@ bench('kysely.mergeInto(table as alias).using(table)', () => {
       'my_table.col_1d726898491fbca9a8dac855d2be1be8',
       'mt.col_1d726898491fbca9a8dac855d2be1be8',
     )
-}).types([5052, 'instantiations'])
+}).types([5022, 'instantiations'])
 
 bench('kysely.mergeInto(table as table).using(table)', () => {
   return kysely
@@ -44,7 +44,7 @@ bench('kysely.mergeInto(table as table).using(table)', () => {
       'my_table.col_1d726898491fbca9a8dac855d2be1be8',
       'table_fff4c6195261874920bc7ce92d67d2c2.col_1d726898491fbca9a8dac855d2be1be8',
     )
-}).types([5038, 'instantiations'])
+}).types([5008, 'instantiations'])
 
 bench(
   'kysely.mergeInto(table as alias).using(table as alias).whenMatchedAnd(alias.column)',
@@ -58,7 +58,7 @@ bench(
       )
       .whenMatchedAnd('mt2.col_1d726898491fbca9a8dac855d2be1be8', '=', 1)
   },
-).types([8341, 'instantiations'])
+).types([8311, 'instantiations'])
 
 bench(
   'kysely.mergeInto(table as alias).using(table as table).whenMatchedAnd(table.column)',
@@ -76,13 +76,13 @@ bench(
         1,
       )
   },
-).types([8341, 'instantiations'])
+).types([8311, 'instantiations'])
 
 bench('kysely.$pickTables<tables>.mergeInto(table)', () => {
   return kysely
     .$pickTables<'table_fff4c6195261874920bc7ce92d67d2c2'>()
     .mergeInto('table_fff4c6195261874920bc7ce92d67d2c2')
-}).types([331, 'instantiations'])
+}).types([310, 'instantiations'])
 
 bench('kysely.$pickTables<tables>.mergeInto(~table)', () => {
   return (
@@ -91,16 +91,16 @@ bench('kysely.$pickTables<tables>.mergeInto(~table)', () => {
       // @ts-expect-error
       .mergeInto('my_table2')
   )
-}).types([326, 'instantiations'])
+}).types([305, 'instantiations'])
 
 bench('kyselyAny.mergeInto(table)', () => {
   return kyselyAny.mergeInto('table_fff4c6195261874920bc7ce92d67d2c2')
-}).types([311, 'instantiations'])
+}).types([290, 'instantiations'])
 
 bench('kyselyAny.mergeInto(~table)', () => {
   return kyselyAny.mergeInto('my_table2')
-}).types([311, 'instantiations'])
+}).types([290, 'instantiations'])
 
 bench('kyselyAny.mergeInto(table as alias)', () => {
   return kyselyAny.mergeInto('my_table as mt')
-}).types([341, 'instantiations'])
+}).types([320, 'instantiations'])

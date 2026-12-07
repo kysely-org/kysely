@@ -11,7 +11,7 @@ bench.baseline(() => {})
 
 bench('kysely.with(cte, qc => qc.selectFrom(table))', () => {
   return kysely.with('cte', (qc) => qc.selectFrom('my_table').selectAll())
-}).types([1959, 'instantiations'])
+}).types([1938, 'instantiations'])
 
 bench('kysely.with(cte, qc => qc.insertInto(table))', () => {
   return kysely.with('cte', (qc) => qc.insertInto('my_table').returningAll())
@@ -19,15 +19,15 @@ bench('kysely.with(cte, qc => qc.insertInto(table))', () => {
 
 bench('kysely.with(cte, qc => qc.updateTable(table))', () => {
   return kysely.with('cte', (qc) => qc.updateTable('my_table').returningAll())
-}).types([16166, 'instantiations'])
+}).types([16145, 'instantiations'])
 
 bench('kysely.with(cte, qc => qc.deleteFrom(table))', () => {
   return kysely.with('cte', (qc) => qc.deleteFrom('my_table').returningAll())
-}).types([10378, 'instantiations'])
+}).types([10357, 'instantiations'])
 
 bench('kyselyAny.with(cte, qc => qc.selectFrom(table))', () => {
   return kyselyAny.with('cte', (qc) => qc.selectFrom('my_table').selectAll())
-}).types([807, 'instantiations'])
+}).types([786, 'instantiations'])
 
 bench('kyselyAny.with(cte, qc => qc.insertInto(table))', () => {
   return kyselyAny.with('cte', (qc) => qc.insertInto('my_table').returningAll())
@@ -37,15 +37,15 @@ bench('kyselyAny.with(cte, qc => qc.updateTable(table))', () => {
   return kyselyAny.with('cte', (qc) =>
     qc.updateTable('my_table').returningAll(),
   )
-}).types([15418, 'instantiations'])
+}).types([15397, 'instantiations'])
 
 bench('kyselyAny.with(cte, qc => qc.deleteFrom(table))', () => {
   return kyselyAny.with('cte', (qc) => qc.deleteFrom('my_table').returningAll())
-}).types([9321, 'instantiations'])
+}).types([9300, 'instantiations'])
 
 bench('kysely.with(cte, () => selectQuery)', () => {
   return kysely.with('cte', () => kysely.selectFrom('my_table').selectAll())
-}).types([1423, 'instantiations'])
+}).types([1402, 'instantiations'])
 
 bench('kysely.with(cte, () => insertQuery)', () => {
   return kysely.with('cte', () => kysely.insertInto('my_table').returningAll())
@@ -53,17 +53,17 @@ bench('kysely.with(cte, () => insertQuery)', () => {
 
 bench('kysely.with(cte, () => updateQuery)', () => {
   return kysely.with('cte', () => kysely.updateTable('my_table').returningAll())
-}).types([15914, 'instantiations'])
+}).types([15893, 'instantiations'])
 
 bench('kysely.with(cte, () => deleteQuery)', () => {
   return kysely.with('cte', () => kysely.deleteFrom('my_table').returningAll())
-}).types([9877, 'instantiations'])
+}).types([9856, 'instantiations'])
 
 bench('kyselyAny.with(cte, () => selectQuery)', () => {
   return kyselyAny.with('cte', () =>
     kyselyAny.selectFrom('my_table').selectAll(),
   )
-}).types([795, 'instantiations'])
+}).types([774, 'instantiations'])
 
 bench('kyselyAny.with(cte, () => insertQuery)', () => {
   return kyselyAny.with('cte', () =>
@@ -75,17 +75,17 @@ bench('kyselyAny.with(cte, () => updateQuery)', () => {
   return kyselyAny.with('cte', () =>
     kyselyAny.updateTable('my_table').returningAll(),
   )
-}).types([15406, 'instantiations'])
+}).types([15385, 'instantiations'])
 
 bench('kyselyAny.with(cte, () => deleteQuery)', () => {
   return kyselyAny.with('cte', () =>
     kyselyAny.deleteFrom('my_table').returningAll(),
   )
-}).types([9309, 'instantiations'])
+}).types([9288, 'instantiations'])
 
 bench('kysely.with(cte, selectQuery)', () => {
   return kysely.with('cte', kysely.selectFrom('my_table').selectAll())
-}).types([1655, 'instantiations'])
+}).types([1634, 'instantiations'])
 
 bench('kysely.with(cte, insertQuery)', () => {
   return kysely.with('cte', kysely.insertInto('my_table').returningAll())
@@ -93,15 +93,15 @@ bench('kysely.with(cte, insertQuery)', () => {
 
 bench('kysely.with(cte, updateQuery)', () => {
   return kysely.with('cte', kysely.updateTable('my_table').returningAll())
-}).types([15915, 'instantiations'])
+}).types([15894, 'instantiations'])
 
 bench('kysely.with(cte, deleteQuery)', () => {
   return kysely.with('cte', kysely.deleteFrom('my_table').returningAll())
-}).types([9890, 'instantiations'])
+}).types([9869, 'instantiations'])
 
 bench('kyselyAny.with(cte, selectQuery)', () => {
   return kyselyAny.with('cte', kyselyAny.selectFrom('my_table').selectAll())
-}).types([1011, 'instantiations'])
+}).types([990, 'instantiations'])
 
 bench('kyselyAny.with(cte, insertQuery)', () => {
   return kyselyAny.with('cte', kyselyAny.insertInto('my_table').returningAll())
@@ -109,25 +109,25 @@ bench('kyselyAny.with(cte, insertQuery)', () => {
 
 bench('kyselyAny.with(cte, updateQuery)', () => {
   return kyselyAny.with('cte', kyselyAny.updateTable('my_table').returningAll())
-}).types([15407, 'instantiations'])
+}).types([15386, 'instantiations'])
 
 bench('kyselyAny.with(cte, deleteQuery)', () => {
   return kyselyAny.with('cte', kyselyAny.deleteFrom('my_table').returningAll())
-}).types([9322, 'instantiations'])
+}).types([9301, 'instantiations'])
 
 bench('kysely.with(cte, ...).selectFrom(cte)', () => {
   return kysely
     .with('cte', (qc) => qc.selectFrom('my_table').select('id'))
     .selectFrom('cte')
     .selectAll()
-}).types([7455, 'instantiations'])
+}).types([7425, 'instantiations'])
 
 bench('kysely.with(table, ...).selectFrom(table)', () => {
   return kysely
     .with('my_table', (qc) => qc.selectFrom('my_table').select('id'))
     .selectFrom('my_table')
     .selectAll()
-}).types([7449, 'instantiations'])
+}).types([7419, 'instantiations'])
 
 bench('kysely.with(cte1, ...)...with(cte8, ...).selectFrom(cte8)', () => {
   return kysely
@@ -141,7 +141,7 @@ bench('kysely.with(cte1, ...)...with(cte8, ...).selectFrom(cte8)', () => {
     .with('cte8', (qc) => qc.selectFrom('cte7').select('id'))
     .selectFrom('cte8')
     .selectAll()
-}).types([16387, 'instantiations'])
+}).types([16294, 'instantiations'])
 
 bench('kysely.withRecursive(cte, ...).selectFrom(cte)', () => {
   return kysely
@@ -153,14 +153,14 @@ bench('kysely.withRecursive(cte, ...).selectFrom(cte)', () => {
     )
     .selectFrom('cte')
     .selectAll()
-}).types([3688, 'instantiations'])
+}).types([3658, 'instantiations'])
 
 bench('kyselyAny.with(cte, ...).selectFrom(cte)', () => {
   return kyselyAny
     .with('cte', (qc) => qc.selectFrom('my_table').select('id'))
     .selectFrom('cte')
     .selectAll()
-}).types([2314, 'instantiations'])
+}).types([2293, 'instantiations'])
 
 // Consume the returned query creator so these also measure CTE schema composition.
 bench('select from a CTE in a large schema', () => {
@@ -169,7 +169,7 @@ bench('select from a CTE in a large schema', () => {
     .selectFrom('cte')
     .selectAll()
     .compile()
-}).types([7496, 'instantiations'])
+}).types([7466, 'instantiations'])
 
 bench('chain three CTEs in a large schema', () => {
   return kysely
@@ -179,7 +179,7 @@ bench('chain three CTEs in a large schema', () => {
     .selectFrom('cte3')
     .selectAll()
     .compile()
-}).types([8486, 'instantiations'])
+}).types([8438, 'instantiations'])
 
 bench('select from a CTE that shadows a table in a large schema', () => {
   return kysely
@@ -187,7 +187,7 @@ bench('select from a CTE that shadows a table in a large schema', () => {
     .selectFrom('my_table')
     .select('id')
     .compile()
-}).types([7586, 'instantiations'])
+}).types([7556, 'instantiations'])
 
 bench('select from a CTE in an any schema', () => {
   return kyselyAny
@@ -195,7 +195,7 @@ bench('select from a CTE in an any schema', () => {
     .selectFrom('cte')
     .selectAll()
     .compile()
-}).types([2355, 'instantiations'])
+}).types([2334, 'instantiations'])
 
 declare const cteName: string
 
@@ -205,4 +205,4 @@ bench('select from a dynamically named CTE in a large schema', () => {
     .selectFrom(cteName)
     .select('id')
     .compile()
-}).types([7538, 'instantiations'])
+}).types([7508, 'instantiations'])
