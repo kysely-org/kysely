@@ -247,6 +247,14 @@ export const brandLogos: Record<string, BrandLogo> = {
     viewBox: '0 0 18 18',
     id: 'opensteer',
   },
+  // Official getartcraft.com header mark (artcraft-icon.svg); its blue fill
+  // becomes currentColor and the name sits beside it, since the header pairs
+  // the bare mark with an "ArtCraft" alt.
+  'ArtCraft AutoCraft': {
+    label: 'ArtCraft AutoCraft',
+    viewBox: '0 0 116.34 97.5',
+    id: 'artcraft-autocraft',
+  },
   // Official fastgpt.io header mark (logo-nav.svg); its blue gradient
   // flattens to currentColor and the name sits beside it as on their site.
   FastGPT: {
