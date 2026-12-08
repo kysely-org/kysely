@@ -305,6 +305,7 @@ export type {
   SimpleTableReference,
   TableExpression,
   TableExpressionOrList,
+  ValidTableExpression,
 } from './parser/table-parser.js'
 export type {
   JoinReferenceExpression,

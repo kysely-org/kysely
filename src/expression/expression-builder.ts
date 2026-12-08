@@ -7,6 +7,7 @@ import {
   parseTableExpressionOrList,
   type TableExpressionOrList,
   parseTable,
+  type ValidTableExpression,
 } from '../parser/table-parser.js'
 import { createQueryId } from '../util/query-id.js'
 import {
@@ -293,7 +294,7 @@ export interface ExpressionBuilder<DB, TB extends keyof DB> {
    * because `pet` is not joined to that query.
    */
   selectFrom<TE extends TableExpressionOrList<DB, TB>>(
-    from: TE,
+    from: ValidTableExpression<DB, TE>,
   ): SelectFrom<DB, TB, TE>
 
   /**
@@ -1180,7 +1181,7 @@ export function createExpressionBuilder<DB, TB extends keyof DB>(
     fn: undefined! as FunctionModule<DB, TB>,
     eb: undefined! as ExpressionBuilder<DB, TB>,
 
-    selectFrom(table: TableExpressionOrList<DB, TB>): any {
+    selectFrom(table: any): any {
       return createSelectQueryBuilder({
         queryId: createQueryId(),
         executor,

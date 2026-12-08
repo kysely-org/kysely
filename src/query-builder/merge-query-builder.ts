@@ -37,6 +37,7 @@ import {
 import type {
   ShadowTableWith,
   TableExpression,
+  ValidTableExpression,
 } from '../parser/table-parser.js'
 import { parseTop } from '../parser/top-parser.js'
 import type {
@@ -224,7 +225,7 @@ export class MergeQueryBuilder<DB, TT extends keyof DB, O>
     K1 extends JoinReferenceExpression<DB, TT, TE>,
     K2 extends JoinReferenceExpression<DB, TT, TE>,
   >(
-    sourceTable: TE,
+    sourceTable: ValidTableExpression<DB, TE>,
     k1: K1,
     k2: K2,
   ): ExtractWheneableMergeQueryBuilder<DB, TT, TE, O>
@@ -233,7 +234,7 @@ export class MergeQueryBuilder<DB, TT extends keyof DB, O>
     TE extends TableExpression<DB, TT>,
     const FN extends JoinCallbackExpression<DB, TT, TE>,
   >(
-    sourceTable: TE,
+    sourceTable: ValidTableExpression<DB, TE>,
     callback: FN,
   ): ExtractWheneableMergeQueryBuilder<DB, TT, TE, O>
 
