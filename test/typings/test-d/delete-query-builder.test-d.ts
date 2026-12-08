@@ -326,3 +326,16 @@ async function testOutput(db: Kysely<Database>) {
   expectError(db.deleteFrom('person').output('id'))
   expectError(db.deleteFrom('person').outputAll())
 }
+
+async function testUsingReadonlyArray(db: Kysely<Database>) {
+  const tables = ['pet', 'toy'] as const
+
+  const r = await db
+    .deleteFrom('person')
+    .using(tables)
+    .where('pet.species', '=', 'cat')
+    .where('toy.price', '>', 10)
+    .executeTakeFirstOrThrow()
+
+  expectType<DeleteResult>(r)
+}

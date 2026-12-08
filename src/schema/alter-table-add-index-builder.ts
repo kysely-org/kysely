@@ -113,7 +113,7 @@ export class AlterTableAddIndexBuilder
    * ```
    */
   columns<CL extends string>(
-    columns: OrderedColumnName<CL>[],
+    columns: ReadonlyArray<OrderedColumnName<CL>>,
   ): AlterTableAddIndexBuilder {
     return new AlterTableAddIndexBuilder({
       ...this.#props,
