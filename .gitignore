@@ -6,3 +6,4 @@ node_modules
 tsconfig.tsbuildinfo
 /test/typings/tsconfig.vitest*.tsbuildinfo
 /playground.ts
+.attest
