@@ -1227,6 +1227,8 @@ export interface DeleteQueryBuilderProps {
   readonly executor: QueryExecutor
 }
 
+type DeleteJoinResultForUnknownTable<O> = DeleteQueryBuilder<any, any, O>
+
 export type DeleteQueryBuilderWithInnerJoin<
   DB,
   TB extends keyof DB,
@@ -1235,14 +1237,16 @@ export type DeleteQueryBuilderWithInnerJoin<
 > = TE extends `${infer T} as ${infer A}`
   ? T extends keyof DB
     ? DeleteQueryBuilder<ShadowTableWith<DB, A, DB[T]>, TB | A, O>
-    : never
+    : DeleteJoinResultForUnknownTable<O>
   : TE extends keyof DB
     ? DeleteQueryBuilder<DB, TB | TE, O>
     : TE extends AliasedExpression<infer QO, infer QA>
       ? DeleteQueryBuilder<ShadowTableWith<DB, QA, QO>, TB | QA, O>
       : TE extends (qb: any) => AliasedExpression<infer QO, infer QA>
         ? DeleteQueryBuilder<ShadowTableWith<DB, QA, QO>, TB | QA, O>
-        : never
+        : TE extends string
+          ? DeleteJoinResultForUnknownTable<O>
+          : never
 
 export type DeleteQueryBuilderWithLeftJoin<
   DB,
@@ -1252,14 +1256,16 @@ export type DeleteQueryBuilderWithLeftJoin<
 > = TE extends `${infer T} as ${infer A}`
   ? T extends keyof DB
     ? DeleteQueryBuilder<ShadowTableWith<DB, A, Nullable<DB[T]>>, TB | A, O>
-    : never
+    : DeleteJoinResultForUnknownTable<O>
   : TE extends keyof DB
     ? DeleteQueryBuilder<ShadowTableWith<DB, TE, Nullable<DB[TE]>>, TB | TE, O>
     : TE extends AliasedExpression<infer QO, infer QA>
       ? DeleteQueryBuilder<ShadowTableWith<DB, QA, Nullable<QO>>, TB | QA, O>
       : TE extends (qb: any) => AliasedExpression<infer QO, infer QA>
         ? DeleteQueryBuilder<ShadowTableWith<DB, QA, Nullable<QO>>, TB | QA, O>
-        : never
+        : TE extends string
+          ? DeleteJoinResultForUnknownTable<O>
+          : never
 
 type DeleteOutputAfterRightOrFullJoin<O> = O extends DeleteResult
   ? O
@@ -1277,7 +1283,7 @@ export type DeleteQueryBuilderWithRightJoin<
         TB | A,
         DeleteOutputAfterRightOrFullJoin<O>
       >
-    : never
+    : DeleteJoinResultForUnknownTable<DeleteOutputAfterRightOrFullJoin<O>>
   : TE extends keyof DB
     ? DeleteQueryBuilder<
         NullifyTablesAndShadowWith<DB, TB, TE, DB[TE]>,
@@ -1296,7 +1302,9 @@ export type DeleteQueryBuilderWithRightJoin<
             TB | QA,
             DeleteOutputAfterRightOrFullJoin<O>
           >
-        : never
+        : TE extends string
+          ? DeleteJoinResultForUnknownTable<DeleteOutputAfterRightOrFullJoin<O>>
+          : never
 
 export type DeleteQueryBuilderWithFullJoin<
   DB,
@@ -1310,7 +1318,7 @@ export type DeleteQueryBuilderWithFullJoin<
         TB | A,
         DeleteOutputAfterRightOrFullJoin<O>
       >
-    : never
+    : DeleteJoinResultForUnknownTable<DeleteOutputAfterRightOrFullJoin<O>>
   : TE extends keyof DB
     ? DeleteQueryBuilder<
         NullifyTablesAndShadowWith<DB, TB, TE, Nullable<DB[TE]>>,
@@ -1329,4 +1337,6 @@ export type DeleteQueryBuilderWithFullJoin<
             TB | QA,
             DeleteOutputAfterRightOrFullJoin<O>
           >
-        : never
+        : TE extends string
+          ? DeleteJoinResultForUnknownTable<DeleteOutputAfterRightOrFullJoin<O>>
+          : never

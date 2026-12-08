@@ -1320,6 +1320,8 @@ export interface UpdateQueryBuilderProps {
   readonly executor: QueryExecutor
 }
 
+type UpdateJoinResultForUnknownTable<O> = UpdateQueryBuilder<any, any, any, O>
+
 export type UpdateQueryBuilderWithInnerJoin<
   DB,
   UT extends keyof DB,
@@ -1329,14 +1331,16 @@ export type UpdateQueryBuilderWithInnerJoin<
 > = TE extends `${infer T} as ${infer A}`
   ? T extends keyof DB
     ? UpdateQueryBuilder<ShadowTableWith<DB, A, DB[T]>, UT, TB | A, O>
-    : never
+    : UpdateJoinResultForUnknownTable<O>
   : TE extends keyof DB
     ? UpdateQueryBuilder<DB, UT, TB | TE, O>
     : TE extends AliasedExpression<infer QO, infer QA>
       ? UpdateQueryBuilder<ShadowTableWith<DB, QA, QO>, UT, TB | QA, O>
       : TE extends (qb: any) => AliasedExpression<infer QO, infer QA>
         ? UpdateQueryBuilder<ShadowTableWith<DB, QA, QO>, UT, TB | QA, O>
-        : never
+        : TE extends string
+          ? UpdateJoinResultForUnknownTable<O>
+          : never
 
 export type UpdateQueryBuilderWithLeftJoin<
   DB,
@@ -1347,7 +1351,7 @@ export type UpdateQueryBuilderWithLeftJoin<
 > = TE extends `${infer T} as ${infer A}`
   ? T extends keyof DB
     ? UpdateQueryBuilder<ShadowTableWith<DB, A, Nullable<DB[T]>>, UT, TB | A, O>
-    : never
+    : UpdateJoinResultForUnknownTable<O>
   : TE extends keyof DB
     ? UpdateQueryBuilder<
         ShadowTableWith<DB, TE, Nullable<DB[TE]>>,
@@ -1369,7 +1373,9 @@ export type UpdateQueryBuilderWithLeftJoin<
             TB | QA,
             O
           >
-        : never
+        : TE extends string
+          ? UpdateJoinResultForUnknownTable<O>
+          : never
 
 type UpdateOutputAfterRightOrFullJoin<UT, TB, O> = [Exclude<TB, UT>] extends [
   never,
@@ -1393,7 +1399,9 @@ export type UpdateQueryBuilderWithRightJoin<
         TB | A,
         UpdateOutputAfterRightOrFullJoin<UT, TB, O>
       >
-    : never
+    : UpdateJoinResultForUnknownTable<
+        UpdateOutputAfterRightOrFullJoin<UT, TB, O>
+      >
   : TE extends keyof DB
     ? UpdateQueryBuilder<
         NullifyTablesAndShadowWith<DB, Exclude<TB, UT>, TE, DB[TE]>,
@@ -1415,7 +1423,11 @@ export type UpdateQueryBuilderWithRightJoin<
             TB | QA,
             UpdateOutputAfterRightOrFullJoin<UT, TB, O>
           >
-        : never
+        : TE extends string
+          ? UpdateJoinResultForUnknownTable<
+              UpdateOutputAfterRightOrFullJoin<UT, TB, O>
+            >
+          : never
 
 export type UpdateQueryBuilderWithFullJoin<
   DB,
@@ -1431,7 +1443,9 @@ export type UpdateQueryBuilderWithFullJoin<
         TB | A,
         UpdateOutputAfterRightOrFullJoin<UT, TB, O>
       >
-    : never
+    : UpdateJoinResultForUnknownTable<
+        UpdateOutputAfterRightOrFullJoin<UT, TB, O>
+      >
   : TE extends keyof DB
     ? UpdateQueryBuilder<
         NullifyTablesAndShadowWith<DB, Exclude<TB, UT>, TE, Nullable<DB[TE]>>,
@@ -1453,4 +1467,8 @@ export type UpdateQueryBuilderWithFullJoin<
             TB | QA,
             UpdateOutputAfterRightOrFullJoin<UT, TB, O>
           >
-        : never
+        : TE extends string
+          ? UpdateJoinResultForUnknownTable<
+              UpdateOutputAfterRightOrFullJoin<UT, TB, O>
+            >
+          : never

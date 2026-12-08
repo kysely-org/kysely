@@ -2904,14 +2904,16 @@ export type SelectQueryBuilderWithInnerJoin<
     : TE extends `${infer T} as ${infer A}`
       ? T extends keyof DB
         ? SelectQueryBuilder<ShadowTableWith<DB, A, DB[T]>, TB | A, O>
-        : never
+        : JoinResultForUnknownTable<O>
       : TE extends keyof DB
         ? SelectQueryBuilder<DB, TB | TE, O>
         : TE extends AliasedExpression<infer QO, infer QA>
           ? SelectQueryBuilder<ShadowTableWith<DB, QA, QO>, TB | QA, O>
           : TE extends (qb: any) => AliasedExpression<infer QO, infer QA>
             ? SelectQueryBuilder<ShadowTableWith<DB, QA, QO>, TB | QA, O>
-            : never
+            : TE extends string
+              ? JoinResultForUnknownTable<O>
+              : never
 
 export type SelectQueryBuilderWithLeftJoin<
   DB,
@@ -2924,7 +2926,7 @@ export type SelectQueryBuilderWithLeftJoin<
     : TE extends `${infer T} as ${infer A}`
       ? T extends keyof DB
         ? SelectQueryBuilder<ShadowTableWith<DB, A, Nullable<DB[T]>>, TB | A, O>
-        : never
+        : JoinResultForUnknownTable<O>
       : TE extends keyof DB
         ? SelectQueryBuilder<
             ShadowTableWith<DB, TE, Nullable<DB[TE]>>,
@@ -2943,7 +2945,9 @@ export type SelectQueryBuilderWithLeftJoin<
                 TB | QA,
                 O
               >
-            : never
+            : TE extends string
+              ? JoinResultForUnknownTable<O>
+              : never
 
 export type SelectQueryBuilderWithRightJoin<
   DB,
@@ -2960,7 +2964,7 @@ export type SelectQueryBuilderWithRightJoin<
             TB | A,
             Nullable<O>
           >
-        : never
+        : JoinResultForUnknownTable<Nullable<O>>
       : TE extends keyof DB
         ? SelectQueryBuilder<
             NullifyTablesAndShadowWith<DB, TB, TE, DB[TE]>,
@@ -2979,7 +2983,9 @@ export type SelectQueryBuilderWithRightJoin<
                 TB | QA,
                 Nullable<O>
               >
-            : never
+            : TE extends string
+              ? JoinResultForUnknownTable<Nullable<O>>
+              : never
 
 export type SelectQueryBuilderWithFullJoin<
   DB,
@@ -2996,7 +3002,7 @@ export type SelectQueryBuilderWithFullJoin<
             TB | A,
             Nullable<O>
           >
-        : never
+        : JoinResultForUnknownTable<Nullable<O>>
       : TE extends keyof DB
         ? SelectQueryBuilder<
             NullifyTablesAndShadowWith<DB, TB, TE, Nullable<DB[TE]>>,
@@ -3015,7 +3021,9 @@ export type SelectQueryBuilderWithFullJoin<
                 TB | QA,
                 Nullable<O>
               >
-            : never
+            : TE extends string
+              ? JoinResultForUnknownTable<Nullable<O>>
+              : never
 
 type TableOrList<TB extends keyof any> =
   (TB & string) | ReadonlyArray<TB & string>
