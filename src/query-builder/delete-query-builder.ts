@@ -6,6 +6,8 @@ import {
   type JoinReferenceExpression,
   type NullifyTablesAndShadowWith,
   parseJoin,
+  type JoinTableExpression,
+  type ValidJoinTableExpression,
 } from '../parser/join-parser.js'
 import {
   type From,
@@ -282,7 +284,7 @@ export class DeleteQueryBuilder<DB, TB extends keyof DB, O>
    * ```
    */
   using<TE extends TableExpression<DB, keyof DB>>(
-    table: ValidTableExpression<DB, TE>,
+    table: ValidJoinTableExpression<DB, TE>,
   ): DeleteQueryBuilder<From<DB, TE>, FromTables<DB, TB, TE>, O>
 
   using<TE extends TableExpression<DB, keyof DB>>(
@@ -409,20 +411,20 @@ export class DeleteQueryBuilder<DB, TB extends keyof DB, O>
    * ```
    */
   innerJoin<
-    TE extends TableExpression<DB, TB>,
+    TE extends JoinTableExpression<DB, TB>,
     K1 extends JoinReferenceExpression<DB, TB, TE>,
     K2 extends JoinReferenceExpression<DB, TB, TE>,
   >(
-    table: ValidTableExpression<DB, TE>,
+    table: ValidJoinTableExpression<DB, TE>,
     k1: K1,
     k2: K2,
   ): DeleteQueryBuilderWithInnerJoin<DB, TB, O, TE>
 
   innerJoin<
-    TE extends TableExpression<DB, TB>,
+    TE extends JoinTableExpression<DB, TB>,
     const FN extends JoinCallbackExpression<DB, TB, TE>,
   >(
-    table: ValidTableExpression<DB, TE>,
+    table: ValidJoinTableExpression<DB, TE>,
     callback: FN,
   ): DeleteQueryBuilderWithInnerJoin<DB, TB, O, TE>
 
@@ -434,20 +436,20 @@ export class DeleteQueryBuilder<DB, TB extends keyof DB, O>
    * Just like {@link innerJoin} but adds a left join instead of an inner join.
    */
   leftJoin<
-    TE extends TableExpression<DB, TB>,
+    TE extends JoinTableExpression<DB, TB>,
     K1 extends JoinReferenceExpression<DB, TB, TE>,
     K2 extends JoinReferenceExpression<DB, TB, TE>,
   >(
-    table: ValidTableExpression<DB, TE>,
+    table: ValidJoinTableExpression<DB, TE>,
     k1: K1,
     k2: K2,
   ): DeleteQueryBuilderWithLeftJoin<DB, TB, O, TE>
 
   leftJoin<
-    TE extends TableExpression<DB, TB>,
+    TE extends JoinTableExpression<DB, TB>,
     const FN extends JoinCallbackExpression<DB, TB, TE>,
   >(
-    table: ValidTableExpression<DB, TE>,
+    table: ValidJoinTableExpression<DB, TE>,
     callback: FN,
   ): DeleteQueryBuilderWithLeftJoin<DB, TB, O, TE>
 
@@ -466,24 +468,24 @@ export class DeleteQueryBuilder<DB, TB extends keyof DB, O>
    * keep their non-nullable types.
    */
   rightJoin<
-    TE extends TableExpression<DB, TB>,
+    TE extends JoinTableExpression<DB, TB>,
     K1 extends JoinReferenceExpression<DB, TB, TE>,
     K2 extends JoinReferenceExpression<DB, TB, TE>,
     R,
   >(
     this: Compilable<R>,
-    table: ValidTableExpression<DB, TE>,
+    table: ValidJoinTableExpression<DB, TE>,
     k1: K1,
     k2: K2,
   ): DeleteQueryBuilderWithRightJoin<DB, TB, R, TE>
 
   rightJoin<
-    TE extends TableExpression<DB, TB>,
+    TE extends JoinTableExpression<DB, TB>,
     const FN extends JoinCallbackExpression<DB, TB, TE>,
     R,
   >(
     this: Compilable<R>,
-    table: ValidTableExpression<DB, TE>,
+    table: ValidJoinTableExpression<DB, TE>,
     callback: FN,
   ): DeleteQueryBuilderWithRightJoin<DB, TB, R, TE>
 
@@ -498,24 +500,24 @@ export class DeleteQueryBuilder<DB, TB extends keyof DB, O>
    * nullable, including values that can't be `null`.
    */
   fullJoin<
-    TE extends TableExpression<DB, TB>,
+    TE extends JoinTableExpression<DB, TB>,
     K1 extends JoinReferenceExpression<DB, TB, TE>,
     K2 extends JoinReferenceExpression<DB, TB, TE>,
     R,
   >(
     this: Compilable<R>,
-    table: ValidTableExpression<DB, TE>,
+    table: ValidJoinTableExpression<DB, TE>,
     k1: K1,
     k2: K2,
   ): DeleteQueryBuilderWithFullJoin<DB, TB, R, TE>
 
   fullJoin<
-    TE extends TableExpression<DB, TB>,
+    TE extends JoinTableExpression<DB, TB>,
     const FN extends JoinCallbackExpression<DB, TB, TE>,
     R,
   >(
     this: Compilable<R>,
-    table: ValidTableExpression<DB, TE>,
+    table: ValidJoinTableExpression<DB, TE>,
     callback: FN,
   ): DeleteQueryBuilderWithFullJoin<DB, TB, R, TE>
 
@@ -1229,7 +1231,7 @@ export type DeleteQueryBuilderWithInnerJoin<
   DB,
   TB extends keyof DB,
   O,
-  TE extends TableExpression<DB, TB>,
+  TE extends JoinTableExpression<DB, TB>,
 > = TE extends `${infer T} as ${infer A}`
   ? T extends keyof DB
     ? DeleteQueryBuilder<ShadowTableWith<DB, A, DB[T]>, TB | A, O>
@@ -1246,7 +1248,7 @@ export type DeleteQueryBuilderWithLeftJoin<
   DB,
   TB extends keyof DB,
   O,
-  TE extends TableExpression<DB, TB>,
+  TE extends JoinTableExpression<DB, TB>,
 > = TE extends `${infer T} as ${infer A}`
   ? T extends keyof DB
     ? DeleteQueryBuilder<ShadowTableWith<DB, A, Nullable<DB[T]>>, TB | A, O>
@@ -1267,7 +1269,7 @@ export type DeleteQueryBuilderWithRightJoin<
   DB,
   TB extends keyof DB,
   O,
-  TE extends TableExpression<DB, TB>,
+  TE extends JoinTableExpression<DB, TB>,
 > = TE extends `${infer T} as ${infer A}`
   ? T extends keyof DB
     ? DeleteQueryBuilder<
@@ -1300,7 +1302,7 @@ export type DeleteQueryBuilderWithFullJoin<
   DB,
   TB extends keyof DB,
   O,
-  TE extends TableExpression<DB, TB>,
+  TE extends JoinTableExpression<DB, TB>,
 > = TE extends `${infer T} as ${infer A}`
   ? T extends keyof DB
     ? DeleteQueryBuilder<

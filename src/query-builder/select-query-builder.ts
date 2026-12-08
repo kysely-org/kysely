@@ -7,6 +7,8 @@ import {
   type JoinReferenceExpression,
   type NullifyTablesAndShadowWith,
   parseJoin,
+  type JoinTableExpression,
+  type ValidJoinTableExpression,
 } from '../parser/join-parser.js'
 import {
   type ShadowTableWith,
@@ -718,20 +720,20 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
    * ```
    */
   innerJoin<
-    TE extends TableExpression<DB, TB>,
+    TE extends JoinTableExpression<DB, TB>,
     K1 extends JoinReferenceExpression<DB, TB, TE>,
     K2 extends JoinReferenceExpression<DB, TB, TE>,
   >(
-    table: ValidTableExpression<DB, TE>,
+    table: ValidJoinTableExpression<DB, TE>,
     k1: K1,
     k2: K2,
   ): SelectQueryBuilderWithInnerJoin<DB, TB, O, TE>
 
   innerJoin<
-    TE extends TableExpression<DB, TB>,
+    TE extends JoinTableExpression<DB, TB>,
     const FN extends JoinCallbackExpression<DB, TB, TE>,
   >(
-    table: ValidTableExpression<DB, TE>,
+    table: ValidJoinTableExpression<DB, TE>,
     callback: FN,
   ): SelectQueryBuilderWithInnerJoin<DB, TB, O, TE>
 
@@ -739,20 +741,20 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
    * Just like {@link innerJoin} but adds a `left join` instead of an `inner join`.
    */
   leftJoin<
-    TE extends TableExpression<DB, TB>,
+    TE extends JoinTableExpression<DB, TB>,
     K1 extends JoinReferenceExpression<DB, TB, TE>,
     K2 extends JoinReferenceExpression<DB, TB, TE>,
   >(
-    table: ValidTableExpression<DB, TE>,
+    table: ValidJoinTableExpression<DB, TE>,
     k1: K1,
     k2: K2,
   ): SelectQueryBuilderWithLeftJoin<DB, TB, O, TE>
 
   leftJoin<
-    TE extends TableExpression<DB, TB>,
+    TE extends JoinTableExpression<DB, TB>,
     const FN extends JoinCallbackExpression<DB, TB, TE>,
   >(
-    table: ValidTableExpression<DB, TE>,
+    table: ValidJoinTableExpression<DB, TE>,
     callback: FN,
   ): SelectQueryBuilderWithLeftJoin<DB, TB, O, TE>
 
@@ -767,24 +769,24 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
    * their non-nullable types.
    */
   rightJoin<
-    TE extends TableExpression<DB, TB>,
+    TE extends JoinTableExpression<DB, TB>,
     K1 extends JoinReferenceExpression<DB, TB, TE>,
     K2 extends JoinReferenceExpression<DB, TB, TE>,
     R,
   >(
     this: Compilable<R>,
-    table: ValidTableExpression<DB, TE>,
+    table: ValidJoinTableExpression<DB, TE>,
     k1: K1,
     k2: K2,
   ): SelectQueryBuilderWithRightJoin<DB, TB, R, TE>
 
   rightJoin<
-    TE extends TableExpression<DB, TB>,
+    TE extends JoinTableExpression<DB, TB>,
     const FN extends JoinCallbackExpression<DB, TB, TE>,
     R,
   >(
     this: Compilable<R>,
-    table: ValidTableExpression<DB, TE>,
+    table: ValidJoinTableExpression<DB, TE>,
     callback: FN,
   ): SelectQueryBuilderWithRightJoin<DB, TB, R, TE>
 
@@ -797,32 +799,32 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
    * nullable, including selections that can't be `null`.
    */
   fullJoin<
-    TE extends TableExpression<DB, TB>,
+    TE extends JoinTableExpression<DB, TB>,
     K1 extends JoinReferenceExpression<DB, TB, TE>,
     K2 extends JoinReferenceExpression<DB, TB, TE>,
     R,
   >(
     this: Compilable<R>,
-    table: ValidTableExpression<DB, TE>,
+    table: ValidJoinTableExpression<DB, TE>,
     k1: K1,
     k2: K2,
   ): SelectQueryBuilderWithFullJoin<DB, TB, R, TE>
 
   fullJoin<
-    TE extends TableExpression<DB, TB>,
+    TE extends JoinTableExpression<DB, TB>,
     const FN extends JoinCallbackExpression<DB, TB, TE>,
     R,
   >(
     this: Compilable<R>,
-    table: ValidTableExpression<DB, TE>,
+    table: ValidJoinTableExpression<DB, TE>,
     callback: FN,
   ): SelectQueryBuilderWithFullJoin<DB, TB, R, TE>
 
   /**
    * Just like {@link innerJoin} but adds a `cross join` instead of an `inner join`.
    */
-  crossJoin<TE extends TableExpression<DB, TB>>(
-    table: ValidTableExpression<DB, TE>,
+  crossJoin<TE extends JoinTableExpression<DB, TB>>(
+    table: ValidJoinTableExpression<DB, TE>,
   ): SelectQueryBuilderWithInnerJoin<DB, TB, O, TE>
 
   /**
@@ -861,20 +863,20 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
    * ```
    */
   innerJoinLateral<
-    TE extends TableExpression<DB, TB>,
+    TE extends JoinTableExpression<DB, TB>,
     K1 extends JoinReferenceExpression<DB, TB, TE>,
     K2 extends JoinReferenceExpression<DB, TB, TE>,
   >(
-    table: ValidTableExpression<DB, TE>,
+    table: ValidJoinTableExpression<DB, TE>,
     k1: K1,
     k2: K2,
   ): SelectQueryBuilderWithInnerJoin<DB, TB, O, TE>
 
   innerJoinLateral<
-    TE extends TableExpression<DB, TB>,
+    TE extends JoinTableExpression<DB, TB>,
     const FN extends JoinCallbackExpression<DB, TB, TE>,
   >(
-    table: ValidTableExpression<DB, TE>,
+    table: ValidJoinTableExpression<DB, TE>,
     callback: FN,
   ): SelectQueryBuilderWithInnerJoin<DB, TB, O, TE>
 
@@ -914,20 +916,20 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
    * ```
    */
   leftJoinLateral<
-    TE extends TableExpression<DB, TB>,
+    TE extends JoinTableExpression<DB, TB>,
     K1 extends JoinReferenceExpression<DB, TB, TE>,
     K2 extends JoinReferenceExpression<DB, TB, TE>,
   >(
-    table: ValidTableExpression<DB, TE>,
+    table: ValidJoinTableExpression<DB, TE>,
     k1: K1,
     k2: K2,
   ): SelectQueryBuilderWithLeftJoin<DB, TB, O, TE>
 
   leftJoinLateral<
-    TE extends TableExpression<DB, TB>,
+    TE extends JoinTableExpression<DB, TB>,
     const FN extends JoinCallbackExpression<DB, TB, TE>,
   >(
-    table: ValidTableExpression<DB, TE>,
+    table: ValidJoinTableExpression<DB, TE>,
     callback: FN,
   ): SelectQueryBuilderWithLeftJoin<DB, TB, O, TE>
 
@@ -965,8 +967,8 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
    * order by "first_name"
    * ```
    */
-  crossJoinLateral<TE extends TableExpression<DB, TB>>(
-    table: ValidTableExpression<DB, TE>,
+  crossJoinLateral<TE extends JoinTableExpression<DB, TB>>(
+    table: ValidJoinTableExpression<DB, TE>,
   ): SelectQueryBuilderWithInnerJoin<DB, TB, O, TE>
 
   /**
@@ -1003,8 +1005,8 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
    * order by "first_name"
    * ```
    */
-  crossApply<TE extends TableExpression<DB, TB>>(
-    table: ValidTableExpression<DB, TE>,
+  crossApply<TE extends JoinTableExpression<DB, TB>>(
+    table: ValidJoinTableExpression<DB, TE>,
   ): SelectQueryBuilderWithInnerJoin<DB, TB, O, TE>
 
   /**
@@ -1012,8 +1014,8 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
    *
    * This is only supported by some dialects like MS SQL Server.
    */
-  outerApply<TE extends TableExpression<DB, TB>>(
-    table: ValidTableExpression<DB, TE>,
+  outerApply<TE extends JoinTableExpression<DB, TB>>(
+    table: ValidJoinTableExpression<DB, TE>,
   ): SelectQueryBuilderWithLeftJoin<DB, TB, O, TE>
 
   /**
@@ -2872,7 +2874,7 @@ class AliasedSelectQueryBuilderImpl<
  * Guards a join's result type against being computed for an unknown table
  * expression.
  *
- * `TableExpression<DB, TB> extends TE` only holds when `TE` is as wide as its
+ * `JoinTableExpression<DB, TB> extends TE` only holds when `TE` is as wide as its
  * own constraint, which never happens at a call site - there `TE` is a specific
  * table name, alias or subquery. It does happen when the compiler asks what a
  * join returns for an arbitrary table expression, which is what it has to do
@@ -2895,9 +2897,9 @@ export type SelectQueryBuilderWithInnerJoin<
   DB,
   TB extends keyof DB,
   O,
-  TE extends TableExpression<DB, TB>,
+  TE extends JoinTableExpression<DB, TB>,
 > =
-  TableExpression<DB, TB> extends TE
+  JoinTableExpression<DB, TB> extends TE
     ? JoinResultForUnknownTable<O>
     : TE extends `${infer T} as ${infer A}`
       ? T extends keyof DB
@@ -2915,9 +2917,9 @@ export type SelectQueryBuilderWithLeftJoin<
   DB,
   TB extends keyof DB,
   O,
-  TE extends TableExpression<DB, TB>,
+  TE extends JoinTableExpression<DB, TB>,
 > =
-  TableExpression<DB, TB> extends TE
+  JoinTableExpression<DB, TB> extends TE
     ? JoinResultForUnknownTable<O>
     : TE extends `${infer T} as ${infer A}`
       ? T extends keyof DB
@@ -2947,9 +2949,9 @@ export type SelectQueryBuilderWithRightJoin<
   DB,
   TB extends keyof DB,
   O,
-  TE extends TableExpression<DB, TB>,
+  TE extends JoinTableExpression<DB, TB>,
 > =
-  TableExpression<DB, TB> extends TE
+  JoinTableExpression<DB, TB> extends TE
     ? JoinResultForUnknownTable<Nullable<O>>
     : TE extends `${infer T} as ${infer A}`
       ? T extends keyof DB
@@ -2983,9 +2985,9 @@ export type SelectQueryBuilderWithFullJoin<
   DB,
   TB extends keyof DB,
   O,
-  TE extends TableExpression<DB, TB>,
+  TE extends JoinTableExpression<DB, TB>,
 > =
-  TableExpression<DB, TB> extends TE
+  JoinTableExpression<DB, TB> extends TE
     ? JoinResultForUnknownTable<Nullable<O>>
     : TE extends `${infer T} as ${infer A}`
       ? T extends keyof DB
