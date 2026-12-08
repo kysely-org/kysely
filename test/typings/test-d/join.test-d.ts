@@ -1,4 +1,4 @@
-import type { Kysely, Selectable } from '../index.js'
+import type { Kysely, Selectable, SelectQueryBuilder } from '../index.js'
 import type { Database, Pet } from '../shared.js'
 import { expectType, expectError } from 'tsd'
 
@@ -265,6 +265,65 @@ async function testJoin(db: Kysely<Database>) {
         join.onRef('movie.id', '=', 'person.id'),
       ),
   )
+}
+
+async function testJoinNonExistentTable(db: Kysely<Database>) {
+  expectError(
+    db
+      .selectFrom('person')
+      .innerJoin('NO_SUCH_TABLE', 'NO_SUCH_TABLE.id', 'person.id'),
+  )
+  expectError(
+    db
+      .selectFrom('person')
+      .leftJoin('NO_SUCH_TABLE', 'NO_SUCH_TABLE.id', 'person.id'),
+  )
+  expectError(
+    db
+      .selectFrom('person')
+      .rightJoin('NO_SUCH_TABLE', 'NO_SUCH_TABLE.id', 'person.id'),
+  )
+  expectError(
+    db
+      .selectFrom('person')
+      .fullJoin('NO_SUCH_TABLE', 'NO_SUCH_TABLE.id', 'person.id'),
+  )
+  expectError(db.selectFrom('person').crossJoin('NO_SUCH_TABLE'))
+
+  const r1 = db
+    .selectFrom('person')
+    .select('first_name')
+    // @ts-expect-error
+    .innerJoin('NO_SUCH_TABLE', 'NO_SUCH_TABLE.id', 'person.id')
+  expectType<SelectQueryBuilder<any, any, { first_name: string }>>(r1)
+
+  const r2 = db
+    .selectFrom('person')
+    .select('first_name')
+    // @ts-expect-error
+    .innerJoin('NO_SUCH_TABLE as n', 'n.id', 'person.id')
+  expectType<SelectQueryBuilder<any, any, { first_name: string }>>(r2)
+
+  const r3 = db
+    .selectFrom('person')
+    .select('first_name')
+    // @ts-expect-error
+    .rightJoin('NO_SUCH_TABLE', 'NO_SUCH_TABLE.id', 'person.id')
+  expectType<SelectQueryBuilder<any, any, { first_name: string | null }>>(r3)
+}
+
+async function testJoinSubqueryWithReferences(db: Kysely<Database>) {
+  const r1 = await db
+    .selectFrom('person')
+    .innerJoin(
+      (eb) => eb.selectFrom('pet').select(['owner_id', 'name']).as('p'),
+      'p.owner_id',
+      'person.id',
+    )
+    .select(['person.first_name', 'p.name'])
+    .execute()
+
+  expectType<{ first_name: string; name: string }[]>(r1)
 }
 
 async function testManyJoins(db: Kysely<Database>) {

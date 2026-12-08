@@ -1,6 +1,7 @@
 import { expectError, expectType } from 'tsd'
 import {
   type Kysely,
+  type DeleteQueryBuilder,
   type DeleteResult,
   type Selectable,
   sql,
@@ -380,4 +381,13 @@ async function testUsingReadonlyArray(db: Kysely<Database>) {
     .executeTakeFirstOrThrow()
 
   expectType<DeleteResult>(r)
+}
+
+async function testDeleteJoinNonExistentTable(db: Kysely<Database>) {
+  const r1 = db
+    .deleteFrom('pet')
+    .using('person')
+    // @ts-expect-error
+    .innerJoin('NO_SUCH_TABLE', 'NO_SUCH_TABLE.id', 'person.id')
+  expectType<DeleteQueryBuilder<any, any, DeleteResult>>(r1)
 }
