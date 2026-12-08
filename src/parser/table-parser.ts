@@ -9,13 +9,14 @@ import { IdentifierNode } from '../operation-node/identifier-node.js'
 import type { OperationNode } from '../operation-node/operation-node.js'
 import type { AliasedExpression } from '../expression/expression.js'
 import type { DrainOuterGeneric } from '../util/type-utils.js'
+import type { KyselyTypeError } from '../util/type-error.js'
 import {
   type AliasedDynamicTableBuilder,
   isAliasedDynamicTableBuilder,
 } from '../dynamic/dynamic-table-builder.js'
 
 export type TableExpression<DB, TB extends keyof DB> =
-  | AnyAliasedTable<DB>
+  | LooseAliasedTable
   | AnyTable<DB>
   | AliasedExpressionOrFactory<DB, TB>
   | AliasedDynamicTableBuilder<any, any>
@@ -23,8 +24,34 @@ export type TableExpression<DB, TB extends keyof DB> =
 export type TableExpressionOrList<DB, TB extends keyof DB> =
   TableExpression<DB, TB> | ReadonlyArray<TableExpression<DB, TB>>
 
-export type SimpleTableReference<DB> = AnyAliasedTable<DB> | AnyTable<DB>
+export type SimpleTableReference<DB> = LooseAliasedTable | AnyTable<DB>
+
 export type AnyAliasedTable<DB> = `${AnyTable<DB>} as ${string}`
+
+/**
+ * Kept loose so that `"table as alias"` arguments are not checked against
+ * every table in `DB`. {@link ValidTableExpression} validates the table name.
+ */
+type LooseAliasedTable = `${string} as ${string}`
+
+export type ValidTableExpression<DB, TE> = [TE] extends [LooseAliasedTable]
+  ? ValidAliasedTables<DB, TE> | AnyTable<DB>
+  : [TE] extends [ReadonlyArray<any>]
+    ? ReadonlyArray<ValidTableExpressionElement<DB, TE[number]>> | AnyTable<DB>
+    : TE
+
+type ValidAliasedTables<DB, TE> = [TE] extends [`${infer T} as ${string}`]
+  ? ValidAliasedTable<DB, T>
+  : TE
+
+type ValidTableExpressionElement<DB, E> = E extends `${infer T} as ${string}`
+  ? ValidAliasedTable<DB, T>
+  : E
+
+type ValidAliasedTable<DB, T> =
+  | `${T & keyof DB & string} as ${string}`
+  | KyselyTypeError<`table '${T & string}' does not exist`>
+
 export type AnyTable<DB> = keyof DB & string
 
 export type From<DB, TE> = DrainOuterGeneric<{
@@ -65,7 +92,9 @@ export type ExtractTableAlias<DB, TE> = TE extends `${string} as ${infer TA}`
 
 type ExtractAliasFromTableExpression<DB, TE> = TE extends string
   ? TE extends `${string} as ${infer TA}`
-    ? TA
+    ? string extends TA
+      ? any
+      : TA
     : TE extends keyof DB
       ? TE
       : never

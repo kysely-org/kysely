@@ -14,6 +14,7 @@ import {
   type ShadowTableWith,
   type TableExpression,
   type TableExpressionOrList,
+  type ValidTableExpression,
 } from '../parser/table-parser.js'
 import {
   parseSelectArg,
@@ -281,14 +282,14 @@ export class DeleteQueryBuilder<DB, TB extends keyof DB, O>
    * ```
    */
   using<TE extends TableExpression<DB, keyof DB>>(
-    tables: ReadonlyArray<TE>,
+    table: ValidTableExpression<DB, TE>,
   ): DeleteQueryBuilder<From<DB, TE>, FromTables<DB, TB, TE>, O>
 
   using<TE extends TableExpression<DB, keyof DB>>(
-    table: TE,
+    tables: ReadonlyArray<ValidTableExpression<DB, TE>>,
   ): DeleteQueryBuilder<From<DB, TE>, FromTables<DB, TB, TE>, O>
 
-  using(tables: TableExpressionOrList<any, any>): any {
+  using(tables: any): any {
     return new DeleteQueryBuilder({
       ...this.#props,
       queryNode: DeleteQueryNode.cloneWithUsing(
@@ -411,12 +412,19 @@ export class DeleteQueryBuilder<DB, TB extends keyof DB, O>
     TE extends TableExpression<DB, TB>,
     K1 extends JoinReferenceExpression<DB, TB, TE>,
     K2 extends JoinReferenceExpression<DB, TB, TE>,
-  >(table: TE, k1: K1, k2: K2): DeleteQueryBuilderWithInnerJoin<DB, TB, O, TE>
+  >(
+    table: ValidTableExpression<DB, TE>,
+    k1: K1,
+    k2: K2,
+  ): DeleteQueryBuilderWithInnerJoin<DB, TB, O, TE>
 
   innerJoin<
     TE extends TableExpression<DB, TB>,
     const FN extends JoinCallbackExpression<DB, TB, TE>,
-  >(table: TE, callback: FN): DeleteQueryBuilderWithInnerJoin<DB, TB, O, TE>
+  >(
+    table: ValidTableExpression<DB, TE>,
+    callback: FN,
+  ): DeleteQueryBuilderWithInnerJoin<DB, TB, O, TE>
 
   innerJoin(...args: any): any {
     return this.#join('InnerJoin', args)
@@ -429,12 +437,19 @@ export class DeleteQueryBuilder<DB, TB extends keyof DB, O>
     TE extends TableExpression<DB, TB>,
     K1 extends JoinReferenceExpression<DB, TB, TE>,
     K2 extends JoinReferenceExpression<DB, TB, TE>,
-  >(table: TE, k1: K1, k2: K2): DeleteQueryBuilderWithLeftJoin<DB, TB, O, TE>
+  >(
+    table: ValidTableExpression<DB, TE>,
+    k1: K1,
+    k2: K2,
+  ): DeleteQueryBuilderWithLeftJoin<DB, TB, O, TE>
 
   leftJoin<
     TE extends TableExpression<DB, TB>,
     const FN extends JoinCallbackExpression<DB, TB, TE>,
-  >(table: TE, callback: FN): DeleteQueryBuilderWithLeftJoin<DB, TB, O, TE>
+  >(
+    table: ValidTableExpression<DB, TE>,
+    callback: FN,
+  ): DeleteQueryBuilderWithLeftJoin<DB, TB, O, TE>
 
   leftJoin(...args: any): any {
     return this.#join('LeftJoin', args)
@@ -457,7 +472,7 @@ export class DeleteQueryBuilder<DB, TB extends keyof DB, O>
     R,
   >(
     this: Compilable<R>,
-    table: TE,
+    table: ValidTableExpression<DB, TE>,
     k1: K1,
     k2: K2,
   ): DeleteQueryBuilderWithRightJoin<DB, TB, R, TE>
@@ -468,7 +483,7 @@ export class DeleteQueryBuilder<DB, TB extends keyof DB, O>
     R,
   >(
     this: Compilable<R>,
-    table: TE,
+    table: ValidTableExpression<DB, TE>,
     callback: FN,
   ): DeleteQueryBuilderWithRightJoin<DB, TB, R, TE>
 
@@ -489,7 +504,7 @@ export class DeleteQueryBuilder<DB, TB extends keyof DB, O>
     R,
   >(
     this: Compilable<R>,
-    table: TE,
+    table: ValidTableExpression<DB, TE>,
     k1: K1,
     k2: K2,
   ): DeleteQueryBuilderWithFullJoin<DB, TB, R, TE>
@@ -500,7 +515,7 @@ export class DeleteQueryBuilder<DB, TB extends keyof DB, O>
     R,
   >(
     this: Compilable<R>,
-    table: TE,
+    table: ValidTableExpression<DB, TE>,
     callback: FN,
   ): DeleteQueryBuilderWithFullJoin<DB, TB, R, TE>
 
