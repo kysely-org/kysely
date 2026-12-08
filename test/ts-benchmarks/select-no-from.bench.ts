@@ -19,13 +19,13 @@ bench('kysely.selectNoFrom([sql0.as(alias0), sql1.as(alias1)])', () =>
 
 bench('kysely.selectNoFrom((eb) => selectFrom)', () =>
   kysely.selectNoFrom((eb) => eb.selectFrom('my_table').selectAll().as('foo')),
-).types([1749, 'instantiations'])
+).types([1646, 'instantiations'])
 
 bench('kysely.selectNoFrom((eb) => [selectFrom])', () =>
   kysely.selectNoFrom((eb) => [
     eb.selectFrom('my_table').selectAll().as('foo'),
   ]),
-).types([1739, 'instantiations'])
+).types([1636, 'instantiations'])
 
 bench('kyselyAny.selectNoFrom(sql.as(alias))', () =>
   kyselyAny.selectNoFrom(sql`1`.as('foo')),
@@ -39,10 +39,10 @@ bench('kyselyAny.selectNoFrom((eb) => selectFrom)', () =>
   kyselyAny.selectNoFrom((eb) =>
     eb.selectFrom('my_table').selectAll().as('foo'),
   ),
-).types([924, 'instantiations'])
+).types([1066, 'instantiations'])
 
 bench('kyselyAny.selectNoFrom((eb) => [selectFrom])', () =>
   kyselyAny.selectNoFrom((eb) => [
     eb.selectFrom('my_table').selectAll().as('foo'),
   ]),
-).types([914, 'instantiations'])
+).types([1056, 'instantiations'])
