@@ -282,11 +282,11 @@ export class DeleteQueryBuilder<DB, TB extends keyof DB, O>
    * ```
    */
   using<TE extends TableExpression<DB, keyof DB>>(
-    tables: ReadonlyArray<ValidTableExpression<DB, TE>>,
+    table: ValidTableExpression<DB, TE>,
   ): DeleteQueryBuilder<From<DB, TE>, FromTables<DB, TB, TE>, O>
 
   using<TE extends TableExpression<DB, keyof DB>>(
-    table: ValidTableExpression<DB, TE>,
+    tables: ReadonlyArray<ValidTableExpression<DB, TE>>,
   ): DeleteQueryBuilder<From<DB, TE>, FromTables<DB, TB, TE>, O>
 
   using(tables: any): any {
