@@ -2,6 +2,7 @@ packages:
   - './scripts'
   - './site'
   - './test/cloudflare-workers'
+  - './test/completions'
   - './test/ts-benchmarks'
 
 # Allow (true) or disallow (false) script execution.

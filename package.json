@@ -65,6 +65,7 @@
     "test:browser": "pnpm run build && pnpm run test:browser:build && node test/browser/test.js",
     "test:bun": "pnpm run build && bun link && cd test/bun && bun install && bun run test",
     "test:cloudflare-workers": "pnpm run build && pnpm -r --filter kysely-cloudflare-workers-test run test",
+    "test:completions": "pnpm run build && pnpm -r --filter kysely-completions-test run test",
     "test:deno": "deno run --allow-env --allow-read --allow-net --no-lock test/deno/test.ts",
     "test:typings": "tsd test/typings",
     "test:typings:vitest": "vitest run --config test/typings/vitest.config.ts",
