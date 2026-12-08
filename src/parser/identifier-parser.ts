@@ -1,4 +1,5 @@
 import { SchemableIdentifierNode } from '../operation-node/schemable-identifier-node.js'
+import { asArray } from '../util/object-utils.js'
 
 export function parseSchemableIdentifier(id: string): SchemableIdentifierNode {
   const SCHEMA_SEPARATOR = '.'
@@ -17,13 +18,9 @@ export function parseSchemableIdentifier(id: string): SchemableIdentifierNode {
 }
 
 export function parseSchemableIdentifierArray(
-  id: string | string[],
+  id: string | ReadonlyArray<string>,
 ): SchemableIdentifierNode[] {
-  if (!Array.isArray(id)) {
-    id = [id]
-  }
-
-  return id.map(parseSchemableIdentifier)
+  return asArray(id).map(parseSchemableIdentifier)
 }
 
 function trim(str: string): string {

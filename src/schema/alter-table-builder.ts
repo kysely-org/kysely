@@ -189,7 +189,7 @@ export class AlterTableBuilder implements ColumnAlteringInterface {
    */
   addUniqueConstraint(
     constraintName: string,
-    columns: (string | ExpressionOrFactory<any, any, any>)[],
+    columns: ReadonlyArray<string | ExpressionOrFactory<any, any, any>>,
     build: UniqueConstraintNodeBuilderCallback = noop,
   ): AlterTableExecutor {
     const uniqueConstraintBuilder = build(
@@ -251,9 +251,9 @@ export class AlterTableBuilder implements ColumnAlteringInterface {
    */
   addForeignKeyConstraint(
     constraintName: string,
-    columns: string[],
+    columns: ReadonlyArray<string>,
     targetTable: string,
-    targetColumns: string[],
+    targetColumns: ReadonlyArray<string>,
     build: ForeignKeyConstraintBuilderCallback = noop,
   ): AlterTableAddForeignKeyConstraintBuilder {
     const constraintBuilder = build(
@@ -278,7 +278,7 @@ export class AlterTableBuilder implements ColumnAlteringInterface {
    */
   addPrimaryKeyConstraint(
     constraintName: string,
-    columns: string[],
+    columns: ReadonlyArray<string>,
     build: PrimaryKeyConstraintBuilderCallback = noop,
   ): AlterTableExecutor {
     const constraintBuilder = build(

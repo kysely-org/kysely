@@ -368,3 +368,16 @@ async function testDeleteWithOuterJoins(db: Kysely<Database>) {
 
   expectType<{ first_name: string | null; name: string | null }>(r4)
 }
+
+async function testUsingReadonlyArray(db: Kysely<Database>) {
+  const tables = ['pet', 'toy'] as const
+
+  const r = await db
+    .deleteFrom('person')
+    .using(tables)
+    .where('pet.species', '=', 'cat')
+    .where('toy.price', '>', 10)
+    .executeTakeFirstOrThrow()
+
+  expectType<DeleteResult>(r)
+}

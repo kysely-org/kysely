@@ -62,7 +62,7 @@ export class CreateViewBuilder implements OperationNodeSource, Compilable {
     })
   }
 
-  columns(columns: string[]): CreateViewBuilder {
+  columns(columns: ReadonlyArray<string>): CreateViewBuilder {
     return new CreateViewBuilder({
       ...this.#props,
       node: CreateViewNode.cloneWith(this.#props.node, {
