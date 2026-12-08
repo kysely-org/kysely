@@ -58,15 +58,15 @@ bench('kysely..selectAll(~table)', () =>
 
 bench('kyselyAny..select(column)', () =>
   queryAny.select('col_164b7896ec8e770207febe0812c5f052'),
-).types([687, 'instantiations'])
+).types([684, 'instantiations'])
 
 bench('kyselyAny..select(table.column)', () =>
   queryAny.select('my_table.col_164b7896ec8e770207febe0812c5f052'),
-).types([657, 'instantiations'])
+).types([654, 'instantiations'])
 
 bench('kyselyAny..select(table.column as alias)', () =>
   queryAny.select('my_table.col_164b7896ec8e770207febe0812c5f052 as foo'),
-).types([612, 'instantiations'])
+).types([609, 'instantiations'])
 
 bench('kyselyAny..selectAll()', () => queryAny.selectAll()).types([
   75,

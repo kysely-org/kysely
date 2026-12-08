@@ -11,28 +11,28 @@ bench.baseline(() => {})
 
 bench('kysely.updateTable(table)', () => {
   return kysely.updateTable('table_fff4c6195261874920bc7ce92d67d2c2')
-}).types([376, 'instantiations'])
+}).types([273, 'instantiations'])
 
 bench('kysely.updateTable(~table)', () => {
   // @ts-expect-error
   return kysely.updateTable('my_table2')
-}).types([141850, 'instantiations'])
+}).types([131943, 'instantiations'])
 
 bench('kysely.updateTable(table as alias)', () => {
   return kysely.updateTable('my_table as mt')
-}).types([403, 'instantiations'])
+}).types([329, 'instantiations'])
 
 bench('kysely.updateTable(table as table)', () => {
   return kysely.updateTable(
     'my_table as table_fff4c6195261874920bc7ce92d67d2c2',
   )
-}).types([403, 'instantiations'])
+}).types([329, 'instantiations'])
 
 bench('kysely.updateTable(table as alias).where(alias.column)', () => {
   return kysely
     .updateTable('my_table as mt')
     .where('mt.col_1d726898491fbca9a8dac855d2be1be8', '=', 1)
-}).types([2659, 'instantiations'])
+}).types([2585, 'instantiations'])
 
 bench('kysely.updateTable(table as table).where(table.column)', () => {
   return kysely
@@ -42,27 +42,27 @@ bench('kysely.updateTable(table as table).where(table.column)', () => {
       '=',
       1,
     )
-}).types([2659, 'instantiations'])
+}).types([2585, 'instantiations'])
 
 bench('kysely.updateTable([table])', () => {
   return kysely.updateTable(['my_table'])
-}).types([4087, 'instantiations'])
+}).types([6394, 'instantiations'])
 
 bench('kysely.updateTable([~table])', () => {
   // @ts-expect-error
   return kysely.updateTable(['my_table2'])
-}).types([141891, 'instantiations'])
+}).types([134346, 'instantiations'])
 
 bench('kysely.updateTable([table as alias])', () => {
   return kysely.updateTable(['my_table as mt'])
-}).types([4092, 'instantiations'])
+}).types([6408, 'instantiations'])
 
 bench('kysely.updateTable([table, table])', () => {
   return kysely.updateTable([
     'my_table',
     'table_000a8a0cb7f265a624c851d3e7f8b946',
   ])
-}).types([4192, 'instantiations'])
+}).types([6505, 'instantiations'])
 
 bench('kysely.updateTable([table, ~table])', () => {
   return kysely.updateTable([
@@ -70,56 +70,56 @@ bench('kysely.updateTable([table, ~table])', () => {
     // @ts-expect-error
     'table_000a8a0cb7f265a624c851d3e7f8b9462',
   ])
-}).types([141894, 'instantiations'])
+}).types([134349, 'instantiations'])
 
 bench('kysely.updateTable([table as alias, table as alias])', () => {
   return kysely.updateTable([
     'my_table as mt',
     'table_000a8a0cb7f265a624c851d3e7f8b946 as t',
   ])
-}).types([4159, 'instantiations'])
+}).types([6489, 'instantiations'])
 
 bench('kyselyAny.updateTable(table)', () => {
   return kyselyAny.updateTable('table_fff4c6195261874920bc7ce92d67d2c2')
-}).types([128, 'instantiations'])
+}).types([270, 'instantiations'])
 
 bench('kyselyAny.updateTable(~table)', () => {
   return kyselyAny.updateTable('my_table2')
-}).types([128, 'instantiations'])
+}).types([270, 'instantiations'])
 
 bench('kyselyAny.updateTable(table as alias)', () => {
   return kyselyAny.updateTable('my_table as mt')
-}).types([128, 'instantiations'])
+}).types([296, 'instantiations'])
 
 bench('kyselyAny.updateTable([table])', () => {
   return kyselyAny.updateTable(['my_table'])
-}).types([437, 'instantiations'])
+}).types([773, 'instantiations'])
 
 bench('kyselyAny.updateTable([~table])', () => {
   return kyselyAny.updateTable(['my_table2'])
-}).types([437, 'instantiations'])
+}).types([773, 'instantiations'])
 
 bench('kyselyAny.updateTable([table as alias])', () => {
   return kyselyAny.updateTable(['my_table as mt'])
-}).types([437, 'instantiations'])
+}).types([773, 'instantiations'])
 
 bench('kyselyAny.updateTable([table, table])', () => {
   return kyselyAny.updateTable([
     'my_table',
     'table_000a8a0cb7f265a624c851d3e7f8b946',
   ])
-}).types([437, 'instantiations'])
+}).types([773, 'instantiations'])
 
 bench('kyselyAny.updateTable([table, ~table])', () => {
   return kyselyAny.updateTable([
     'my_table',
     'table_000a8a0cb7f265a624c851d3e7f8b9462',
   ])
-}).types([437, 'instantiations'])
+}).types([773, 'instantiations'])
 
 bench('kyselyAny.updateTable([table as alias, table as alias])', () => {
   return kyselyAny.updateTable([
     'my_table as mt',
     'table_000a8a0cb7f265a624c851d3e7f8b946 as t',
   ])
-}).types([437, 'instantiations'])
+}).types([773, 'instantiations'])

@@ -15,6 +15,7 @@ import {
   type TableExpressionOrList,
   type SimpleTableReference,
   parseAliasedTable,
+  type ValidTableExpression,
 } from './parser/table-parser.js'
 import type { QueryExecutor } from './query-executor/query-executor.js'
 import {
@@ -176,7 +177,7 @@ export class QueryCreator<DB> {
    * ```
    */
   selectFrom<TE extends TableExpressionOrList<DB, never>>(
-    from: TE,
+    from: ValidTableExpression<DB, TE>,
   ): SelectFrom<DB, never, TE> {
     return createSelectQueryBuilder({
       queryId: createQueryId(),
@@ -410,7 +411,7 @@ export class QueryCreator<DB> {
    * ```
    */
   deleteFrom<TE extends TableExpressionOrList<DB, never>>(
-    from: TE,
+    from: ValidTableExpression<DB, TE>,
   ): DeleteFrom<DB, TE> {
     return new DeleteQueryBuilder({
       queryId: createQueryId(),
@@ -446,7 +447,7 @@ export class QueryCreator<DB> {
    * ```
    */
   updateTable<TE extends TableExpressionOrList<DB, never>>(
-    tables: TE,
+    tables: ValidTableExpression<DB, TE>,
   ): UpdateTable<DB, TE> {
     return new UpdateQueryBuilder({
       queryId: createQueryId(),
@@ -542,13 +543,13 @@ export class QueryCreator<DB> {
    * ```
    */
   mergeInto<TR extends SimpleTableReference<DB>>(
-    targetTable: TR,
+    targetTable: ValidTableExpression<DB, TR>,
   ): MergeInto<DB, TR> {
     return new MergeQueryBuilder({
       queryId: createQueryId(),
       executor: this.#props.executor,
       queryNode: MergeQueryNode.create(
-        parseAliasedTable(targetTable),
+        parseAliasedTable(targetTable as string),
         this.#props.withNode,
       ),
     }) as MergeInto<DB, TR>

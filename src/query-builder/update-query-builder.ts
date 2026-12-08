@@ -14,6 +14,7 @@ import {
   type FromTables,
   parseTableExpressionOrList,
   type TableExpressionOrList,
+  type ValidTableExpression,
 } from '../parser/table-parser.js'
 import {
   parseSelectArg,
@@ -244,14 +245,14 @@ export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
    * ```
    */
   from<TE extends TableExpression<DB, TB>>(
-    table: ReadonlyArray<TE>,
+    table: ValidTableExpression<DB, TE>,
   ): UpdateQueryBuilder<From<DB, TE>, UT, FromTables<DB, TB, TE>, O>
 
   from<TE extends TableExpression<DB, TB>>(
-    table: TE,
+    table: ReadonlyArray<ValidTableExpression<DB, TE>>,
   ): UpdateQueryBuilder<From<DB, TE>, UT, FromTables<DB, TB, TE>, O>
 
-  from(from: TableExpressionOrList<any, any>): any {
+  from(from: any): any {
     return new UpdateQueryBuilder({
       ...this.#props,
       queryNode: UpdateQueryNode.cloneWithFromItems(
@@ -375,7 +376,7 @@ export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
     K1 extends JoinReferenceExpression<DB, TB, TE>,
     K2 extends JoinReferenceExpression<DB, TB, TE>,
   >(
-    table: TE,
+    table: ValidTableExpression<DB, TE>,
     k1: K1,
     k2: K2,
   ): UpdateQueryBuilderWithInnerJoin<DB, UT, TB, O, TE>
@@ -383,7 +384,10 @@ export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
   innerJoin<
     TE extends TableExpression<DB, TB>,
     const FN extends JoinCallbackExpression<DB, TB, TE>,
-  >(table: TE, callback: FN): UpdateQueryBuilderWithInnerJoin<DB, UT, TB, O, TE>
+  >(
+    table: ValidTableExpression<DB, TE>,
+    callback: FN,
+  ): UpdateQueryBuilderWithInnerJoin<DB, UT, TB, O, TE>
 
   innerJoin(...args: any): any {
     return this.#join('InnerJoin', args)
@@ -397,7 +401,7 @@ export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
     K1 extends JoinReferenceExpression<DB, TB, TE>,
     K2 extends JoinReferenceExpression<DB, TB, TE>,
   >(
-    table: TE,
+    table: ValidTableExpression<DB, TE>,
     k1: K1,
     k2: K2,
   ): UpdateQueryBuilderWithLeftJoin<DB, UT, TB, O, TE>
@@ -405,7 +409,10 @@ export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
   leftJoin<
     TE extends TableExpression<DB, TB>,
     const FN extends JoinCallbackExpression<DB, TB, TE>,
-  >(table: TE, callback: FN): UpdateQueryBuilderWithLeftJoin<DB, UT, TB, O, TE>
+  >(
+    table: ValidTableExpression<DB, TE>,
+    callback: FN,
+  ): UpdateQueryBuilderWithLeftJoin<DB, UT, TB, O, TE>
 
   leftJoin(...args: any): any {
     return this.#join('LeftJoin', args)
@@ -429,7 +436,7 @@ export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
     R,
   >(
     this: Compilable<R>,
-    table: TE,
+    table: ValidTableExpression<DB, TE>,
     k1: K1,
     k2: K2,
   ): UpdateQueryBuilderWithRightJoin<DB, UT, TB, R, TE>
@@ -440,7 +447,7 @@ export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
     R,
   >(
     this: Compilable<R>,
-    table: TE,
+    table: ValidTableExpression<DB, TE>,
     callback: FN,
   ): UpdateQueryBuilderWithRightJoin<DB, UT, TB, R, TE>
 
@@ -461,7 +468,7 @@ export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
     R,
   >(
     this: Compilable<R>,
-    table: TE,
+    table: ValidTableExpression<DB, TE>,
     k1: K1,
     k2: K2,
   ): UpdateQueryBuilderWithFullJoin<DB, UT, TB, R, TE>
@@ -472,7 +479,7 @@ export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
     R,
   >(
     this: Compilable<R>,
-    table: TE,
+    table: ValidTableExpression<DB, TE>,
     callback: FN,
   ): UpdateQueryBuilderWithFullJoin<DB, UT, TB, R, TE>
 

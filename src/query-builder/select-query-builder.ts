@@ -12,6 +12,7 @@ import {
   type ShadowTableWith,
   type TableExpression,
   parseTable,
+  type ValidTableExpression,
 } from '../parser/table-parser.js'
 import {
   parseSelectArg,
@@ -725,7 +726,7 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
     K1 extends JoinReferenceExpression<DB, TB, TE>,
     K2 extends JoinReferenceExpression<DB, TB, TE>,
   >(
-    table: TE,
+    table: ValidTableExpression<DB, TE>,
     k1: K1,
     k2: K2,
   ): SelectQueryBuilderWithInnerJoin<DB, TB, O, TE>
@@ -734,7 +735,7 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
     TE extends TableExpression<DB, TB>,
     const FN extends JoinCallbackExpression<DB, TB, TE>,
   >(
-    table: TE,
+    table: ValidTableExpression<DB, TE>,
     callback: FN,
   ): SelectQueryBuilderWithInnerJoin<DB, TB, O, TE>
 
@@ -746,7 +747,7 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
     K1 extends JoinReferenceExpression<DB, TB, TE>,
     K2 extends JoinReferenceExpression<DB, TB, TE>,
   >(
-    table: TE,
+    table: ValidTableExpression<DB, TE>,
     k1: K1,
     k2: K2,
   ): SelectQueryBuilderWithLeftJoin<DB, TB, O, TE>
@@ -755,7 +756,7 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
     TE extends TableExpression<DB, TB>,
     const FN extends JoinCallbackExpression<DB, TB, TE>,
   >(
-    table: TE,
+    table: ValidTableExpression<DB, TE>,
     callback: FN,
   ): SelectQueryBuilderWithLeftJoin<DB, TB, O, TE>
 
@@ -776,7 +777,7 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
     R,
   >(
     this: Compilable<R>,
-    table: TE,
+    table: ValidTableExpression<DB, TE>,
     k1: K1,
     k2: K2,
   ): SelectQueryBuilderWithRightJoin<DB, TB, R, TE>
@@ -787,7 +788,7 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
     R,
   >(
     this: Compilable<R>,
-    table: TE,
+    table: ValidTableExpression<DB, TE>,
     callback: FN,
   ): SelectQueryBuilderWithRightJoin<DB, TB, R, TE>
 
@@ -806,7 +807,7 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
     R,
   >(
     this: Compilable<R>,
-    table: TE,
+    table: ValidTableExpression<DB, TE>,
     k1: K1,
     k2: K2,
   ): SelectQueryBuilderWithFullJoin<DB, TB, R, TE>
@@ -817,7 +818,7 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
     R,
   >(
     this: Compilable<R>,
-    table: TE,
+    table: ValidTableExpression<DB, TE>,
     callback: FN,
   ): SelectQueryBuilderWithFullJoin<DB, TB, R, TE>
 
@@ -825,7 +826,7 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
    * Just like {@link innerJoin} but adds a `cross join` instead of an `inner join`.
    */
   crossJoin<TE extends TableExpression<DB, TB>>(
-    table: TE,
+    table: ValidTableExpression<DB, TE>,
   ): SelectQueryBuilderWithInnerJoin<DB, TB, O, TE>
 
   /**
@@ -868,7 +869,7 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
     K1 extends JoinReferenceExpression<DB, TB, TE>,
     K2 extends JoinReferenceExpression<DB, TB, TE>,
   >(
-    table: TE,
+    table: ValidTableExpression<DB, TE>,
     k1: K1,
     k2: K2,
   ): SelectQueryBuilderWithInnerJoin<DB, TB, O, TE>
@@ -877,7 +878,7 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
     TE extends TableExpression<DB, TB>,
     const FN extends JoinCallbackExpression<DB, TB, TE>,
   >(
-    table: TE,
+    table: ValidTableExpression<DB, TE>,
     callback: FN,
   ): SelectQueryBuilderWithInnerJoin<DB, TB, O, TE>
 
@@ -921,7 +922,7 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
     K1 extends JoinReferenceExpression<DB, TB, TE>,
     K2 extends JoinReferenceExpression<DB, TB, TE>,
   >(
-    table: TE,
+    table: ValidTableExpression<DB, TE>,
     k1: K1,
     k2: K2,
   ): SelectQueryBuilderWithLeftJoin<DB, TB, O, TE>
@@ -930,7 +931,7 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
     TE extends TableExpression<DB, TB>,
     const FN extends JoinCallbackExpression<DB, TB, TE>,
   >(
-    table: TE,
+    table: ValidTableExpression<DB, TE>,
     callback: FN,
   ): SelectQueryBuilderWithLeftJoin<DB, TB, O, TE>
 
@@ -969,7 +970,7 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
    * ```
    */
   crossJoinLateral<TE extends TableExpression<DB, TB>>(
-    table: TE,
+    table: ValidTableExpression<DB, TE>,
   ): SelectQueryBuilderWithInnerJoin<DB, TB, O, TE>
 
   /**
@@ -1007,7 +1008,7 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
    * ```
    */
   crossApply<TE extends TableExpression<DB, TB>>(
-    table: TE,
+    table: ValidTableExpression<DB, TE>,
   ): SelectQueryBuilderWithInnerJoin<DB, TB, O, TE>
 
   /**
@@ -1016,7 +1017,7 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
    * This is only supported by some dialects like MS SQL Server.
    */
   outerApply<TE extends TableExpression<DB, TB>>(
-    table: TE,
+    table: ValidTableExpression<DB, TE>,
   ): SelectQueryBuilderWithLeftJoin<DB, TB, O, TE>
 
   /**
