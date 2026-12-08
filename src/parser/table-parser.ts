@@ -35,16 +35,18 @@ export type AnyAliasedTable<DB> = `${AnyTable<DB>} as ${string}`
 type LooseAliasedTable = `${string} as ${string}`
 
 export type ValidTableExpression<DB, TE> = [TE] extends [LooseAliasedTable]
-  ? ValidAliasedTables<DB, TE, TE>
+  ? ValidAliasedTables<DB, TE> | AnyTable<DB>
   : [TE] extends [ReadonlyArray<any>]
-    ? ValidAliasedTables<DB, TE, TE[number]>
+    ? ReadonlyArray<ValidTableExpressionElement<DB, TE[number]>> | AnyTable<DB>
     : TE
 
-type ValidAliasedTables<DB, TE, A> = [A] extends [`${infer T} as ${string}`]
-  ? [TE] extends [ReadonlyArray<any>]
-    ? ReadonlyArray<ValidAliasedTable<DB, T>>
-    : ValidAliasedTable<DB, T>
+type ValidAliasedTables<DB, TE> = [TE] extends [`${infer T} as ${string}`]
+  ? ValidAliasedTable<DB, T>
   : TE
+
+type ValidTableExpressionElement<DB, E> = E extends `${infer T} as ${string}`
+  ? ValidAliasedTable<DB, T>
+  : E
 
 type ValidAliasedTable<DB, T> =
   | `${T & keyof DB & string} as ${string}`
