@@ -234,3 +234,18 @@ async function testOutput(db: Kysely<Database>) {
   expectError(query.output(['inserted.species']))
   expectError(query.output((eb) => [eb.ref('deleted.owner_id').as('owner')]))
 }
+
+async function testUpdateFromReadonlyArray(db: Kysely<Database>) {
+  const tables = ['pet', 'toy'] as const
+
+  const r = await db
+    .updateTable('person')
+    .from(tables)
+    .whereRef('person.id', '=', 'pet.owner_id')
+    .whereRef('toy.pet_id', '=', 'pet.id')
+    .set({ last_name: 'Jennifer' })
+    .returning(['person.first_name', 'pet.name', 'toy.price'])
+    .executeTakeFirstOrThrow()
+
+  expectType<{ first_name: string; name: string; price: number }>(r)
+}

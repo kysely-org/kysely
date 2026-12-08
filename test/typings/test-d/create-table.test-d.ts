@@ -86,3 +86,18 @@ async function testCreateTableWithAsStatement(db: Kysely<Database>) {
   expectError(db.schema.createTable('test').as())
   expectError(db.schema.createTable('test').as('test'))
 }
+
+async function testCreateTableWithReadonlyArrays(db: Kysely<Database>) {
+  const columns = ['a', 'b'] as const
+
+  expectType<CreateTableBuilder<'test', 'a' | 'b'>>(
+    db.schema
+      .createTable('test')
+      .addColumn('a', 'integer')
+      .addColumn('b', 'integer')
+      .addPrimaryKeyConstraint('test_pk', columns)
+      .addUniqueConstraint('test_unique', columns)
+      .addIndex('test_index', columns)
+      .addForeignKeyConstraint('test_fk', columns, 'other', columns),
+  )
+}

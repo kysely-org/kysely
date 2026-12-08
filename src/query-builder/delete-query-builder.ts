@@ -275,7 +275,7 @@ export class DeleteQueryBuilder<DB, TB extends keyof DB, O>
    * ```
    */
   using<TE extends TableExpression<DB, keyof DB>>(
-    tables: TE[],
+    tables: ReadonlyArray<TE>,
   ): DeleteQueryBuilder<From<DB, TE>, FromTables<DB, TB, TE>, O>
 
   using<TE extends TableExpression<DB, keyof DB>>(

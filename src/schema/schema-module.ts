@@ -346,7 +346,7 @@ export class SchemaModule {
    *   .execute()
    * ```
    */
-  dropType(typeName: string | string[]): DropTypeBuilder {
+  dropType(typeName: string | ReadonlyArray<string>): DropTypeBuilder {
     return new DropTypeBuilder({
       queryId: createQueryId(),
       executor: this.#executor,

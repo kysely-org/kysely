@@ -19,7 +19,7 @@ export type PrimaryKeyConstraintNodeProps = Omit<
 type PrimaryKeyConstraintNodeFactory = Readonly<{
   is(node: OperationNode): node is PrimaryKeyConstraintNode
   create(
-    columns: string[],
+    columns: ReadonlyArray<string>,
     constraintName?: string,
   ): Readonly<PrimaryKeyConstraintNode>
   cloneWith(

@@ -200,7 +200,7 @@ export class CreateTableBuilder<TB extends string, C extends string = never>
    */
   addPrimaryKeyConstraint(
     constraintName: string,
-    columns: C[],
+    columns: ReadonlyArray<C>,
     build: PrimaryKeyConstraintBuilderCallback = noop,
   ): CreateTableBuilder<TB, C> {
     const constraintBuilder = build(
@@ -272,7 +272,7 @@ export class CreateTableBuilder<TB extends string, C extends string = never>
    */
   addUniqueConstraint(
     constraintName: string,
-    columns: (C | ExpressionOrFactory<any, any, any>)[],
+    columns: ReadonlyArray<C | ExpressionOrFactory<any, any, any>>,
     build: UniqueConstraintNodeBuilderCallback = noop,
   ): CreateTableBuilder<TB, C> {
     const uniqueConstraintBuilder = build(
@@ -326,7 +326,7 @@ export class CreateTableBuilder<TB extends string, C extends string = never>
    */
   addIndex(
     indexName: string,
-    columns: (C | ExpressionOrFactory<any, any, any>)[],
+    columns: ReadonlyArray<C | ExpressionOrFactory<any, any, any>>,
     build: CreateTableAddIndexBuilderCallback = noop,
   ): CreateTableBuilder<TB, C> {
     const addIndexBuilder = build(
@@ -432,9 +432,9 @@ export class CreateTableBuilder<TB extends string, C extends string = never>
    */
   addForeignKeyConstraint(
     constraintName: string,
-    columns: C[],
+    columns: ReadonlyArray<C>,
     targetTable: string,
-    targetColumns: string[],
+    targetColumns: ReadonlyArray<string>,
     build: ForeignKeyConstraintBuilderCallback = noop,
   ): CreateTableBuilder<TB, C> {
     const builder = build(
