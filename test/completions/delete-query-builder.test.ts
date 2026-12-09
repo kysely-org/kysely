@@ -1,0 +1,242 @@
+import { attest } from '@ark/attest'
+import { describe, it } from 'vitest'
+import type { Kysely } from '../../dist/index.js'
+
+interface Database {
+  person: { id: number; first_name: string }
+  pet: { id: number; owner_id: number; name: string }
+  toy: { id: number; pet_id: number }
+}
+
+declare const db: Kysely<Database>
+
+describe('DeleteQueryBuilder', () => {
+  it('should complete table names in `deleteFrom`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.deleteFrom(''),
+    ).completions({ '': ['person', 'pet', 'toy'] })
+  })
+
+  it('should complete table names in the first array element of `deleteFrom`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.deleteFrom(['']),
+    ).completions({ '': ['person', 'pet', 'toy'] })
+  })
+
+  it('should complete table names after the first array element of `deleteFrom`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.deleteFrom(['person', '']),
+    ).completions({ '': ['person', 'pet', 'toy'] })
+  })
+
+  it('should complete common table expression names in `deleteFrom`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db
+        .with('cte', (qc) => qc.selectFrom('person').select('id'))
+        .deleteFrom(''),
+    ).completions({ '': ['cte', 'person', 'pet', 'toy'] })
+  })
+
+  it('should complete table names and aliases in `using`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.deleteFrom('person as p').using(''),
+    ).completions({ '': ['p', 'person', 'pet', 'toy'] })
+  })
+
+  it('should complete table names in the first array element of `using`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.deleteFrom('person').using(['']),
+    ).completions({ '': ['person', 'pet', 'toy'] })
+  })
+
+  it('should complete table names after the first array element of `using`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.deleteFrom('person').using(['pet', '']),
+    ).completions({ '': ['person', 'pet', 'toy'] })
+  })
+
+  it('should complete the reference in `where`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.deleteFrom('person').where('', '<>', 1),
+    ).completions({
+      '': ['first_name', 'id', 'person.first_name', 'person.id'],
+    })
+  })
+
+  it('should complete the reference in `where` after `using`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.deleteFrom('person').using('pet').where('', '<>', 1),
+    ).completions({
+      '': [
+        'first_name',
+        'id',
+        'name',
+        'owner_id',
+        'person.first_name',
+        'person.id',
+        'pet.id',
+        'pet.name',
+        'pet.owner_id',
+      ],
+    })
+  })
+
+  it('should complete columns of an aliased table in `where`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.deleteFrom('person as p').where('', '<>', 1),
+    ).completions({ '': ['first_name', 'id', 'p.first_name', 'p.id'] })
+  })
+
+  it('should complete the reference in `where` callbacks', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.deleteFrom('person').where((eb) => eb('', '<>', 1)),
+    ).completions({
+      '': ['first_name', 'id', 'person.first_name', 'person.id'],
+    })
+  })
+
+  it('should complete columns of outer tables in `where` subqueries', () => {
+    attest(() =>
+      // @ts-expect-error
+      db
+        .deleteFrom('person')
+        .where((eb) => eb.exists(eb.selectFrom('pet').select(''))),
+    ).completions({
+      '': [
+        'first_name',
+        'id',
+        'name',
+        'owner_id',
+        'person.first_name',
+        'person.id',
+        'pet.id',
+        'pet.name',
+        'pet.owner_id',
+      ],
+    })
+  })
+
+  it('should complete the first reference in `whereRef`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.deleteFrom('person').whereRef('', '<>', 'id'),
+    ).completions({
+      '': ['first_name', 'id', 'person.first_name', 'person.id'],
+    })
+  })
+
+  it('should complete the second reference in `whereRef`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.deleteFrom('person').whereRef('id', '<>', ''),
+    ).completions({
+      '': ['first_name', 'id', 'person.first_name', 'person.id'],
+    })
+  })
+
+  it('should complete references in `returning`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.deleteFrom('person').returning(''),
+    ).completions({
+      '': ['first_name', 'id', 'person.first_name', 'person.id'],
+    })
+  })
+
+  it('should complete references in the first array element of `returning`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.deleteFrom('person').returning(['']),
+    ).completions({
+      '': ['first_name', 'id', 'person.first_name', 'person.id'],
+    })
+  })
+
+  it('should complete references after the first array element of `returning`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.deleteFrom('person').returning(['id', '']),
+    ).completions({
+      '': ['first_name', 'id', 'person.first_name', 'person.id'],
+    })
+  })
+
+  it('should complete references in `returning` callbacks', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.deleteFrom('person').returning((eb) => eb.ref('').as('x')),
+    ).completions({
+      '': ['first_name', 'id', 'person.first_name', 'person.id'],
+    })
+  })
+
+  it('should complete table names and aliases in `returningAll`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.deleteFrom('person as p').using('pet').returningAll(''),
+    ).completions({ '': ['p', 'pet'] })
+  })
+
+  it('should complete table names and aliases after the first array element of `returningAll`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.deleteFrom('person as p').using('pet').returningAll(['p', '']),
+    ).completions({ p: ['pet'], '': ['p', 'pet'] })
+  })
+
+  it('should complete references in `output`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.deleteFrom('person').output(''),
+    ).completions({ '': ['deleted.first_name', 'deleted.id'] })
+  })
+
+  it('should complete references after the first array element of `output`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.deleteFrom('person').output(['deleted.id', '']),
+    ).completions({ '': ['deleted.first_name', 'deleted.id'] })
+  })
+
+  it('should complete references and directions in `orderBy`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.deleteFrom('person').orderBy(''),
+    ).completions({
+      '': [
+        'first_name',
+        'first_name asc',
+        'first_name desc',
+        'id',
+        'id asc',
+        'id desc',
+        'person.first_name',
+        'person.first_name asc',
+        'person.first_name desc',
+        'person.id',
+        'person.id asc',
+        'person.id desc',
+      ],
+    })
+  })
+
+  it('should complete the reference in `orderBy` with a direction', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.deleteFrom('person').orderBy('', 'desc'),
+    ).completions({
+      '': ['first_name', 'id', 'person.first_name', 'person.id'],
+    })
+  })
+})
