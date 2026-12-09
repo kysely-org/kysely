@@ -29,8 +29,8 @@ import {
   PostgresIntrospector,
   PostgresQueryCompiler,
   sql,
-} from 'kysely'
-import { Deferred } from '../../../src/util/deferred.js'
+} from '../../../dist/index.js'
+import { Deferred } from '../../../dist/util/deferred.js'
 
 import {
   clearDatabase,

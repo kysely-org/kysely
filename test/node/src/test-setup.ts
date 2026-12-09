@@ -41,9 +41,9 @@ import {
   type JSONColumnType,
   type SqlBool,
   PGliteDialect,
-} from 'kysely'
+} from '../../../dist/index.js'
 import type { ConnectionConfiguration } from 'tedious'
-import type { DataTypeExpression } from '../../../src/parser/data-type-parser.js'
+import type { DataTypeExpression } from '../../../dist/parser/data-type-parser.js'
 
 export type Gender = 'male' | 'female' | 'other'
 export type MaritalStatus = 'single' | 'married' | 'divorced' | 'widowed'

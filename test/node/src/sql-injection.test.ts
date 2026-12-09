@@ -1,5 +1,5 @@
 import { expect } from 'chai'
-import { sql } from 'kysely'
+import { sql } from '../../../dist/index.js'
 import {
   clearJSONDatabase,
   destroyJSONTest,

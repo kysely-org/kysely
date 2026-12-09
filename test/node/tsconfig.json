@@ -6,7 +6,7 @@
     "module": "nodenext",
     "moduleResolution": "nodenext",
     "outDir": "dist",
-    "rootDir": "../..",
+    "rootDir": "./src",
     "types": ["mocha", "node"]
   }
 }

@@ -1,6 +1,6 @@
 import { expect } from 'chai'
 import { createSandbox, type SinonSpy } from 'sinon'
-import { logOnce } from 'kysely'
+import { logOnce } from '../../../dist/index.js'
 
 describe('logOnce', () => {
   let logSpy: SinonSpy

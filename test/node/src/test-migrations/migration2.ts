@@ -1,4 +1,4 @@
-import type { Kysely } from 'kysely'
+import type { Kysely } from '../../../../dist/index.js'
 
 export async function up(db: Kysely<any>): Promise<void> {
   await db.schema

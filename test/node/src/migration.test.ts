@@ -3,7 +3,7 @@ import { setTimeout } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'pathe'
 import { createSandbox, type SinonSpy } from 'sinon'
-import type { Kysely } from 'kysely'
+import type { Kysely } from '../../../dist/index.js'
 import {
   FileMigrationProvider,
   type Migration,
@@ -14,7 +14,7 @@ import {
   Migrator,
   NO_MIGRATIONS,
   type MigratorProps,
-} from 'kysely/migration'
+} from '../../../dist/migration/index.js'
 import {
   clearDatabase,
   destroyTest,

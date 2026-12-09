@@ -2,7 +2,7 @@ import {
   HandleEmptyInListsPlugin,
   pushValueIntoList,
   replaceWithNoncontingentExpression,
-} from 'kysely'
+} from '../../../dist/index.js'
 import {
   destroyTest,
   initTest,

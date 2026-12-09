@@ -65,14 +65,18 @@ function parseObjects(file) {
       const objectMatch = regex.exec(file.lines[lineIdx])
 
       if (objectMatch) {
+        const isEmpty = file.lines[lineIdx].endsWith('{}')
+
         const object = {
           name: objectMatch[1],
           lineIdx,
-          implements: parseImplements(file.lines[lineIdx]),
+          implements: parseImplements(
+            isEmpty ? file.lines[lineIdx].slice(0, -1) : file.lines[lineIdx],
+          ),
           properties: [],
         }
 
-        while (!file.lines[++lineIdx].startsWith('}')) {
+        while (!isEmpty && !file.lines[++lineIdx].startsWith('}')) {
           const propertyMatch = PROPERTY_REGEX.exec(file.lines[lineIdx])
 
           if (propertyMatch) {

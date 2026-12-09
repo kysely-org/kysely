@@ -12,7 +12,7 @@ import {
   type QueryResult,
   SelectionNode,
   TableNode,
-} from 'kysely'
+} from '../../../dist/index.js'
 import { type Database, expect } from './test-setup.js'
 
 describe('plugin composition', () => {

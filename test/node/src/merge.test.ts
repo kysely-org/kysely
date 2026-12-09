@@ -1,5 +1,5 @@
-import { MergeResult, sql } from 'kysely'
-import { mergeAction } from 'kysely/helpers/postgres'
+import { MergeResult, sql } from '../../../dist/index.js'
+import { mergeAction } from '../../../dist/helpers/postgres.js'
 import {
   DIALECTS,
   NOT_SUPPORTED,

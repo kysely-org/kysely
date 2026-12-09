@@ -1,5 +1,5 @@
 import { fail } from 'node:assert'
-import { type ColumnMetadata, sql } from 'kysely'
+import { type ColumnMetadata, sql } from '../../../dist/index.js'
 
 import {
   clearDatabase,

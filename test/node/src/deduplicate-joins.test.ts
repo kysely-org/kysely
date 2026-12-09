@@ -1,4 +1,4 @@
-import { DeduplicateJoinsPlugin } from 'kysely'
+import { DeduplicateJoinsPlugin } from '../../../dist/index.js'
 
 import {
   clearDatabase,

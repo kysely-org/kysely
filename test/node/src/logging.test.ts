@@ -7,7 +7,7 @@ import {
   Kysely,
   type LogConfig,
   PostgresDialect,
-} from 'kysely'
+} from '../../../dist/index.js'
 
 describe('logging', () => {
   let sandbox: SinonSandbox
