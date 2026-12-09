@@ -4,8 +4,8 @@ import {
   PostgresAdapter,
   PostgresIntrospector,
   PostgresQueryCompiler,
-} from 'kysely'
-import { ImmediateValuePlugin } from '../../../src/plugin/immediate-value/immediate-value-plugin.js'
+} from '../../../dist/index.js'
+import { ImmediateValuePlugin } from '../../../dist/plugin/immediate-value/immediate-value-plugin.js'
 import { type Database, NOT_SUPPORTED, testSql } from './test-setup.js'
 
 describe('ImmediateValuePlugin', () => {

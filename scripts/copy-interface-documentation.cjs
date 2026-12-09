@@ -64,7 +64,7 @@ function parseObjects(file) {
     for (const regex of OBJECT_REGEXES) {
       const objectMatch = regex.exec(file.lines[lineIdx])
 
-      if (objectMatch) {
+      if (objectMatch && !file.lines[lineIdx].endsWith('}')) {
         const object = {
           name: objectMatch[1],
           lineIdx,

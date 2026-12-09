@@ -8,7 +8,7 @@ import {
   PostgresQueryCompiler,
   type RootOperationNode,
   type QueryId,
-} from 'kysely'
+} from '../../../dist/index.js'
 import type { Database } from './test-setup.js'
 
 describe('queryId', () => {

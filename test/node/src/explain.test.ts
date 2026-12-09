@@ -1,6 +1,6 @@
 import { expect } from 'chai'
 import { createSandbox, type SinonSpy } from 'sinon'
-import { DefaultQueryExecutor, sql } from 'kysely'
+import { DefaultQueryExecutor, sql } from '../../../dist/index.js'
 import {
   clearDatabase,
   destroyTest,

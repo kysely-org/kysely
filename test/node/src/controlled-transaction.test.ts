@@ -25,7 +25,7 @@ import {
   CommittedTransactionError,
   isCommittedTransactionError,
   markAsCommittedTransactionErrorOrThrow,
-} from 'kysely'
+} from '../../../dist/index.js'
 import {
   DIALECTS,
   DIALECT_CONFIGS,
@@ -39,7 +39,7 @@ import {
   limit,
 } from './test-setup.js'
 import { PGlite, messages as pgliteMessages } from '@electric-sql/pglite'
-import { Deferred } from '../../../src/util/deferred.js'
+import { Deferred } from '../../../dist/util/deferred.js'
 
 for (const dialect of DIALECTS) {
   const { sqlSpec, variant } = dialect

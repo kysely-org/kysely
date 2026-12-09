@@ -7,27 +7,27 @@ import {
   type NumericString,
   expressionBuilder,
   type NonDehydrateable,
-} from 'kysely'
+} from '../../../dist/index.js'
 import {
   jsonArrayFrom as pg_jsonArrayFrom,
   jsonObjectFrom as pg_jsonObjectFrom,
   jsonBuildObject as pg_jsonBuildObject,
-} from 'kysely/helpers/postgres'
+} from '../../../dist/helpers/postgres.js'
 import {
   jsonArrayFrom as mysql_jsonArrayFrom,
   jsonObjectFrom as mysql_jsonObjectFrom,
   jsonBuildObject as mysql_jsonBuildObject,
-} from 'kysely/helpers/mysql'
+} from '../../../dist/helpers/mysql.js'
 import {
   jsonArrayFrom as mssql_jsonArrayFrom,
   jsonObjectFrom as mssql_jsonObjectFrom,
   jsonBuildObject as mssql_jsonBuildObject,
-} from 'kysely/helpers/mssql'
+} from '../../../dist/helpers/mssql.js'
 import {
   jsonArrayFrom as sqlite_jsonArrayFrom,
   jsonObjectFrom as sqlite_jsonObjectFrom,
   jsonBuildObject as sqlite_jsonBuildObject,
-} from 'kysely/helpers/sqlite'
+} from '../../../dist/helpers/sqlite.js'
 
 import {
   destroyTest,

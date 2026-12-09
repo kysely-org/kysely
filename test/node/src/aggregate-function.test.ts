@@ -4,7 +4,7 @@ import {
   type SimpleReferenceExpression,
   type ReferenceExpression,
   sql,
-} from 'kysely'
+} from '../../../dist/index.js'
 import {
   type Database,
   destroyTest,

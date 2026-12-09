@@ -5,7 +5,7 @@ import {
   ParseJSONResultsPlugin,
   type RawBuilder,
   sql,
-} from 'kysely'
+} from '../../../dist/index.js'
 
 import {
   destroyTest,

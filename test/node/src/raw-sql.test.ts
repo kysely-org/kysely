@@ -1,4 +1,9 @@
-import { sql, CompiledQuery, DefaultQueryCompiler, createQueryId } from 'kysely'
+import {
+  sql,
+  CompiledQuery,
+  DefaultQueryCompiler,
+  createQueryId,
+} from '../../../dist/index.js'
 
 import {
   clearDatabase,
