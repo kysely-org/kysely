@@ -1,4 +1,4 @@
-import { type Generated, Kysely, sql } from '../../../dist/index.js'
+import { type Generated, Kysely, sql } from 'kysely'
 
 import {
   destroyTest,

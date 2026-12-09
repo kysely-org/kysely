@@ -7,7 +7,7 @@ import {
   expect,
   initTest,
 } from './test-setup.js'
-import { type GeneratedAlways, Kysely, sql } from '../../../dist/index.js'
+import { type GeneratedAlways, Kysely, sql } from 'kysely'
 import { Request } from 'tedious'
 import { type SinonSandbox, type SinonSpy, createSandbox } from 'sinon'
 

@@ -1,9 +1,12 @@
 import { expectError, expectType } from 'tsd'
 import type { AlterTableBuilder, Kysely } from '../index.js'
 import type { Database } from '../shared.js'
-import { AlterTableExecutor } from '../../../dist/schema/alter-table-executor.js'
-import { AlterTableAddForeignKeyConstraintBuilder } from '../../../dist/schema/alter-table-add-foreign-key-constraint-builder.js'
-import { AlterTableAddIndexBuilder } from '../../../dist/schema/alter-table-add-index-builder.js'
+
+type AlterTableExecutor = ReturnType<AlterTableBuilder['renameTo']>
+type AlterTableAddForeignKeyConstraintBuilder = ReturnType<
+  AlterTableBuilder['addForeignKeyConstraint']
+>
+type AlterTableAddIndexBuilder = ReturnType<AlterTableBuilder['addIndex']>
 
 async function testAlterTableWithAddUniqueConstraint(db: Kysely<Database>) {
   expectType<AlterTableBuilder>(db.schema.alterTable('test'))

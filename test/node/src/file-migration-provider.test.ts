@@ -2,7 +2,7 @@ import { mkdir, readdir, rm, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'pathe'
 import { require as tsxRequire } from 'tsx/cjs/api'
-import { FileMigrationProvider } from '../../../dist/migration/file-migration-provider.js'
+import { FileMigrationProvider } from 'kysely/migration'
 import { expect } from './test-setup.js'
 
 const __filename = fileURLToPath(import.meta.url)

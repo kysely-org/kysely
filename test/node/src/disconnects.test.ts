@@ -1,4 +1,4 @@
-import { Kysely, MssqlDialect, sql } from '../../../dist/index.js'
+import { Kysely, MssqlDialect, sql } from 'kysely'
 import {
   DIALECTS,
   DIALECT_CONFIGS,

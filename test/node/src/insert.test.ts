@@ -1,9 +1,4 @@
-import {
-  type AliasedRawBuilder,
-  InsertResult,
-  Kysely,
-  sql,
-} from '../../../dist/index.js'
+import { type AliasedRawBuilder, InsertResult, Kysely, sql } from 'kysely'
 
 import {
   clearDatabase,

@@ -1,4 +1,4 @@
-import { sql } from '../../../dist/index.js'
+import { sql } from 'kysely'
 import {
   DIALECTS,
   type TestContext,

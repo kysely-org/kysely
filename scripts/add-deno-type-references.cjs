@@ -11,8 +11,10 @@ const forEachFile = require('./util/for-each-file.cjs')
 const DIST_PATH = path.join(__dirname, '..', 'dist')
 
 forEachFile(DIST_PATH, (filePath) => {
-  if (filePath.endsWith('.js')) {
-    const dTsFile = path.basename(filePath).replace(/\.js$/, '.d.ts')
+  const dTsPath = filePath.replace(/\.js$/, '.d.ts')
+
+  if (filePath.endsWith('.js') && fs.existsSync(dTsPath)) {
+    const dTsFile = path.basename(dTsPath)
     const content = fs.readFileSync(filePath, { encoding: 'utf-8' })
 
     fs.writeFileSync(

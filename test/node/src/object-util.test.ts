@@ -1,4 +1,4 @@
-import { isPlainObject } from '../../../dist/util/object-utils.js'
+import { isPlainObject } from '../../../src/util/object-utils.js'
 
 import { expect } from './test-setup.js'
 

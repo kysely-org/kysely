@@ -11,7 +11,7 @@ import {
   PostgresDialect,
   type RawBuilder,
   sql,
-} from '../../../dist/index.js'
+} from 'kysely'
 import {
   clearDatabase,
   type Database,

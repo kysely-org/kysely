@@ -76,7 +76,7 @@
     "test:outdatedts": "pnpm run build && cd test/outdated-ts && pnpm i && pnpm run test",
     "lint:deno": "deno lint --config=\"deno.lint.json\" ./src",
     "prettier": "prettier --write 'src/**/*.ts' 'test/**/*.ts'",
-    "build": "pnpm run clean && tsc && pnpm run script:add-deno-type-references && pnpm run script:copy-interface-doc",
+    "build": "pnpm run clean && tsdown && pnpm run script:add-deno-type-references && pnpm run script:copy-interface-doc",
     "script:copy-interface-doc": "node scripts/copy-interface-documentation.cjs",
     "script:add-deno-type-references": "node scripts/add-deno-type-references.cjs",
     "script:align-versions": "node --experimental-strip-types scripts/align-versions.mts",
@@ -124,6 +124,7 @@
     "tarn": "3.1.2",
     "tedious": "20.4.1",
     "tsd": "0.33.0",
+    "tsdown": "0.23.9",
     "tsx": "4.23.15",
     "typescript": "7.0.2",
     "vitest": "5.1.2"

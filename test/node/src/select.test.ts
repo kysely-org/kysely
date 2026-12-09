@@ -1,4 +1,4 @@
-import { Kysely, PostgresDialect, sql } from '../../../dist/index.js'
+import { Kysely, PostgresDialect, sql } from 'kysely'
 import { Pool } from 'pg'
 
 import {

@@ -1,4 +1,4 @@
-import { DeleteResult, sql } from '../../../dist/index.js'
+import { DeleteResult, sql } from 'kysely'
 
 import {
   clearDatabase,

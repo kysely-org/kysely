@@ -1,5 +1,5 @@
 import { Pool, type PoolClient } from 'pg'
-import { Kysely, PostgresDialect, sql } from '../../../dist/index.js'
+import { Kysely, PostgresDialect, sql } from 'kysely'
 import { DIALECTS, DIALECT_CONFIGS, expect } from './test-setup.js'
 
 const VARIANT = 'postgres'

@@ -1,4 +1,4 @@
-import { SafeNullComparisonPlugin } from '../../../dist/index.js'
+import { SafeNullComparisonPlugin } from 'kysely'
 
 import {
   clearDatabase,

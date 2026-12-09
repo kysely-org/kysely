@@ -1,4 +1,4 @@
-import { InsertResult, Kysely, sql } from '../../../dist/index.js'
+import { InsertResult, Kysely, sql } from 'kysely'
 import {
   clearDatabase,
   destroyTest,
