@@ -77,7 +77,7 @@
     "lint:deno": "deno lint --config=\"deno.lint.json\" ./src",
     "prettier": "prettier --write 'src/**/*.ts' 'test/**/*.ts'",
     "build": "pnpm run clean && tsdown && pnpm run script:add-deno-type-references && pnpm run script:copy-interface-doc",
-    "script:copy-interface-doc": "node scripts/copy-interface-documentation.cjs",
+    "script:copy-interface-doc": "node --experimental-strip-types scripts/copy-interface-documentation.mts",
     "script:add-deno-type-references": "node scripts/add-deno-type-references.cjs",
     "script:align-versions": "node --experimental-strip-types scripts/align-versions.mts",
     "script:generate-site-examples": "node scripts/generate-site-examples.mts",
