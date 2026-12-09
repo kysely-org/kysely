@@ -14,7 +14,7 @@ export default defineConfig({
   format: 'esm',
   outDir: 'dist',
   outputOptions: {
-    comments: { jsdoc: false },
+    comments: { annotation: true, jsdoc: false, legal: true },
   },
   platform: 'neutral',
 })
