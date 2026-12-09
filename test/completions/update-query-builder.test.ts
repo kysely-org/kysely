@@ -64,6 +64,315 @@ describe('UpdateQueryBuilder', () => {
     })
   })
 
+  it('should complete table names in `innerJoin`', () => {
+    // @ts-expect-error
+    attest(() => db.updateTable('person').innerJoin('')).completions({
+      '': ['person', 'pet', 'toy'],
+    })
+  })
+
+  it('should complete table names and aliases in `innerJoin`', () => {
+    // @ts-expect-error
+    attest(() => db.updateTable('person as p').innerJoin('')).completions({
+      '': ['p', 'person', 'pet', 'toy'],
+    })
+  })
+
+  it('should complete the first reference in `innerJoin`', () => {
+    // @ts-expect-error
+    attest(() => db.updateTable('person').innerJoin('pet', '')).completions({
+      '': [
+        'first_name',
+        'id',
+        'name',
+        'owner_id',
+        'person.first_name',
+        'person.id',
+        'pet.id',
+        'pet.name',
+        'pet.owner_id',
+      ],
+    })
+  })
+
+  it('should complete the second reference in `innerJoin`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.updateTable('person').innerJoin('pet', 'pet.owner_id', ''),
+    ).completions({
+      '': [
+        'first_name',
+        'id',
+        'name',
+        'owner_id',
+        'person.first_name',
+        'person.id',
+        'pet.id',
+        'pet.name',
+        'pet.owner_id',
+      ],
+    })
+  })
+
+  it('should complete references of an aliased table in `innerJoin`', () => {
+    // @ts-expect-error
+    attest(() =>
+      db.updateTable('person').innerJoin('pet as x', ''),
+    ).completions({
+      '': [
+        'first_name',
+        'id',
+        'name',
+        'owner_id',
+        'person.first_name',
+        'person.id',
+        'x.id',
+        'x.name',
+        'x.owner_id',
+      ],
+    })
+  })
+
+  it('should complete table names in `leftJoin`', () => {
+    // @ts-expect-error
+    attest(() => db.updateTable('person').leftJoin('')).completions({
+      '': ['person', 'pet', 'toy'],
+    })
+  })
+
+  it('should complete table names and aliases in `leftJoin`', () => {
+    // @ts-expect-error
+    attest(() => db.updateTable('person as p').leftJoin('')).completions({
+      '': ['p', 'person', 'pet', 'toy'],
+    })
+  })
+
+  it('should complete the first reference in `leftJoin`', () => {
+    // @ts-expect-error
+    attest(() => db.updateTable('person').leftJoin('pet', '')).completions({
+      '': [
+        'first_name',
+        'id',
+        'name',
+        'owner_id',
+        'person.first_name',
+        'person.id',
+        'pet.id',
+        'pet.name',
+        'pet.owner_id',
+      ],
+    })
+  })
+
+  it('should complete the second reference in `leftJoin`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.updateTable('person').leftJoin('pet', 'pet.owner_id', ''),
+    ).completions({
+      '': [
+        'first_name',
+        'id',
+        'name',
+        'owner_id',
+        'person.first_name',
+        'person.id',
+        'pet.id',
+        'pet.name',
+        'pet.owner_id',
+      ],
+    })
+  })
+
+  it('should complete references of an aliased table in `leftJoin`', () => {
+    // @ts-expect-error
+    attest(() => db.updateTable('person').leftJoin('pet as x', '')).completions(
+      {
+        '': [
+          'first_name',
+          'id',
+          'name',
+          'owner_id',
+          'person.first_name',
+          'person.id',
+          'x.id',
+          'x.name',
+          'x.owner_id',
+        ],
+      },
+    )
+  })
+
+  it('should complete table names in `rightJoin`', () => {
+    // @ts-expect-error
+    attest(() => db.updateTable('person').rightJoin('')).completions({
+      '': ['person', 'pet', 'toy'],
+    })
+  })
+
+  it('should complete table names and aliases in `rightJoin`', () => {
+    // @ts-expect-error
+    attest(() => db.updateTable('person as p').rightJoin('')).completions({
+      '': ['p', 'person', 'pet', 'toy'],
+    })
+  })
+
+  it('should complete the first reference in `rightJoin`', () => {
+    // @ts-expect-error
+    attest(() => db.updateTable('person').rightJoin('pet', '')).completions({
+      '': [
+        'first_name',
+        'id',
+        'name',
+        'owner_id',
+        'person.first_name',
+        'person.id',
+        'pet.id',
+        'pet.name',
+        'pet.owner_id',
+      ],
+    })
+  })
+
+  it('should complete the second reference in `rightJoin`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.updateTable('person').rightJoin('pet', 'pet.owner_id', ''),
+    ).completions({
+      '': [
+        'first_name',
+        'id',
+        'name',
+        'owner_id',
+        'person.first_name',
+        'person.id',
+        'pet.id',
+        'pet.name',
+        'pet.owner_id',
+      ],
+    })
+  })
+
+  it('should complete references of an aliased table in `rightJoin`', () => {
+    // @ts-expect-error
+    attest(() =>
+      db.updateTable('person').rightJoin('pet as x', ''),
+    ).completions({
+      '': [
+        'first_name',
+        'id',
+        'name',
+        'owner_id',
+        'person.first_name',
+        'person.id',
+        'x.id',
+        'x.name',
+        'x.owner_id',
+      ],
+    })
+  })
+
+  it('should complete table names in `fullJoin`', () => {
+    // @ts-expect-error
+    attest(() => db.updateTable('person').fullJoin('')).completions({
+      '': ['person', 'pet', 'toy'],
+    })
+  })
+
+  it('should complete table names and aliases in `fullJoin`', () => {
+    // @ts-expect-error
+    attest(() => db.updateTable('person as p').fullJoin('')).completions({
+      '': ['p', 'person', 'pet', 'toy'],
+    })
+  })
+
+  it('should complete the first reference in `fullJoin`', () => {
+    // @ts-expect-error
+    attest(() => db.updateTable('person').fullJoin('pet', '')).completions({
+      '': [
+        'first_name',
+        'id',
+        'name',
+        'owner_id',
+        'person.first_name',
+        'person.id',
+        'pet.id',
+        'pet.name',
+        'pet.owner_id',
+      ],
+    })
+  })
+
+  it('should complete the second reference in `fullJoin`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.updateTable('person').fullJoin('pet', 'pet.owner_id', ''),
+    ).completions({
+      '': [
+        'first_name',
+        'id',
+        'name',
+        'owner_id',
+        'person.first_name',
+        'person.id',
+        'pet.id',
+        'pet.name',
+        'pet.owner_id',
+      ],
+    })
+  })
+
+  it('should complete references of an aliased table in `fullJoin`', () => {
+    // @ts-expect-error
+    attest(() => db.updateTable('person').fullJoin('pet as x', '')).completions(
+      {
+        '': [
+          'first_name',
+          'id',
+          'name',
+          'owner_id',
+          'person.first_name',
+          'person.id',
+          'x.id',
+          'x.name',
+          'x.owner_id',
+        ],
+      },
+    )
+  })
+
+  it('should complete references of a subquery in `innerJoin`', () => {
+    attest(() =>
+      db
+        .updateTable('person')
+        // @ts-expect-error
+        .innerJoin(db.selectFrom('pet').select('pet.id').as('x'), 'x.id', ''),
+    ).completions({
+      '': ['first_name', 'id', 'person.first_name', 'person.id', 'x.id'],
+    })
+  })
+
+  it('should complete columns of joined tables after `innerJoin`', () => {
+    attest(() =>
+      db
+        .updateTable('person')
+        .innerJoin('pet', 'pet.owner_id', 'person.id')
+        // @ts-expect-error
+        .returning(''),
+    ).completions({
+      '': [
+        'first_name',
+        'id',
+        'name',
+        'owner_id',
+        'person.first_name',
+        'person.id',
+        'pet.id',
+        'pet.name',
+        'pet.owner_id',
+      ],
+    })
+  })
+
   it('should complete columns in `set`', () => {
     attest(() =>
       // @ts-expect-error
