@@ -274,6 +274,7 @@ export type {
 } from './util/type-utils.js'
 export type * from './util/infer-result.js'
 export { logOnce } from './util/log-once.js'
+export { dangerouslySkipFreeze } from './util/object-utils.js'
 export { createQueryId, type QueryId } from './util/query-id.js'
 export type { KyselyTypeError } from './util/type-error.js'
 export type {
