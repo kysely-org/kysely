@@ -81,6 +81,7 @@ minimumReleaseAgeStrict: true
 minimumReleaseAgeExclude:
   - afdocs@0.22.2
   - '@electric-sql/pglite@0.5.15'
+  - kysely-supabase@0.3.0
 
 overrides:
   # https://github.com/advisories/GHSA-27r3-jxmh-p828

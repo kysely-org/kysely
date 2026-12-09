@@ -387,8 +387,8 @@ importers:
         specifier: 0.2.0
         version: 0.2.0(kysely@0.29.9)(sequelize@6.37.8)
       kysely-supabase:
-        specifier: 0.2.1
-        version: 0.2.1(kysely@0.29.9)(supabase@2.122.1)
+        specifier: 0.3.0
+        version: 0.3.0(kysely@0.29.9)(supabase@2.122.1)
       kysely-typeorm:
         specifier: 0.3.0
         version: 0.3.0(kysely@0.29.9)(typeorm@0.3.31)
@@ -2966,9 +2966,6 @@ packages:
 
   '@types/react-router@5.1.20':
     resolution: {integrity: sha512-jGjmu/ZqS7FjSH6owMcD5qpq19+1RS9DeVRqfl1FeBMxTDQAGwlMWOcs52NDoXaNKyG3d1cYQFMs9rCrb88o9Q==}
-
-  '@types/react@19.3.0':
-    resolution: {integrity: sha512-N0rFCuH9YoxG9/m61l9MfpJKfmLOVU0em7ipIz6TRgSSkvReLB9vL85GB+yr8Bs5leqpvg96JSwF4ZS1s4viQg==}
 
   '@types/react@19.3.3':
     resolution: {integrity: sha512-K8uWpJc4teiuOPdiP1umjeA9rGMgVPiXuoL66fcS1QlwBT1WMqY8PORmub9FadopIs+RCW6siYEs7Lpq+vDlog==}
@@ -5642,11 +5639,12 @@ packages:
       kysely: '>= 0.24.0 < 1'
       sequelize: '>= 6.0.0 < 7'
 
-  kysely-supabase@0.2.1:
-    resolution: {integrity: sha512-3oL6pLXACy4QfoidvwIBc+g+01fAx46sQGlIaEl4cScMskuIC/GbEDjzsSwPHzfw80XX0gYZ9eytXikfzV5oew==}
+  kysely-supabase@0.3.0:
+    resolution: {integrity: sha512-8gnKSKdwbHcqthhYZu3f5UIZTqziRHgkiaF3b8ICrt60Pxm1LsIJNKIaq1F45oH7YtMyXsRtILrdItkjaGsRwA==}
+    engines: {node: '>=22'}
     peerDependencies:
       kysely: '>= 0.24.0 < 1'
-      supabase: '>= 1.0.0 < 3'
+      supabase: '>= 2.0.0 < 4'
 
   kysely-typeorm@0.3.0:
     resolution: {integrity: sha512-xQDx6+HagVmtXeuYd3Sz2CPYc/jOo7JO1ALldYPdwRrbiwSs9GFyNPp5JbElkfZB+T4DRb+A53pKWKYjlgSFeA==}
@@ -10831,7 +10829,7 @@ snapshots:
 
   '@docusaurus/react-loadable@6.0.0(react@19.3.1)':
     dependencies:
-      '@types/react': 19.3.0
+      '@types/react': 19.3.3
       react: 19.3.1
 
   '@docusaurus/theme-classic@3.10.2(@types/react@19.3.3)(acorn@8.16.0)(clean-css@5.3.3)(cssnano@6.1.2)(csso@5.0.5)(debug@4.4.3)(esbuild@0.28.2)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(react-dom@19.3.1)(react@19.3.1)(supports-color@10.2.2)(typescript@7.0.2)':
@@ -12291,10 +12289,6 @@ snapshots:
     dependencies:
       '@types/history': 4.7.11
       '@types/react': 19.3.3
-
-  '@types/react@19.3.0':
-    dependencies:
-      csstype: 3.2.3
 
   '@types/react@19.3.3':
     dependencies:
@@ -15017,7 +15011,7 @@ snapshots:
       kysely: 0.29.9
       sequelize: 6.37.8(mysql2@3.24.6)(pg@8.23.1)(supports-color@10.2.2)(tedious@20.4.1)
 
-  kysely-supabase@0.2.1(kysely@0.29.9)(supabase@2.122.1):
+  kysely-supabase@0.3.0(kysely@0.29.9)(supabase@2.122.1):
     dependencies:
       kysely: 0.29.9
       supabase: 2.122.1

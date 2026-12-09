@@ -46,7 +46,7 @@
     "hono": "catalog:http",
     "knex": "3.3.0",
     "kysely-sequelize": "0.2.0",
-    "kysely-supabase": "0.2.1",
+    "kysely-supabase": "0.3.0",
     "kysely-typeorm": "0.3.0",
     "mdast-util-from-markdown": "2.1.0",
     "mdast-util-gfm": "3.1.0",
