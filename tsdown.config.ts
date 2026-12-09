@@ -18,8 +18,8 @@ export default defineConfig({
         },
       }
     },
-    legacy: true,
     exclude: [/^(?!index$|helpers\/[^/]+$|migration\/index$|readonly\/index$)/],
+    legacy: true,
   },
   format: 'esm',
   outDir: 'dist',
