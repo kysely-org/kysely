@@ -80,6 +80,7 @@ minimumReleaseAgeStrict: true
 
 minimumReleaseAgeExclude:
   - kysely-supabase@0.3.0
+  - kysely-typeorm@0.4.0
 
 overrides:
   # https://github.com/advisories/GHSA-27r3-jxmh-p828

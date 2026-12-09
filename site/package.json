@@ -47,7 +47,7 @@
     "knex": "3.3.0",
     "kysely-sequelize": "0.2.0",
     "kysely-supabase": "0.3.0",
-    "kysely-typeorm": "0.3.0",
+    "kysely-typeorm": "0.4.0",
     "mdast-util-from-markdown": "2.1.0",
     "mdast-util-gfm": "3.1.0",
     "mdast-util-to-hast": "13.2.2",
@@ -62,7 +62,7 @@
     "shiki": "4.6.0",
     "supabase": "3.5.0",
     "twoslash": "0.3.9",
-    "typeorm": "0.3.31",
+    "typeorm": "1.1.4",
     "typescript": "7.0.2",
     "typescript-6": "npm:typescript@6.0.3"
   },
