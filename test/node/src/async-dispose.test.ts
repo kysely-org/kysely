@@ -10,7 +10,7 @@ import {
   type QueryResult,
   type RootOperationNode,
   sql,
-} from '../../../dist/index.js'
+} from 'kysely'
 import { expect } from './test-setup.js'
 
 describe('async dispose', function () {

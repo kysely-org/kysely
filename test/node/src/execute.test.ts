@@ -4,7 +4,7 @@ import {
   NoResultError,
   type QueryExecutor,
   QueryNode,
-} from '../../../dist/index.js'
+} from 'kysely'
 import {
   clearDatabase,
   destroyTest,

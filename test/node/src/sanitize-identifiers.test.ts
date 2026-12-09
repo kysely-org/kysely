@@ -1,4 +1,4 @@
-import type { Updateable } from '../../../dist/index.js'
+import type { Updateable } from 'kysely'
 
 import {
   destroyTest,

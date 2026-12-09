@@ -18,7 +18,7 @@ import {
   type QueryResult,
   type RawBuilder,
   sql,
-} from '../../../dist/index.js'
+} from 'kysely'
 import {
   clearDatabase,
   type Database,

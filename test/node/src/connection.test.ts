@@ -8,8 +8,8 @@ import {
   PostgresAdapter,
   PostgresIntrospector,
   PostgresQueryCompiler,
-} from '../../../dist/index.js'
-import { Deferred } from '../../../dist/util/deferred.js'
+} from 'kysely'
+import { Deferred } from '../../../src/util/deferred.js'
 
 import { expect, type Database } from './test-setup.js'
 
