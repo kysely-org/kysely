@@ -50,3 +50,12 @@ runs:
           printf 'Registry rate limit; retrying database startup (%d/8) in %ds.\n' "$((attempt + 1))" "$delay" >&2
           sleep "$delay"
         done
+
+    - name: wait for mssql
+      if: ${{ inputs.services == '' || contains(format(' {0} ', inputs.services), ' waitmssql ') }}
+      shell: bash
+      run: |
+        if ! timeout 120 docker compose wait waitmssql; then
+          docker compose logs mssql waitmssql
+          exit 1
+        fi
