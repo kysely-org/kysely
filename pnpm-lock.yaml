@@ -390,8 +390,8 @@ importers:
         specifier: 0.3.0
         version: 0.3.0(kysely@0.29.9)(supabase@3.5.0)
       kysely-typeorm:
-        specifier: 0.3.0
-        version: 0.3.0(kysely@0.29.9)(typeorm@0.3.31)
+        specifier: 0.4.0
+        version: 0.4.0(kysely@0.29.9)(typeorm@0.3.31)
       mdast-util-from-markdown:
         specifier: 2.1.0
         version: 2.1.0(supports-color@10.2.2)
@@ -5646,11 +5646,12 @@ packages:
       kysely: '>= 0.24.0 < 1'
       supabase: '>= 2.0.0 < 4'
 
-  kysely-typeorm@0.3.0:
-    resolution: {integrity: sha512-xQDx6+HagVmtXeuYd3Sz2CPYc/jOo7JO1ALldYPdwRrbiwSs9GFyNPp5JbElkfZB+T4DRb+A53pKWKYjlgSFeA==}
+  kysely-typeorm@0.4.0:
+    resolution: {integrity: sha512-tbJxnENr+q23AeHRFVD91oz2r8g4SgptR9jWKVdIRwDEymcZ91NYWP+knYL2znjpxe4qr6laEyq8xguK+OTq5Q==}
+    engines: {node: '>=22'}
     peerDependencies:
-      kysely: '>= 0.24.0 < 1'
-      typeorm: '>= 0.3.0 < 0.4.0'
+      kysely: ^0.29
+      typeorm: ^1
 
   kysely@0.29.9:
     resolution: {integrity: sha512-K48ErswC3MlIcBqR0pYIIEl+n9rIgwxgzaM1FxKHMXn7egxr1NHj7bCeF98mXl9A3/QoL5I7mo5S/mLXgeDgGA==}
@@ -15016,7 +15017,7 @@ snapshots:
       kysely: 0.29.9
       supabase: 3.5.0
 
-  kysely-typeorm@0.3.0(kysely@0.29.9)(typeorm@0.3.31):
+  kysely-typeorm@0.4.0(kysely@0.29.9)(typeorm@0.3.31):
     dependencies:
       kysely: 0.29.9
       typeorm: 0.3.31(better-sqlite3@13.2.0)(mysql2@3.24.6)(pg@8.23.1)(supports-color@10.2.2)
