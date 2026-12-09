@@ -12,7 +12,7 @@ allowBuilds:
   core-js-pure: false # site dependency, useless scripts
   esbuild@0.28.2: true # tsx@4.3.1 / docusaurus dependency || direct.
   sharp: false # wrangler dependency, useless scripts
-  workerd@1.20261110.1: true # wrangler@4.160.0 dependency
+  workerd@1.20261203.1: true # wrangler@4.171.1 dependency
 
 auditConfig:
   # Don't show in `pnpm audit`.
