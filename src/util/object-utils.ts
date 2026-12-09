@@ -75,8 +75,28 @@ export function isPlainObject(obj: unknown): obj is Record<string, unknown> {
   return Object.getPrototypeOf(obj) === proto
 }
 
+/**
+ * Stops Kysely from freezing the objects it creates from now on, e.g. operation
+ * nodes, builder props and compiled queries.
+ *
+ * Builders share operation node subtrees across queries, so without freezing,
+ * a mutation in one query (e.g. by a third-party plugin) can corrupt others.
+ *
+ * Call it once, at the root of your program, before any Kysely objects are
+ * created. Objects created before the call stay frozen. It affects every
+ * consumer of this copy of Kysely in the process, including other libraries.
+ * It cannot be undone.
+ *
+ * @deprecated we do not recommend doing this, and are not accountable for any issues it causes.
+ */
+export function dangerouslySkipFreeze(): void {
+  freezeImpl = (obj) => obj
+}
+
+let freezeImpl: <T>(obj: T) => Readonly<T> = Object.freeze
+
 export function freeze<T>(obj: T): Readonly<T> {
-  return Object.freeze(obj)
+  return freezeImpl(obj)
 }
 
 export function asArray<T>(arg: T | ReadonlyArray<T>): ReadonlyArray<T> {
