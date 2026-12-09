@@ -18,6 +18,29 @@ describe('UpdateQueryBuilder', () => {
     })
   })
 
+  it('should complete table names in the first array element of `updateTable`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.updateTable(['']),
+    ).completions({ '': ['person', 'pet', 'toy'] })
+  })
+
+  it('should complete table names after the first array element of `updateTable`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.updateTable(['person', '']),
+    ).completions({ '': ['person', 'pet', 'toy'] })
+  })
+
+  it('should complete common table expression names in `updateTable`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db
+        .with('cte', (qc) => qc.selectFrom('person').select('id'))
+        .updateTable(''),
+    ).completions({ '': ['cte', 'person', 'pet', 'toy'] })
+  })
+
   it('should complete table names in `from`', () => {
     // @ts-expect-error
     attest(() => db.updateTable('person as p').from('')).completions({
@@ -38,6 +61,216 @@ describe('UpdateQueryBuilder', () => {
       db.updateTable('person as p').from(['pet', '']),
     ).completions({
       '': ['p', 'person', 'pet', 'toy'],
+    })
+  })
+
+  it('should complete columns in `set`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.updateTable('person').set('', 'x'),
+    ).completions({
+      '': ['first_name', 'id', 'person.first_name', 'person.id'],
+    })
+  })
+
+  it('should complete columns of an aliased table in `set`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.updateTable('person as p').set('', 'x'),
+    ).completions({ '': ['first_name', 'id', 'p.first_name', 'p.id'] })
+  })
+
+  it('should complete references in `set` callbacks', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.updateTable('person').set((eb) => ({ first_name: eb.ref('') })),
+    ).completions({
+      '': ['first_name', 'id', 'person.first_name', 'person.id'],
+    })
+  })
+
+  it('should complete columns of outer tables in `set` subqueries', () => {
+    attest(() =>
+      // @ts-expect-error
+      db
+        .updateTable('person')
+        .set((eb) => ({ first_name: eb.selectFrom('pet').select('') })),
+    ).completions({
+      '': [
+        'first_name',
+        'id',
+        'name',
+        'owner_id',
+        'person.first_name',
+        'person.id',
+        'pet.id',
+        'pet.name',
+        'pet.owner_id',
+      ],
+    })
+  })
+
+  it('should complete the reference in `where`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.updateTable('person').where('', '<>', 1),
+    ).completions({
+      '': ['first_name', 'id', 'person.first_name', 'person.id'],
+    })
+  })
+
+  it('should complete the reference in `where` after `from`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.updateTable('person').from('pet').where('', '<>', 1),
+    ).completions({
+      '': [
+        'first_name',
+        'id',
+        'name',
+        'owner_id',
+        'person.first_name',
+        'person.id',
+        'pet.id',
+        'pet.name',
+        'pet.owner_id',
+      ],
+    })
+  })
+
+  it('should complete the reference in `where` callbacks', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.updateTable('person').where((eb) => eb('', '<>', 1)),
+    ).completions({
+      '': ['first_name', 'id', 'person.first_name', 'person.id'],
+    })
+  })
+
+  it('should complete the first reference in `whereRef`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.updateTable('person').whereRef('', '<>', 'id'),
+    ).completions({
+      '': ['first_name', 'id', 'person.first_name', 'person.id'],
+    })
+  })
+
+  it('should complete the second reference in `whereRef`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.updateTable('person').whereRef('id', '<>', ''),
+    ).completions({
+      '': ['first_name', 'id', 'person.first_name', 'person.id'],
+    })
+  })
+
+  it('should complete references in `returning`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.updateTable('person').returning(''),
+    ).completions({
+      '': ['first_name', 'id', 'person.first_name', 'person.id'],
+    })
+  })
+
+  it('should complete references in the first array element of `returning`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.updateTable('person').returning(['']),
+    ).completions({
+      '': ['first_name', 'id', 'person.first_name', 'person.id'],
+    })
+  })
+
+  it('should complete references after the first array element of `returning`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.updateTable('person').returning(['id', '']),
+    ).completions({
+      '': ['first_name', 'id', 'person.first_name', 'person.id'],
+    })
+  })
+
+  it('should complete references in `returning` callbacks', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.updateTable('person').returning((eb) => eb.ref('').as('x')),
+    ).completions({
+      '': ['first_name', 'id', 'person.first_name', 'person.id'],
+    })
+  })
+
+  it('should complete table names and aliases in `returningAll`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.updateTable('person as p').from('pet').returningAll(''),
+    ).completions({ '': ['p', 'pet'] })
+  })
+
+  it('should complete table names and aliases after the first array element of `returningAll`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.updateTable('person as p').from('pet').returningAll(['p', '']),
+    ).completions({ p: ['pet'], '': ['p', 'pet'] })
+  })
+
+  it('should complete references in `output`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.updateTable('person').output(''),
+    ).completions({
+      '': [
+        'deleted.first_name',
+        'deleted.id',
+        'inserted.first_name',
+        'inserted.id',
+      ],
+    })
+  })
+
+  it('should complete references after the first array element of `output`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.updateTable('person').output(['inserted.id', '']),
+    ).completions({
+      '': [
+        'deleted.first_name',
+        'deleted.id',
+        'inserted.first_name',
+        'inserted.id',
+      ],
+    })
+  })
+
+  it('should complete references and directions in `orderBy`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.updateTable('person').orderBy(''),
+    ).completions({
+      '': [
+        'first_name',
+        'first_name asc',
+        'first_name desc',
+        'id',
+        'id asc',
+        'id desc',
+        'person.first_name',
+        'person.first_name asc',
+        'person.first_name desc',
+        'person.id',
+        'person.id asc',
+        'person.id desc',
+      ],
+    })
+  })
+
+  it('should complete the reference in `orderBy` with a direction', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.updateTable('person').orderBy('', 'desc'),
+    ).completions({
+      '': ['first_name', 'id', 'person.first_name', 'person.id'],
     })
   })
 })
