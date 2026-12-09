@@ -236,7 +236,7 @@ jobs:
       cancel-in-progress: ${{ github.ref_name != 'master' }}
       group: ${{ github.workflow }}-completions-${{ github.event.pull_request.number || github.sha }}
 
-    name: Completions
+    name: TypeScript Completions
     runs-on: ubuntu-latest
 
     steps:
