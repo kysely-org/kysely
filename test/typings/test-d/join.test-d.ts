@@ -310,6 +310,14 @@ async function testJoinNonExistentTable(db: Kysely<Database>) {
     // @ts-expect-error
     .rightJoin('NO_SUCH_TABLE', 'NO_SUCH_TABLE.id', 'person.id')
   expectType<SelectQueryBuilder<any, any, { first_name: string | null }>>(r3)
+
+  const r4 = await db
+    .selectFrom('person')
+    // @ts-expect-error
+    .innerJoin('NO_SUCH_TABLE', 'NO_SUCH_TABLE.id', 'person.id')
+    .selectAll()
+    .execute()
+  expectType<{ [x: string]: any }[]>(r4)
 }
 
 async function testJoinSubqueryWithReferences(db: Kysely<Database>) {
