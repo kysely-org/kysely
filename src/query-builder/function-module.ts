@@ -450,7 +450,8 @@ export interface FunctionModule<DB, TB extends keyof DB> {
   countAll<O extends number | string | bigint>(): AggregateFunctionBuilder<
     DB,
     TB,
-    O
+    O,
+    'star'
   >
 
   /**

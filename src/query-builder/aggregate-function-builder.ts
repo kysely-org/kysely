@@ -27,7 +27,26 @@ import {
 import type { OrderByInterface } from './order-by-interface.js'
 import { QueryNode } from '../operation-node/query-node.js'
 
-export class AggregateFunctionBuilder<DB, TB extends keyof DB, O = unknown>
+/**
+ * The modifiers that have been applied to an {@link AggregateFunctionBuilder}.
+ *
+ * SQL doesn't allow every combination: `distinct` and an `order by` inside
+ * the function can't be combined with `over`, and `count(*)` can't be
+ * `distinct`. The builder tracks them in its type to reject those combinations.
+ *
+ * - `distinct`: {@link AggregateFunctionBuilder.distinct} was called.
+ * - `orderBy`: {@link AggregateFunctionBuilder.orderBy} was called.
+ * - `over`: {@link AggregateFunctionBuilder.over} was called.
+ * - `star`: the function's argument is `*`, as in `countAll()`.
+ */
+export type AggregateFunctionModifier = 'distinct' | 'orderBy' | 'over' | 'star'
+
+export class AggregateFunctionBuilder<
+  DB,
+  TB extends keyof DB,
+  O = unknown,
+  M extends AggregateFunctionModifier = never,
+>
   implements OrderByInterface<DB, TB, {}>, AliasableExpression<O>
 {
   readonly #props: AggregateFunctionBuilderProps
@@ -38,6 +57,16 @@ export class AggregateFunctionBuilder<DB, TB extends keyof DB, O = unknown>
 
   /** @private */
   get expressionType(): O | undefined {
+    return undefined
+  }
+
+  /**
+   * @private
+   *
+   * Makes the applied modifiers part of the type, so that `distinct`,
+   * `orderBy` and `over` can reject the combinations SQL doesn't allow.
+   */
+  get modifiers(): M | undefined {
     return undefined
   }
 
@@ -69,7 +98,7 @@ export class AggregateFunctionBuilder<DB, TB extends keyof DB, O = unknown>
   as<A extends string>(
     alias: A,
   ): AliasedAggregateFunctionBuilder<DB, TB, O, A> {
-    return new AliasedAggregateFunctionBuilder(this, alias)
+    return new AliasedAggregateFunctionBuilder<DB, TB, O, A>(this, alias)
   }
 
   /**
@@ -93,7 +122,9 @@ export class AggregateFunctionBuilder<DB, TB extends keyof DB, O = unknown>
    * from "person"
    * ```
    */
-  distinct(): AggregateFunctionBuilder<DB, TB, O> {
+  distinct(
+    this: AggregateFunctionBuilder<DB, TB, O, 'distinct' | 'orderBy'>,
+  ): AggregateFunctionBuilder<DB, TB, O, M | 'distinct'> {
     return new AggregateFunctionBuilder({
       ...this.#props,
       aggregateFunctionNode: AggregateFunctionNode.cloneWithDistinct(
@@ -126,9 +157,10 @@ export class AggregateFunctionBuilder<DB, TB extends keyof DB, O = unknown>
    * ```
    */
   orderBy<OE extends OrderByExpression<DB, TB, {}>>(
+    this: AggregateFunctionBuilder<DB, TB, O, 'distinct' | 'orderBy' | 'star'>,
     expr: OE,
     modifiers?: OrderByModifiers,
-  ): AggregateFunctionBuilder<DB, TB, O>
+  ): AggregateFunctionBuilder<DB, TB, O, M | 'orderBy'>
 
   // TODO: remove in v0.29
   /**
@@ -138,24 +170,29 @@ export class AggregateFunctionBuilder<DB, TB extends keyof DB, O = unknown>
     OE extends
       | OrderByExpression<DB, TB, {}>
       | DirectedOrderByStringReference<DB, TB, {}>,
-  >(exprs: ReadonlyArray<OE>): AggregateFunctionBuilder<DB, TB, O>
+  >(
+    this: AggregateFunctionBuilder<DB, TB, O, 'distinct' | 'orderBy' | 'star'>,
+    exprs: ReadonlyArray<OE>,
+  ): AggregateFunctionBuilder<DB, TB, O, M | 'orderBy'>
 
   // TODO: remove in v0.29
   /**
    * @deprecated It does ~2.9x more compile-time instantiations compared to a `orderBy(expr, direction)` call.
    */
   orderBy<OE extends DirectedOrderByStringReference<DB, TB, {}>>(
+    this: AggregateFunctionBuilder<DB, TB, O, 'distinct' | 'orderBy' | 'star'>,
     expr: OE,
-  ): AggregateFunctionBuilder<DB, TB, O>
+  ): AggregateFunctionBuilder<DB, TB, O, M | 'orderBy'>
 
   // TODO: remove in v0.29
   /**
    * @deprecated Use `orderBy(expr, (ob) => ...)` instead.
    */
   orderBy<OE extends OrderByExpression<DB, TB, {}>>(
+    this: AggregateFunctionBuilder<DB, TB, O, 'distinct' | 'orderBy' | 'star'>,
     expr: OE,
     modifiers: Expression<any>,
-  ): AggregateFunctionBuilder<DB, TB, O>
+  ): AggregateFunctionBuilder<DB, TB, O, M | 'orderBy'>
 
   orderBy(...args: any[]): any {
     return new AggregateFunctionBuilder({
@@ -167,7 +204,7 @@ export class AggregateFunctionBuilder<DB, TB extends keyof DB, O = unknown>
     })
   }
 
-  clearOrderBy(): AggregateFunctionBuilder<DB, TB, O> {
+  clearOrderBy(): AggregateFunctionBuilder<DB, TB, O, Exclude<M, 'orderBy'>> {
     return new AggregateFunctionBuilder({
       ...this.#props,
       aggregateFunctionNode: QueryNode.cloneWithoutOrderBy(
@@ -207,7 +244,7 @@ export class AggregateFunctionBuilder<DB, TB extends keyof DB, O = unknown>
   withinGroupOrderBy<OE extends OrderByExpression<DB, TB, {}>>(
     expr: OE,
     modifiers?: OrderByModifiers,
-  ): AggregateFunctionBuilder<DB, TB, O>
+  ): AggregateFunctionBuilder<DB, TB, O, M>
 
   // TODO: remove in v0.29
   /**
@@ -217,7 +254,7 @@ export class AggregateFunctionBuilder<DB, TB extends keyof DB, O = unknown>
     OE extends
       | OrderByExpression<DB, TB, {}>
       | DirectedOrderByStringReference<DB, TB, {}>,
-  >(exprs: ReadonlyArray<OE>): AggregateFunctionBuilder<DB, TB, O>
+  >(exprs: ReadonlyArray<OE>): AggregateFunctionBuilder<DB, TB, O, M>
 
   // TODO: remove in v0.29
   /**
@@ -225,7 +262,7 @@ export class AggregateFunctionBuilder<DB, TB extends keyof DB, O = unknown>
    */
   withinGroupOrderBy<OE extends DirectedOrderByStringReference<DB, TB, {}>>(
     expr: OE,
-  ): AggregateFunctionBuilder<DB, TB, O>
+  ): AggregateFunctionBuilder<DB, TB, O, M>
 
   // TODO: remove in v0.29
   /**
@@ -234,7 +271,7 @@ export class AggregateFunctionBuilder<DB, TB extends keyof DB, O = unknown>
   withinGroupOrderBy<OE extends OrderByExpression<DB, TB, {}>>(
     expr: OE,
     modifiers: Expression<any>,
-  ): AggregateFunctionBuilder<DB, TB, O>
+  ): AggregateFunctionBuilder<DB, TB, O, M>
 
   withinGroupOrderBy(...args: any[]): any {
     return new AggregateFunctionBuilder({
@@ -295,11 +332,11 @@ export class AggregateFunctionBuilder<DB, TB extends keyof DB, O = unknown>
     lhs: RE,
     op: ComparisonOperatorExpression,
     rhs: VE,
-  ): AggregateFunctionBuilder<DB, TB, O>
+  ): AggregateFunctionBuilder<DB, TB, O, M>
 
   filterWhere<E extends ExpressionOrFactory<DB, TB, SqlBool>>(
     expression: E,
-  ): AggregateFunctionBuilder<DB, TB, O>
+  ): AggregateFunctionBuilder<DB, TB, O, M>
 
   filterWhere(...args: any[]): any {
     return new AggregateFunctionBuilder({
@@ -350,7 +387,7 @@ export class AggregateFunctionBuilder<DB, TB extends keyof DB, O = unknown>
     lhs: LRE,
     op: ComparisonOperatorExpression,
     rhs: RRE,
-  ): AggregateFunctionBuilder<DB, TB, O> {
+  ): AggregateFunctionBuilder<DB, TB, O, M> {
     return new AggregateFunctionBuilder({
       ...this.#props,
       aggregateFunctionNode: AggregateFunctionNode.cloneWithFilter(
@@ -403,8 +440,9 @@ export class AggregateFunctionBuilder<DB, TB extends keyof DB, O = unknown>
    * ```
    */
   over(
+    this: AggregateFunctionBuilder<DB, TB, O, 'over' | 'star'>,
     over?: OverBuilderCallback<DB, TB>,
-  ): AggregateFunctionBuilder<DB, TB, O> {
+  ): AggregateFunctionBuilder<DB, TB, O, M | 'over'> {
     const builder = createOverBuilder()
 
     return new AggregateFunctionBuilder({
@@ -430,7 +468,7 @@ export class AggregateFunctionBuilder<DB, TB extends keyof DB, O = unknown>
    * This method call doesn't change the SQL in any way. This methods simply
    * returns a copy of this `AggregateFunctionBuilder` with a new output type.
    */
-  $castTo<C>(): AggregateFunctionBuilder<DB, TB, C> {
+  $castTo<C>(): AggregateFunctionBuilder<DB, TB, C, M> {
     return new AggregateFunctionBuilder(this.#props)
   }
 
@@ -443,7 +481,7 @@ export class AggregateFunctionBuilder<DB, TB extends keyof DB, O = unknown>
    * This method call doesn't change the SQL in any way. This methods simply
    * returns a copy of `this` with a new output type.
    */
-  $notNull(): AggregateFunctionBuilder<DB, TB, Exclude<O, null>> {
+  $notNull(): AggregateFunctionBuilder<DB, TB, Exclude<O, null>, M> {
     return new AggregateFunctionBuilder(this.#props)
   }
 
@@ -461,11 +499,21 @@ export class AliasedAggregateFunctionBuilder<
   O = unknown,
   A extends string = never,
 > implements AliasedExpression<O, A> {
-  readonly #aggregateFunctionBuilder: AggregateFunctionBuilder<DB, TB, O>
+  readonly #aggregateFunctionBuilder: AggregateFunctionBuilder<
+    DB,
+    TB,
+    O,
+    AggregateFunctionModifier
+  >
   readonly #alias: A
 
   constructor(
-    aggregateFunctionBuilder: AggregateFunctionBuilder<DB, TB, O>,
+    aggregateFunctionBuilder: AggregateFunctionBuilder<
+      DB,
+      TB,
+      O,
+      AggregateFunctionModifier
+    >,
     alias: A,
   ) {
     this.#aggregateFunctionBuilder = aggregateFunctionBuilder

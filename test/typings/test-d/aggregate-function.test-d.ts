@@ -4,7 +4,12 @@ import {
   expectNotAssignable,
   expectType,
 } from 'tsd'
-import { type Generated, type Kysely, sql } from '../index.js'
+import {
+  type AggregateFunctionBuilder,
+  type Generated,
+  type Kysely,
+  sql,
+} from '../index.js'
 import type { Database } from '../shared.js'
 
 async function testSelectWithoutAs(db: Kysely<Database>) {
@@ -376,6 +381,60 @@ async function testSelectWithDistinct(db: Kysely<Database>) {
   expectAssignable<number>(result.max_age)
   expectAssignable<number>(result.min_age)
   expectAssignable<string | number | bigint>(result.total_age)
+}
+
+async function testSelectWithInvalidModifierCombinations(db: Kysely<Database>) {
+  const { count, countAll, sum } = db.fn
+
+  // `distinct` and `over` can't be combined, in either order.
+  expectError(count('age').distinct().over())
+  expectError(count('age').over().distinct())
+  expectError(count('age').distinct().filterWhere('age', '>', 18).over())
+
+  // An `order by` inside the function and `over` can't be combined, in either order.
+  expectError(sum('age').orderBy('age').over())
+  expectError(sum('age').over().orderBy('age'))
+  expectError(
+    sum('age').orderBy('age', 'desc').filterWhere('age', '>', 18).over(),
+  )
+
+  // `count(*)` can't be `distinct`.
+  expectError(countAll().distinct())
+  expectError(countAll().over().distinct())
+
+  // Clearing the `order by` allows `over` again.
+  sum('age').orderBy('age').clearOrderBy().over()
+
+  // Valid combinations still compile.
+  const result = await db
+    .selectFrom('person')
+    .select((eb) => [
+      eb.fn.count('age').distinct().orderBy('age').as('distinct_ordered_count'),
+      eb.fn
+        .count('age')
+        .distinct()
+        .filterWhere('age', '>', 18)
+        .as('distinct_adult_count'),
+      eb.fn
+        .sum('age')
+        .over((ob) => ob.orderBy('age'))
+        .as('running_total'),
+      eb.fn.sum('age').filterWhere('age', '>', 18).over().as('adult_total'),
+      eb.fn.countAll().over().as('total_people'),
+      eb.fn.countAll().filterWhere('age', '>', 18).over().as('total_adults'),
+      eb.fn.countAll('person').distinct().as('distinct_people'),
+      eb.fn.count<number>('age').distinct().$notNull().as('not_null_count'),
+    ])
+    .executeTakeFirstOrThrow()
+
+  expectType<string | number | bigint>(result.distinct_ordered_count)
+  expectType<string | number | bigint>(result.total_people)
+  expectType<number>(result.not_null_count)
+
+  // A builder can still be annotated without its modifiers.
+  const annotated: AggregateFunctionBuilder<Database, 'person', number> =
+    count<number>('age')
+  annotated.distinct().as('distinct_count')
 }
 
 async function testWithFilterWhere(db: Kysely<Database>) {
