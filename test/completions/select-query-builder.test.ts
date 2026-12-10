@@ -224,9 +224,9 @@ describe('SelectQueryBuilder', () => {
 
   it('should complete columns of outer tables in `where` value subqueries', () => {
     attest(() =>
-      // @ts-expect-error
       db
         .selectFrom('person')
+        // @ts-expect-error
         .where('id', 'in', (eb) => eb.selectFrom('pet').select('')),
     ).completions({
       '': [
@@ -245,9 +245,9 @@ describe('SelectQueryBuilder', () => {
 
   it('should complete table names in nested value subqueries', () => {
     attest(() =>
-      // @ts-expect-error
       db
         .selectFrom('person')
+        // @ts-expect-error
         .where((eb) => eb('id', 'in', (eb2) => eb2.selectFrom(''))),
     ).completions({
       '': ['person', 'pet', 'toy'],
@@ -298,10 +298,10 @@ describe('SelectQueryBuilder', () => {
 
   it('should complete the reference in `having` value callbacks', () => {
     attest(() =>
-      // @ts-expect-error
       db
         .selectFrom('person')
         .groupBy('person.id')
+        // @ts-expect-error
         .having('first_name', '<>', (eb) => eb.ref('')),
     ).completions({
       '': ['first_name', 'id', 'person.first_name', 'person.id'],
@@ -543,9 +543,9 @@ describe('SelectQueryBuilder', () => {
 
   it('should complete references in `leftJoin` callbacks', () => {
     attest(() =>
-      // @ts-expect-error
       db
         .selectFrom('person')
+        // @ts-expect-error
         .leftJoin('pet', (join) => join.onRef('', '<>', 'person.id')),
     ).completions({
       '': [
@@ -564,9 +564,9 @@ describe('SelectQueryBuilder', () => {
 
   it('should complete references in `rightJoin` callbacks', () => {
     attest(() =>
-      // @ts-expect-error
       db
         .selectFrom('person')
+        // @ts-expect-error
         .rightJoin('pet', (join) => join.onRef('', '<>', 'person.id')),
     ).completions({
       '': [
@@ -585,9 +585,9 @@ describe('SelectQueryBuilder', () => {
 
   it('should complete references in `fullJoin` callbacks', () => {
     attest(() =>
-      // @ts-expect-error
       db
         .selectFrom('person')
+        // @ts-expect-error
         .fullJoin('pet', (join) => join.onRef('', '<>', 'person.id')),
     ).completions({
       '': [
@@ -606,9 +606,9 @@ describe('SelectQueryBuilder', () => {
 
   it('should complete the second reference in `innerJoin` callbacks', () => {
     attest(() =>
-      // @ts-expect-error
       db
         .selectFrom('person')
+        // @ts-expect-error
         .innerJoin('pet', (join) => join.onRef('pet.owner_id', '<>', '')),
     ).completions({
       '': [
@@ -913,7 +913,6 @@ describe('SelectQueryBuilder', () => {
 
   it('should complete columns after a subquery callback in `leftJoin`', () => {
     attest(() =>
-      // @ts-expect-error
       db
         .selectFrom('person')
         .leftJoin(
@@ -921,6 +920,7 @@ describe('SelectQueryBuilder', () => {
           'x.id',
           'person.id',
         )
+        // @ts-expect-error
         .select(''),
     ).completions({
       '': ['first_name', 'id', 'person.first_name', 'person.id', 'x.id'],
@@ -929,10 +929,10 @@ describe('SelectQueryBuilder', () => {
 
   it('should complete columns after a subquery callback in `crossJoin`', () => {
     attest(() =>
-      // @ts-expect-error
       db
         .selectFrom('person')
         .crossJoin((eb) => eb.selectFrom('pet').select('pet.id').as('x'))
+        // @ts-expect-error
         .select(''),
     ).completions({
       '': ['first_name', 'id', 'person.first_name', 'person.id', 'x.id'],
@@ -941,13 +941,13 @@ describe('SelectQueryBuilder', () => {
 
   it('should complete columns after a subquery callback in `innerJoinLateral`', () => {
     attest(() =>
-      // @ts-expect-error
       db
         .selectFrom('person')
         .innerJoinLateral(
           (eb) => eb.selectFrom('pet').select('pet.id').as('x'),
           (join) => join.onTrue(),
         )
+        // @ts-expect-error
         .select(''),
     ).completions({
       '': ['first_name', 'id', 'person.first_name', 'person.id', 'x.id'],
