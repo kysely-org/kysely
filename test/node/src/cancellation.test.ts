@@ -1,4 +1,6 @@
-import { setTimeout } from 'node:timers/promises'
+import { setImmediate, setTimeout } from 'node:timers/promises'
+import { setFlagsFromString } from 'node:v8'
+import { runInNewContext } from 'node:vm'
 import { expect } from 'chai'
 import { createConnection, createPool } from 'mysql2'
 import { Client, Pool } from 'pg'
@@ -6,9 +8,14 @@ import {
   type AbortableOperationOptions,
   type CompiledQuery,
   type DatabaseConnection,
+  DummyDriver,
   Kysely,
   MysqlDialect,
+  PostgresAdapter,
   PostgresDialect,
+  PostgresIntrospector,
+  PostgresQueryCompiler,
+  type QueryResult,
   type RawBuilder,
   sql,
 } from '../../../dist/index.js'
@@ -433,4 +440,51 @@ for (const dialect of DIALECTS) {
       })
     })
   })
+}
+
+describe('custom dialect: cancellation', () => {
+  it('should not retain streamed rows when streaming with a signal', async () => {
+    const connection: DatabaseConnection = {
+      executeQuery: async () => ({ rows: [] }),
+      async *streamQuery<R>(): AsyncIterableIterator<QueryResult<R>> {
+        yield { rows: [{ id: 1 } as R] }
+        yield { rows: [{ id: 2 } as R] }
+      },
+    }
+
+    const db = new Kysely<Database>({
+      dialect: {
+        createAdapter: () => new PostgresAdapter(),
+        createDriver: () =>
+          new (class extends DummyDriver {
+            override async acquireConnection() {
+              return connection
+            }
+          })(),
+        createIntrospector: (db) => new PostgresIntrospector(db),
+        createQueryCompiler: () => new PostgresQueryCompiler(),
+      },
+    })
+
+    const iterator = db
+      .selectFrom('person')
+      .selectAll()
+      .stream({ signal: new AbortController().signal })
+
+    const firstRow = new WeakRef((await iterator.next()).value)
+    await iterator.next()
+
+    await setImmediate()
+    collectGarbage()
+
+    expect(firstRow.deref()).to.be.undefined
+
+    await iterator.return!()
+    await db.destroy()
+  })
+})
+
+function collectGarbage(): void {
+  setFlagsFromString('--expose-gc')
+  runInNewContext('gc')()
 }
