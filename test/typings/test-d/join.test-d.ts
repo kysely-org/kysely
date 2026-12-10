@@ -332,6 +332,52 @@ async function testJoinSubqueryWithReferences(db: Kysely<Database>) {
     .execute()
 
   expectType<{ first_name: string; name: string }[]>(r1)
+
+  const r2 = await db
+    .selectFrom('person')
+    .leftJoin(
+      (eb) => eb.selectFrom('pet').select(['owner_id', 'name']).as('p'),
+      'p.owner_id',
+      'person.id',
+    )
+    .select(['person.first_name', 'p.name'])
+    .execute()
+
+  expectType<{ first_name: string; name: string | null }[]>(r2)
+
+  const r3 = await db
+    .selectFrom('person')
+    .rightJoin(
+      (eb) => eb.selectFrom('pet').select(['owner_id', 'name']).as('p'),
+      'p.owner_id',
+      'person.id',
+    )
+    .select(['person.first_name', 'p.name'])
+    .execute()
+
+  expectType<{ first_name: string | null; name: string }[]>(r3)
+
+  const r4 = await db
+    .selectFrom('person')
+    .fullJoin(
+      (eb) => eb.selectFrom('pet').select(['owner_id', 'name']).as('p'),
+      'p.owner_id',
+      'person.id',
+    )
+    .select(['person.first_name', 'p.name'])
+    .execute()
+
+  expectType<{ first_name: string | null; name: string | null }[]>(r4)
+
+  expectError(
+    db
+      .selectFrom('person')
+      .innerJoin(
+        (eb) => eb.selectFrom('pet').select(['owner_id', 'name']).as('p'),
+        'p.species',
+        'person.id',
+      ),
+  )
 }
 
 async function testManyJoins(db: Kysely<Database>) {
