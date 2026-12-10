@@ -235,11 +235,10 @@ export abstract class QueryExecutorBase implements QueryExecutor {
         assertNotAborted(signal, 'during query streaming')
 
         abortDeferred = new Deferred()
-        const abortPromise = abortDeferred.promise
 
         const nextPromise = asyncIterator.next()
 
-        const result = await Promise.race([abortPromise, nextPromise])
+        const result = await Promise.race([abortDeferred.promise, nextPromise])
 
         if (result === ABORTED) {
           releasePrerequisite = nextPromise.catch(
@@ -260,7 +259,7 @@ export abstract class QueryExecutorBase implements QueryExecutor {
         )
 
         const transformedResult = await Promise.race([
-          abortPromise,
+          abortDeferred.promise,
           transformPromise,
         ])
 
