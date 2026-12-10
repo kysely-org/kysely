@@ -351,6 +351,64 @@ describe('UpdateQueryBuilder', () => {
     })
   })
 
+  it('should complete references in `innerJoin` callbacks', () => {
+    attest(() =>
+      db
+        .updateTable('person')
+        // @ts-expect-error
+        .innerJoin('pet', (join) => join.onRef('', '<>', 'person.id')),
+    ).completions({
+      '': [
+        'first_name',
+        'id',
+        'name',
+        'owner_id',
+        'person.first_name',
+        'person.id',
+        'pet.id',
+        'pet.name',
+        'pet.owner_id',
+      ],
+    })
+  })
+
+  it('should complete references in `leftJoin` callbacks', () => {
+    attest(() =>
+      db
+        .updateTable('person')
+        // @ts-expect-error
+        .leftJoin('pet', (join) => join.onRef('', '<>', 'person.id')),
+    ).completions({
+      '': [
+        'first_name',
+        'id',
+        'name',
+        'owner_id',
+        'person.first_name',
+        'person.id',
+        'pet.id',
+        'pet.name',
+        'pet.owner_id',
+      ],
+    })
+  })
+
+  it('should complete references after a subquery callback in `innerJoin`', () => {
+    attest(() =>
+      db
+        .updateTable('person')
+        .innerJoin(
+          (eb) => eb.selectFrom('pet').select('pet.id').as('x'),
+          'x.id',
+          'person.id',
+        )
+        // @ts-expect-error
+        .where('', '<>', 1),
+    ).completions({
+      '': ['first_name', 'id', 'person.first_name', 'person.id', 'x.id'],
+    })
+  })
+
   it('should complete columns of joined tables after `innerJoin`', () => {
     attest(() =>
       db
@@ -453,6 +511,24 @@ describe('UpdateQueryBuilder', () => {
       db.updateTable('person').where((eb) => eb('', '<>', 1)),
     ).completions({
       '': ['first_name', 'id', 'person.first_name', 'person.id'],
+    })
+  })
+
+  it('should complete the reference in `where` value callbacks', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.updateTable('person').where('first_name', '<>', (eb) => eb.ref('')),
+    ).completions({
+      '': ['first_name', 'id', 'person.first_name', 'person.id'],
+    })
+  })
+
+  it('should complete table names in `where` value subqueries', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.updateTable('person').where('id', 'in', (eb) => eb.selectFrom('')),
+    ).completions({
+      '': ['person', 'pet', 'toy'],
     })
   })
 
