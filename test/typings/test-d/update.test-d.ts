@@ -262,3 +262,31 @@ async function testUpdateJoinNonExistentTable(db: Kysely<Database>) {
     .innerJoin('NO_SUCH_TABLE', 'NO_SUCH_TABLE.id', 'person.id')
   expectType<UpdateQueryBuilder<any, any, any, UpdateResult>>(r1)
 }
+
+async function testUpdateJoinSubqueryWithReferences(db: Kysely<Database>) {
+  const r1 = await db
+    .updateTable('person')
+    .innerJoin(
+      (eb) => eb.selectFrom('pet').select(['owner_id', 'name']).as('p'),
+      'p.owner_id',
+      'person.id',
+    )
+    .set({ last_name: 'Jennifer' })
+    .returning(['person.first_name', 'p.name'])
+    .executeTakeFirstOrThrow()
+
+  expectType<{ first_name: string; name: string }>(r1)
+
+  const r2 = await db
+    .updateTable('person')
+    .leftJoin(
+      (eb) => eb.selectFrom('pet').select(['owner_id', 'name']).as('p'),
+      'p.owner_id',
+      'person.id',
+    )
+    .set({ last_name: 'Jennifer' })
+    .returning(['person.first_name', 'p.name'])
+    .executeTakeFirstOrThrow()
+
+  expectType<{ first_name: string; name: string | null }>(r2)
+}
