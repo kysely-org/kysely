@@ -136,6 +136,7 @@ overrides:
 # Run attest's TypeScript 7 completions on the checker it already warmed, so
 # callback completions don't depend on the order attest requests them in.
 # Remove once attest or TypeScript fixes this.
+# https://github.com/arktypeio/arktype/issues/1838
 # https://github.com/microsoft/TypeScript/issues/65904
 # https://pnpm.io/settings#patcheddependencies
 patchedDependencies:
