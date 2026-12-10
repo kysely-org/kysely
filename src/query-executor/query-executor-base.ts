@@ -216,9 +216,9 @@ export abstract class QueryExecutorBase implements QueryExecutor {
       options,
     )
 
-    const { promise: abortPromise, resolve } = new Deferred<typeof ABORTED>()
+    let abortDeferred = new Deferred<typeof ABORTED>()
 
-    const abortListener = () => resolve(ABORTED)
+    const abortListener = () => abortDeferred.resolve(ABORTED)
     signal.addEventListener('abort', abortListener, { once: true })
 
     let asyncIterator: AsyncIterableIterator<QueryResult<R>> | undefined
@@ -233,6 +233,9 @@ export abstract class QueryExecutorBase implements QueryExecutor {
 
       while (true) {
         assertNotAborted(signal, 'during query streaming')
+
+        abortDeferred = new Deferred()
+        const abortPromise = abortDeferred.promise
 
         const nextPromise = asyncIterator.next()
 
@@ -272,7 +275,7 @@ export abstract class QueryExecutorBase implements QueryExecutor {
         yield transformedResult
       }
     } finally {
-      resolve(ABORTED)
+      abortDeferred.resolve(ABORTED)
       signal.removeEventListener('abort', abortListener)
 
       const cleanup = (asyncIterator?.return?.() || Promise.resolve())
