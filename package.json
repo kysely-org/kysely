@@ -28,8 +28,9 @@
     "node": ">=22.0.0"
   },
   "type": "module",
-  "main": "dist/index.js",
-  "module": "dist/index.js",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "typesVersions": {
     "<5.4": {
       "*": [
@@ -51,7 +52,8 @@
     "./helpers/postgres": "./dist/helpers/postgres.js",
     "./helpers/sqlite": "./dist/helpers/sqlite.js",
     "./migration": "./dist/migration/index.js",
-    "./readonly": "./dist/readonly/index.js"
+    "./readonly": "./dist/readonly/index.js",
+    "./package.json": "./package.json"
   },
   "sideEffects": false,
   "scripts": {
@@ -71,13 +73,13 @@
     "test:typings:vitest": "vitest run --config test/typings/vitest.config.ts",
     "test:esmimports": "node scripts/check-esm-imports.cjs",
     "test:esbuild": "esbuild --bundle --platform=node --external:pg-native dist/index.js --outfile=/dev/null",
-    "test:exports": "attw --profile esm-only --pack . && node scripts/check-exports.cjs",
+    "test:exports": "node scripts/check-exports.cjs",
     "test:jsdocs": "deno check --doc-only --no-lock --unstable-sloppy-imports --config=\"deno.check.json\" ./src",
     "test:outdatedts": "pnpm run build && cd test/outdated-ts && pnpm i && pnpm run test",
     "lint:deno": "deno lint --config=\"deno.lint.json\" ./src",
     "prettier": "prettier --write 'src/**/*.ts' 'test/**/*.ts'",
-    "build": "pnpm run clean && tsc && pnpm run script:add-deno-type-references && pnpm run script:copy-interface-doc",
-    "script:copy-interface-doc": "node scripts/copy-interface-documentation.cjs",
+    "build": "pnpm run clean && tsdown && pnpm run script:add-deno-type-references && pnpm run script:copy-interface-doc",
+    "script:copy-interface-doc": "node --experimental-strip-types scripts/copy-interface-documentation.mts",
     "script:add-deno-type-references": "node scripts/add-deno-type-references.cjs",
     "script:align-versions": "node --experimental-strip-types scripts/align-versions.mts",
     "script:generate-site-examples": "node scripts/generate-site-examples.mts",
@@ -93,7 +95,7 @@
     "Igal Klebanov <igalklebanov@gmail.com>"
   ],
   "devDependencies": {
-    "@arethetypeswrong/cli": "0.18.5",
+    "@arethetypeswrong/core": "0.18.5",
     "@electric-sql/pglite": "0.5.17",
     "@types/better-sqlite3": "9.6.0",
     "@types/chai": "5.2.3",
@@ -118,12 +120,14 @@
     "playwright": "1.65.1",
     "prettier": "3.10.1",
     "prototype-pollution-vulnerable-lodash.merge-dont-upgrade": "npm:lodash.merge@4.6.1",
+    "publint": "0.3.25",
     "remeda": "2.62.2",
     "semver": "7.8.6",
     "sinon": "22.1.0",
     "tarn": "3.1.2",
     "tedious": "20.4.1",
     "tsd": "0.33.0",
+    "tsdown": "0.23.9",
     "tsx": "4.23.15",
     "typescript": "7.0.2",
     "vitest": "5.1.2"

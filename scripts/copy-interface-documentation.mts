@@ -10,12 +10,32 @@
  * Hovering over a method/property works even without this script, but not all
  * people are happy reading docs from the small hovering window.
  */
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { dirname, join } from 'pathe'
 
-const fs = require('fs')
-const path = require('path')
-const forEachFile = require('./util/for-each-file.cjs')
+interface DeclarationFile {
+  path: string
+  lines: string[]
+  objects: ObjectDeclaration[]
+}
 
-const DIST_PATH = path.join(__dirname, '..', 'dist')
+interface ObjectDeclaration {
+  name: string
+  lineIdx: number
+  implements: string[]
+  properties: PropertyDeclaration[]
+}
+
+interface PropertyDeclaration {
+  name: string
+  lineIdx: number
+  doc: string[] | undefined
+}
+
+const __dirname = dirname(fileURLToPath(import.meta.url))
+
+const distPath = join(__dirname, '../dist')
 
 const PROPERTY_REGEX = /^\s+(?:get )?(?:readonly )?(?:abstract )?(\w+)[\(:<]/
 const OBJECT_REGEXES = [
@@ -26,68 +46,61 @@ const GENERIC_ARGUMENTS_REGEX = /<[\w"'`,{}=|\[\] ]+>/g
 const JSDOC_START_REGEX = /^\s+\/\*\*/
 const JSDOC_END_REGEX = /^\s+\*\//
 
-function main() {
-  const files = []
+function main(): void {
+  const files: DeclarationFile[] = []
 
-  forEachFile(DIST_PATH, (filePath) => {
-    if (filePath.endsWith('.d.ts')) {
-      const file = {
-        path: filePath,
-        lines: readLines(filePath),
-      }
-
-      file.objects = parseObjects(file)
-
-      if (file.objects.length > 0) {
-        files.push(file)
-      }
+  for (const file of readdirSync(distPath, {
+    encoding: 'utf8',
+    recursive: true,
+  })) {
+    if (!file.endsWith('.d.ts')) {
+      continue
     }
-  })
+
+    const path = join(distPath, file)
+    const lines = readFileSync(path, 'utf8').split('\n')
+    const objects = parseObjects(lines)
+
+    if (objects.length > 0) {
+      files.push({ path, lines, objects })
+    }
+  }
 
   copyDocumentation(files)
-}
-
-function readLines(filePath) {
-  const data = fs.readFileSync(filePath).toString('utf-8')
-  return data.split('\n')
 }
 
 /**
  * Parses all object (class, interface) declarations from the given
  * type declaration file.
  */
-function parseObjects(file) {
-  const objects = []
+function parseObjects(lines: string[]): ObjectDeclaration[] {
+  const objects: ObjectDeclaration[] = []
   let lineIdx = 0
 
-  while (lineIdx < file.lines.length) {
+  while (lineIdx < lines.length) {
     for (const regex of OBJECT_REGEXES) {
-      const objectMatch = regex.exec(file.lines[lineIdx])
+      const objectMatch = regex.exec(lines[lineIdx])
 
-      if (objectMatch) {
-        const object = {
+      if (objectMatch && !lines[lineIdx].endsWith('}')) {
+        const object: ObjectDeclaration = {
           name: objectMatch[1],
           lineIdx,
-          implements: parseImplements(file.lines[lineIdx]),
+          implements: parseImplements(lines[lineIdx]),
           properties: [],
         }
 
-        while (!file.lines[++lineIdx].startsWith('}')) {
-          const propertyMatch = PROPERTY_REGEX.exec(file.lines[lineIdx])
+        while (!lines[++lineIdx].startsWith('}')) {
+          const propertyMatch = PROPERTY_REGEX.exec(lines[lineIdx])
 
           if (propertyMatch) {
-            const property = {
+            object.properties.push({
               name: propertyMatch[1],
-              lineIdx: lineIdx,
-              doc: parseDocumentation(file.lines, lineIdx),
-            }
-
-            Object.defineProperty(property, 'object', { value: object })
-            object.properties.push(property)
+              lineIdx,
+              doc: parseDocumentation(lines, lineIdx),
+            })
           }
         }
 
-        Object.defineProperty(object, 'file', { value: file })
         objects.push(object)
 
         continue
@@ -113,7 +126,7 @@ function parseObjects(file) {
  * The first example would return ['B', 'C', 'D'] and the second
  * would return ['B'].
  */
-function parseImplements(line) {
+function parseImplements(line: string): string[] {
   if (!line.endsWith('{')) {
     console.warn(
       `skipping object declaration "${line}". Expected it to end with "{"'`,
@@ -126,7 +139,7 @@ function parseImplements(line) {
 
   // Strip generics. We need to do this in a loop to strip nested generics.
   while (line.includes('<')) {
-    let strippedLine = line.replace(GENERIC_ARGUMENTS_REGEX, '')
+    const strippedLine = line.replace(GENERIC_ARGUMENTS_REGEX, '')
 
     if (strippedLine === line) {
       console.warn(`unable to strip generics from "${line}"`)
@@ -151,8 +164,11 @@ function parseImplements(line) {
  * Given the line index of a property (method, getter) declaration
  * extracts the jsdoc comment above it if one exists.
  */
-function parseDocumentation(lines, propertyLineIdx) {
-  const doc = []
+function parseDocumentation(
+  lines: string[],
+  propertyLineIdx: number,
+): string[] | undefined {
+  const doc: string[] = []
   let lineIdx = propertyLineIdx - 1
 
   if (JSDOC_END_REGEX.test(lines[lineIdx])) {
@@ -171,10 +187,10 @@ function parseDocumentation(lines, propertyLineIdx) {
   return undefined
 }
 
-function copyDocumentation(files) {
+function copyDocumentation(files: DeclarationFile[]): void {
   for (const file of files) {
     for (const object of file.objects) {
-      const undocumentedProperties = new Set()
+      const undocumentedProperties = new Set<string>()
 
       // Only keep one undocumented property by same name.
       object.properties = object.properties.filter((it) => {
@@ -193,23 +209,27 @@ function copyDocumentation(files) {
   }
 
   for (const file of files) {
-    for (const object of file.objects.slice().reverse()) {
-      for (const property of object.properties.slice().reverse()) {
+    for (const object of file.objects.toReversed()) {
+      for (const property of object.properties.toReversed()) {
         if (!property.doc) {
           const docProperty = findDocProperty(files, object, property.name)
 
-          if (docProperty) {
+          if (docProperty?.doc) {
             file.lines.splice(property.lineIdx, 0, ...docProperty.doc)
           }
         }
       }
     }
 
-    fs.writeFileSync(file.path, file.lines.join('\n'))
+    writeFileSync(file.path, file.lines.join('\n'))
   }
 }
 
-function findDocProperty(files, object, propertyName) {
+function findDocProperty(
+  files: DeclarationFile[],
+  object: ObjectDeclaration,
+  propertyName: string,
+): PropertyDeclaration | undefined {
   for (const interfaceName of object.implements) {
     const interfaceObject = findObject(files, interfaceName)
 
@@ -237,7 +257,10 @@ function findDocProperty(files, object, propertyName) {
   return undefined
 }
 
-function findObject(files, objectName) {
+function findObject(
+  files: DeclarationFile[],
+  objectName: string,
+): ObjectDeclaration | undefined {
   for (const file of files) {
     for (const object of file.objects) {
       if (object.name === objectName) {
