@@ -1,0 +1,13 @@
+diff --git a/out/ts7/analyze.js b/out/ts7/analyze.js
+index 214ce442ec836c249437cf4541385bf8eba8c593..eec2998d0e1bea8cde8f0d9a0aded61eee65cbf2 100644
+--- a/out/ts7/analyze.js
++++ b/out/ts7/analyze.js
+@@ -123,7 +123,7 @@ const getCompletions = (call, file) => {
+             : descendant.text;
+         if (prefix in completions)
+             return `Encountered multiple completion candidates for string(s) '${prefix}'. Assertions on the same prefix must be split into multiple attest calls so the results can be distinguished.`;
+-        const entries = TsgoServer.instance.project.languageService.getCompletionsAtPosition(file.fileName, position)?.entries ?? [];
++        const entries = TsgoServer.instance.project.languageService.getCompletionsAtPosition(file.fileName, position, { includeSymbol: true })?.entries ?? [];
+         completions[prefix] = entries
+             // names of optional properties are suffixed with "?", but a string's
+             // filter text can be just its last word, like "/a" for "#/a"
