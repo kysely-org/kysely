@@ -133,6 +133,15 @@ overrides:
   # https://github.com/advisories/GHSA-w5hq-g745-h8pq
   uuid@>=11.0.0 <11.1.1: 11.1.1
 
+# Run attest's TypeScript 7 completions on the checker it already warmed, so
+# callback completions don't depend on the order attest requests them in.
+# Remove once attest or TypeScript fixes this.
+# https://github.com/arktypeio/arktype/issues/1838
+# https://github.com/microsoft/TypeScript/issues/65904
+# https://pnpm.io/settings#patcheddependencies
+patchedDependencies:
+  '@ark/attest@0.59.5': patches/@ark__attest@0.59.5.patch
+
 # how versions get prefixed in `package.json`.
 # https://pnpm.io/settings#saveprefix
 savePrefix: ''

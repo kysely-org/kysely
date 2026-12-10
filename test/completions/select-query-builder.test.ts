@@ -204,6 +204,24 @@ describe('SelectQueryBuilder', () => {
     })
   })
 
+  it('should complete the reference in `where` value callbacks', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.selectFrom('person').where('first_name', '<>', (eb) => eb.ref('')),
+    ).completions({
+      '': ['first_name', 'id', 'person.first_name', 'person.id'],
+    })
+  })
+
+  it('should complete table names in `where` value subqueries', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.selectFrom('person').where('id', 'in', (eb) => eb.selectFrom('')),
+    ).completions({
+      '': ['person', 'pet', 'toy'],
+    })
+  })
+
   it('should complete columns of outer tables in `where` subqueries', () => {
     attest(() =>
       db
@@ -422,6 +440,48 @@ describe('SelectQueryBuilder', () => {
     attest(() =>
       // @ts-expect-error
       db.selectFrom('person').innerJoin('pet', 'pet.owner_id', ''),
+    ).completions({
+      '': [
+        'first_name',
+        'id',
+        'name',
+        'owner_id',
+        'person.first_name',
+        'person.id',
+        'pet.id',
+        'pet.name',
+        'pet.owner_id',
+      ],
+    })
+  })
+
+  it('should complete references in `innerJoin` callbacks', () => {
+    attest(() =>
+      db
+        .selectFrom('person')
+        // @ts-expect-error
+        .innerJoin('pet', (join) => join.onRef('', '<>', 'person.id')),
+    ).completions({
+      '': [
+        'first_name',
+        'id',
+        'name',
+        'owner_id',
+        'person.first_name',
+        'person.id',
+        'pet.id',
+        'pet.name',
+        'pet.owner_id',
+      ],
+    })
+  })
+
+  it('should complete references in `innerJoin` expression callbacks', () => {
+    attest(() =>
+      db
+        .selectFrom('person')
+        // @ts-expect-error
+        .innerJoin('pet', (join) => join.on((eb) => eb.ref(''))),
     ).completions({
       '': [
         'first_name',
@@ -674,6 +734,33 @@ describe('SelectQueryBuilder', () => {
         .innerJoin(db.selectFrom('pet').select('pet.id').as('x'), 'x.id', ''),
     ).completions({
       '': ['first_name', 'id', 'person.first_name', 'person.id', 'x.id'],
+    })
+  })
+
+  it('should complete columns after a subquery callback in `innerJoin`', () => {
+    attest(() =>
+      db
+        .selectFrom('person')
+        .innerJoin(
+          (eb) => eb.selectFrom('pet').select('pet.id').as('x'),
+          'x.id',
+          'person.id',
+        )
+        // @ts-expect-error
+        .select(''),
+    ).completions({
+      '': ['first_name', 'id', 'person.first_name', 'person.id', 'x.id'],
+    })
+  })
+
+  it('should complete columns after a subquery callback in `selectFrom`', () => {
+    attest(() =>
+      db
+        .selectFrom((eb) => eb.selectFrom('pet').select('pet.id').as('x'))
+        // @ts-expect-error
+        .select(''),
+    ).completions({
+      '': ['id', 'x.id'],
     })
   })
 
