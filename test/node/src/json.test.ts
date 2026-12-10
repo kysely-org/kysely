@@ -40,6 +40,7 @@ import {
   DIALECTS,
   orderBy,
   limit,
+  testSql,
 } from './test-setup.js'
 
 interface JsonTable {
@@ -545,6 +546,51 @@ for (const dialect of DIALECTS) {
           .executeTakeFirstOrThrow()
 
         expect(result.object).to.eql({ [value]: value })
+      })
+    }
+
+    if (sqlSpec === 'mssql') {
+      it('should compile jsonBuildObject with FOR JSON PATH', () => {
+        const query = db
+          .selectFrom('person')
+          .select((eb) =>
+            mssql_jsonBuildObject({
+              first_name: eb.ref('first_name'),
+              last_name: eb.ref('last_name'),
+              age: sql<number>`42`,
+            }).as('person'),
+          )
+          .where('person.id', '=', 1)
+
+        testSql(query, dialect, {
+          postgres: { sql: '', parameters: [] },
+          mysql: { sql: '', parameters: [] },
+          mssql: {
+            sql: `select (select "first_name" as "first_name", "last_name" as "last_name", 42 as "age" for json path, include_null_values, without_array_wrapper) as "person" from "person" where "person"."id" = @1`,
+            parameters: [1],
+          },
+          sqlite: { sql: '', parameters: [] },
+        })
+      })
+
+      it('should keep non-string values and nulls in jsonBuildObject', async () => {
+        const result = await db
+          .selectFrom('person')
+          .select((eb) =>
+            mssql_jsonBuildObject({
+              first_name: eb.ref('first_name'),
+              missing: sql<string | null>`null`,
+              age: eb.val(42),
+            }).as('person'),
+          )
+          .where('person.first_name', '=', 'Jennifer')
+          .executeTakeFirstOrThrow()
+
+        expect(result.person).to.eql({
+          first_name: 'Jennifer',
+          missing: null,
+          age: 42,
+        })
       })
     }
 

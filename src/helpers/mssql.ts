@@ -217,13 +217,16 @@ export function jsonObjectFrom<O>(
  * The generated SQL (MS SQL Server):
  *
  * ```sql
- * select "id", json_query(
- *   '{"'+string_escape(N'first', 'json')+'":"'+string_escape("first_name", 'json')+
- *   '","'+string_escape(N'last', 'json')+'":"'+string_escape("last_name", 'json')+
- *   '","'+string_escape(N'full', 'json')+'":"'+string_escape(concat("first_name", ' ', "last_name"), 'json')+'"}'
+ * select "id", (
+ *   select "first_name" as "first", "last_name" as "last",
+ *   concat("first_name", ' ', "last_name") as "full"
+ *   for json path, include_null_values, without_array_wrapper
  * ) as "name"
  * from "person"
  * ```
+ *
+ * Keys are emitted as column aliases, so keys containing dots produce
+ * nested objects, just like `FOR JSON PATH` does elsewhere.
  */
 export function jsonBuildObject<O extends Record<string, Expression<unknown>>>(
   obj: O,
@@ -234,11 +237,8 @@ export function jsonBuildObject<O extends Record<string, Expression<unknown>>>(
       : never
   }>
 > {
-  return sql`json_query('{${sql.join(
-    Object.keys(obj).map(
-      (k) =>
-        sql`"'+string_escape(N${sql.lit(k)}, 'json')+'":"'+string_escape(${obj[k]}, 'json')+'"`,
-    ),
-    sql`,`,
-  )}}')`
+  return sql`(select ${sql.join(
+    Object.keys(obj).map((k) => sql`${obj[k]} as ${sql.id(k)}`),
+    sql`, `,
+  )} for json path, include_null_values, without_array_wrapper)`
 }
