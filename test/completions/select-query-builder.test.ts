@@ -927,6 +927,38 @@ describe('SelectQueryBuilder', () => {
     })
   })
 
+  it('should complete columns after a subquery callback in `rightJoin`', () => {
+    attest(() =>
+      db
+        .selectFrom('person')
+        .rightJoin(
+          (eb) => eb.selectFrom('pet').select('pet.id').as('x'),
+          'x.id',
+          'person.id',
+        )
+        // @ts-expect-error
+        .select(''),
+    ).completions({
+      '': ['first_name', 'id', 'person.first_name', 'person.id', 'x.id'],
+    })
+  })
+
+  it('should complete columns after a subquery callback in `fullJoin`', () => {
+    attest(() =>
+      db
+        .selectFrom('person')
+        .fullJoin(
+          (eb) => eb.selectFrom('pet').select('pet.id').as('x'),
+          'x.id',
+          'person.id',
+        )
+        // @ts-expect-error
+        .select(''),
+    ).completions({
+      '': ['first_name', 'id', 'person.first_name', 'person.id', 'x.id'],
+    })
+  })
+
   it('should complete columns after a subquery callback in `crossJoin`', () => {
     attest(() =>
       db
