@@ -2,6 +2,14 @@ import { type Kysely, sql } from '../index.js'
 import type { Database } from '../shared.js'
 import { expectType, expectError } from 'tsd'
 
+type IsUnion<T, U = T> = T extends unknown
+  ? unknown extends U
+    ? false
+    : [U] extends [T]
+      ? false
+      : true
+  : never
+
 async function testFromSingle(db: Kysely<Database>) {
   // Single table
   const [r1] = await db.selectFrom('person').selectAll().execute()
@@ -112,6 +120,16 @@ async function testFromSingle(db: Kysely<Database>) {
 
   // Should not be able to start a query against non-existent aliased table.
   expectError(db.selectFrom('doesnt_exists as de'))
+
+  // A failed table inference must not distribute over the constraint fallback
+  // (#2439): the result is a single query builder, not a union of query
+  // builders. The calls above still error on the table argument itself.
+  expectType<false>(
+    null as unknown as IsUnion<
+      // @ts-expect-error the table does not exist
+      ReturnType<typeof db.selectFrom<'doesnt_exists'>>
+    >,
+  )
 }
 
 async function testFromMultiple(db: Kysely<Database>) {

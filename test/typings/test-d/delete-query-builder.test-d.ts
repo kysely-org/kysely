@@ -7,6 +7,14 @@ import {
 } from '../index.js'
 import type { Database, Person, Pet } from '../shared.js'
 
+type IsUnion<T, U = T> = T extends unknown
+  ? unknown extends U
+    ? false
+    : [U] extends [T]
+      ? false
+      : true
+  : never
+
 async function testDelete(db: Kysely<Database>) {
   const r1 = await db.deleteFrom('pet').where('id', '=', '1').executeTakeFirst()
   expectType<DeleteResult>(r1)
@@ -67,6 +75,15 @@ async function testDelete(db: Kysely<Database>) {
   expectType<Selectable<Person>>(r8)
 
   expectError(db.deleteFrom('NO_SUCH_TABLE'))
+
+  // A failed table inference must not distribute over the constraint fallback
+  // (#2439). The call still errors on the table argument itself.
+  expectType<false>(
+    null as unknown as IsUnion<
+      // @ts-expect-error the table does not exist
+      ReturnType<typeof db.deleteFrom<'NO_SUCH_TABLE'>>
+    >,
+  )
   expectError(db.deleteFrom('pet').where('NO_SUCH_COLUMN', '=', '1'))
   expectError(db.deleteFrom('pet').whereRef('owner_id', '=', 'NO_SUCH_COLUMN'))
   expectError(db.deleteFrom(['pet', 'NO_SUCH_TABLE']))

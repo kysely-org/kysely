@@ -23,7 +23,7 @@ export type UpdateTable<DB, TE extends TableExpressionOrList<DB, never>> = [
     ? T extends keyof DB
       ? UpdateQueryBuilder<ShadowTableWith<DB, A, DB[T]>, A, A, UpdateResult>
       : never
-    : TE extends ReadonlyArray<infer T>
+    : [TE] extends [ReadonlyArray<infer T>]
       ? UpdateQueryBuilder<
           From<DB, T>,
           FromTables<DB, never, T>,

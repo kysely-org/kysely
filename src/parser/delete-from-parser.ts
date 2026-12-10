@@ -18,7 +18,7 @@ export type DeleteFrom<DB, TE extends TableExpressionOrList<DB, never>> = [
     ? T extends keyof DB
       ? DeleteQueryBuilder<ShadowTableWith<DB, A, DB[T]>, A, DeleteResult>
       : never
-    : TE extends ReadonlyArray<infer T>
+    : [TE] extends [ReadonlyArray<infer T>]
       ? DeleteQueryBuilder<From<DB, T>, FromTables<DB, never, T>, DeleteResult>
       : DeleteQueryBuilder<
           From<DB, TE>,

@@ -16,6 +16,14 @@ async function testUpdateTableAliasMatchingTableName(db: Kysely<Database>) {
   )
 }
 
+type IsUnion<T, U = T> = T extends unknown
+  ? unknown extends U
+    ? false
+    : [U] extends [T]
+      ? false
+      : true
+  : never
+
 async function testUpdate(db: Kysely<Database>) {
   const r1 = await db
     .updateTable('pet')
@@ -88,6 +96,15 @@ async function testUpdate(db: Kysely<Database>) {
   }
 
   db.updateTable('person').set(mutationObject)
+
+  // A failed table inference must not distribute over the constraint fallback
+  // (#2439). The call still errors on the table argument itself.
+  expectType<false>(
+    null as unknown as IsUnion<
+      // @ts-expect-error the table does not exist
+      ReturnType<typeof db.updateTable<'doesnt_exists'>>
+    >,
+  )
 }
 
 async function testUpdateWithJoins(db: Kysely<Database>) {
