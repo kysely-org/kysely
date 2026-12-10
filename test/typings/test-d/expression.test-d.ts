@@ -312,6 +312,91 @@ function testExpressionBuilderConstructor(db: Kysely<Database>) {
   expectType<ExpressionBuilder<Database, 'action' | 'pet'>>(eb3)
 }
 
+// See: https://github.com/kysely-org/kysely/issues/2350
+function testScalarSubqueryMustSelectOneColumn(db: Kysely<Database>) {
+  // Single-column scalar subqueries are fine.
+  db.selectFrom('person')
+    .select((eb) =>
+      eb
+        .selectFrom('pet')
+        .select('pet.id')
+        .whereRef('pet.owner_id', '=', 'person.id')
+        .limit(1)
+        .as('pet'),
+    )
+    .where('person.id', '=', (eb) =>
+      eb.selectFrom('pet').select('pet.owner_id'),
+    )
+    .execute()
+
+  // Aliased subquery in select must select exactly one column. The
+  // selection type becomes a KyselyTypeError instead of a scalar union.
+  expectType<
+    Promise<
+      {
+        pet: KyselyTypeError<'aliased subquery in select must select exactly one column'>
+      }[]
+    >
+  >(
+    db
+      .selectFrom('person')
+      .select((eb) =>
+        eb
+          .selectFrom('pet')
+          .select(['pet.id', 'pet.name'])
+          .whereRef('pet.owner_id', '=', 'person.id')
+          .limit(1)
+          .as('pet'),
+      )
+      .execute(),
+  )
+
+  db.selectFrom('person')
+    .selectAll()
+    .where(
+      'person.id',
+      'in',
+      // @ts-expect-error scalar subquery must select exactly one column
+      (eb) => eb.selectFrom('person').select(['person.id', 'person.age']),
+    )
+
+  db.selectFrom('person')
+    .selectAll()
+    .where(
+      'person.id',
+      '=',
+      // @ts-expect-error scalar subquery must select exactly one column
+      (eb) => eb.selectFrom('person').select(['person.id', 'person.age']),
+    )
+
+  db.selectFrom('person')
+    .selectAll()
+    .where(({ eb, selectFrom }) =>
+      eb(
+        'person.id',
+        '=',
+        // @ts-expect-error scalar subquery must select exactly one column
+        selectFrom('person').select(['person.id', 'person.age']),
+      ),
+    )
+
+  // Multi-column subqueries are still fine in exists() and as tuples.
+  db.selectFrom('person')
+    .selectAll()
+    .where(({ eb, exists, selectFrom }) =>
+      exists(selectFrom('pet').select(['pet.id', 'pet.name'])),
+    )
+    .where(({ eb, refTuple, selectFrom }) =>
+      eb(
+        refTuple('first_name', 'last_name'),
+        'in',
+        selectFrom('person')
+          .select(['first_name', 'last_name'])
+          .$asTuple('first_name', 'last_name'),
+      ),
+    )
+}
+
 // See: https://github.com/kysely-org/kysely/issues/1783
 function testTablelessExpressionBuilder(
   eb: ExpressionBuilder<Database, never>,

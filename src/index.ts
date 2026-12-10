@@ -322,6 +322,7 @@ export type {
   ComparisonOperatorExpression,
   OperandValueExpression,
   OperandValueExpressionOrList,
+  SingleColumnSubqueryCheck,
   FilterObject,
 } from './parser/binary-operation-parser.js'
 export type { ExistsExpression } from './parser/unary-operation-parser.js'

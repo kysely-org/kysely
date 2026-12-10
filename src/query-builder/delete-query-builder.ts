@@ -57,6 +57,7 @@ import type { AliasedExpression, Expression } from '../expression/expression.js'
 import {
   type ComparisonOperatorExpression,
   type OperandValueExpressionOrList,
+  type SingleColumnSubqueryCheck,
   parseValueBinaryOperationOrExpression,
   parseReferentialBinaryOperation,
 } from '../parser/binary-operation-parser.js'
@@ -107,7 +108,7 @@ export class DeleteQueryBuilder<DB, TB extends keyof DB, O>
   >(
     lhs: RE,
     op: ComparisonOperatorExpression,
-    rhs: VE,
+    rhs: VE & SingleColumnSubqueryCheck<VE>,
   ): DeleteQueryBuilder<DB, TB, O>
 
   where<E extends ExpressionOrFactory<DB, TB, SqlBool>>(

@@ -31,7 +31,8 @@ import type { SelectType } from '../util/column-type.js'
 import { AndNode } from '../operation-node/and-node.js'
 import { ParensNode } from '../operation-node/parens-node.js'
 import { OrNode } from '../operation-node/or-node.js'
-import type { IsNever } from '../util/type-utils.js'
+import type { HasSingleKey, IsNever } from '../util/type-utils.js'
+import type { SelectQueryBuilderExpression } from '../query-builder/select-query-builder-expression.js'
 import type { KyselyTypeError } from '../util/type-error.js'
 
 export type OperandValueExpression<
@@ -39,6 +40,34 @@ export type OperandValueExpression<
   TB extends keyof DB,
   RE,
 > = ValueExpression<DB, TB, ExtractTypeFromReferenceExpression<DB, TB, RE>>
+
+/**
+ * Ensures a scalar subquery selected exactly one column.
+ *
+ * Intersected with the inferred value expression at scalar call sites
+ * (for example `where`, `eb(...)` and `between`). When the value is a
+ * subquery selecting more than one column, the intersection becomes a
+ * {@link KyselyTypeError}, so the call fails to type-check. Plain values,
+ * arrays, factories and non-subquery expressions pass through unchanged.
+ */
+export type SingleColumnSubqueryCheck<VE> =
+  VE extends ReadonlyArray<infer AV>
+    ? SingleColumnSubqueryCheckOne<AV>
+    : SingleColumnSubqueryCheckOne<VE>
+
+type SingleColumnSubqueryCheckOne<VE> = [VE] extends [never]
+  ? unknown
+  : VE extends (eb: any) => infer R
+    ? R extends SelectQueryBuilderExpression<infer O>
+      ? HasSingleKey<O> extends true
+        ? unknown
+        : KyselyTypeError<'scalar subquery must select exactly one column'>
+      : unknown
+    : VE extends SelectQueryBuilderExpression<infer O>
+      ? HasSingleKey<O> extends true
+        ? unknown
+        : KyselyTypeError<'scalar subquery must select exactly one column'>
+      : unknown
 
 export type OperandValueExpressionOrList<
   DB,

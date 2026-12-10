@@ -131,6 +131,24 @@ export type Nullable<T> = { [P in keyof T]: T[P] | null }
 export type IsNever<T> = [T] extends [never] ? true : false
 
 /**
+ * Evaluates to `true` if `T` is a union type.
+ */
+export type IsUnion<T, U = T> = T extends unknown
+  ? [U] extends [T]
+    ? false
+    : true
+  : never
+
+/**
+ * Evaluates to `true` if `O` has exactly one key.
+ */
+export type HasSingleKey<O> = [keyof O] extends [never]
+  ? false
+  : IsUnion<keyof O> extends false
+    ? true
+    : false
+
+/**
  * Evaluates to `true` if `T` is nullable.
  */
 export type IsNullable<T> = [T] extends [NonNullable<T>] ? false : true

@@ -191,7 +191,7 @@ async function getRowByColumnDynamic<
   return await db
     .selectFrom(table(t).as('t'))
     .selectAll()
-    .where(ref(c), '=', v)
+    .where(ref(c), '=', v as never) // generic passthrough: v is a column value, not a subquery
     .orderBy('t.id')
     .executeTakeFirstOrThrow()
 }

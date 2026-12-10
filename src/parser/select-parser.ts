@@ -8,6 +8,7 @@ import type {
   AnyColumnWithTable,
   DrainOuterGeneric,
   ExtractColumnType,
+  HasSingleKey,
 } from '../util/type-utils.js'
 import { parseAliasedStringReference } from './reference-parser.js'
 import {
@@ -19,6 +20,7 @@ import {
   parseAliasedExpression,
 } from './expression-parser.js'
 import type { SelectType } from '../util/column-type.js'
+import type { KyselyTypeError } from '../util/type-error.js'
 import { parseTable } from './table-parser.js'
 import type { AliasedExpression } from '../expression/expression.js'
 import {
@@ -109,9 +111,13 @@ type ExtractTypeFromSelectExpression<
 > = SE extends string
   ? ExtractTypeFromStringSelectExpression<DB, TB, SE>
   : SE extends AliasedSelectQueryBuilder<infer O, any>
-    ? O[keyof O] | null
-    : SE extends (eb: any) => AliasedSelectQueryBuilder<infer O, any>
+    ? HasSingleKey<O> extends true
       ? O[keyof O] | null
+      : KyselyTypeError<'aliased subquery in select must select exactly one column'>
+    : SE extends (eb: any) => AliasedSelectQueryBuilder<infer O, any>
+      ? HasSingleKey<O> extends true
+        ? O[keyof O] | null
+        : KyselyTypeError<'aliased subquery in select must select exactly one column'>
       : SE extends AliasedExpression<infer O, any>
         ? O
         : SE extends (eb: any) => AliasedExpression<infer O, any>

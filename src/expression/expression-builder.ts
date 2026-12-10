@@ -28,6 +28,7 @@ import {
   type FilterObject,
   type OperandValueExpression,
   type OperandValueExpressionOrList,
+  type SingleColumnSubqueryCheck,
   parseFilterList,
   parseFilterObject,
   parseValueBinaryOperation,
@@ -176,7 +177,7 @@ export interface ExpressionBuilder<DB, TB extends keyof DB> {
   >(
     lhs: RE,
     op: OP,
-    rhs: VE,
+    rhs: VE & SingleColumnSubqueryCheck<VE>,
   ): ExpressionWrapper<
     DB,
     TB,
@@ -887,8 +888,8 @@ export interface ExpressionBuilder<DB, TB extends keyof DB> {
     EE extends OperandValueExpression<DB, TB, RE>,
   >(
     expr: RE,
-    start: SE,
-    end: EE,
+    start: SE & SingleColumnSubqueryCheck<SE>,
+    end: EE & SingleColumnSubqueryCheck<EE>,
   ): ExpressionWrapper<DB, TB, SqlBool>
 
   /**
@@ -915,8 +916,8 @@ export interface ExpressionBuilder<DB, TB extends keyof DB> {
     EE extends OperandValueExpression<DB, TB, RE>,
   >(
     expr: RE,
-    start: SE,
-    end: EE,
+    start: SE & SingleColumnSubqueryCheck<SE>,
+    end: EE & SingleColumnSubqueryCheck<EE>,
   ): ExpressionWrapper<DB, TB, SqlBool>
 
   /**
@@ -1103,7 +1104,7 @@ export interface ExpressionBuilder<DB, TB extends keyof DB> {
   >(
     lhs: RE,
     op: OP,
-    rhs: VE,
+    rhs: VE & SingleColumnSubqueryCheck<VE>,
   ): ExpressionWrapper<
     DB,
     TB,

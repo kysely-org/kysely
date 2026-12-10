@@ -1,6 +1,7 @@
 import type {
   ComparisonOperatorExpression,
   OperandValueExpressionOrList,
+  SingleColumnSubqueryCheck,
 } from '../parser/binary-operation-parser.js'
 import type { ReferenceExpression } from '../parser/reference-parser.js'
 
@@ -15,7 +16,7 @@ export interface HavingInterface<DB, TB extends keyof DB> {
   >(
     lhs: RE,
     op: ComparisonOperatorExpression,
-    rhs: VE,
+    rhs: VE & SingleColumnSubqueryCheck<VE>,
   ): HavingInterface<DB, TB>
 
   having<E>(expression: E): HavingInterface<DB, TB>

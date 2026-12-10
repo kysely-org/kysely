@@ -4,6 +4,7 @@ import { RawNode } from '../operation-node/raw-node.js'
 import {
   type ComparisonOperatorExpression,
   type OperandValueExpressionOrList,
+  type SingleColumnSubqueryCheck,
   parseValueBinaryOperationOrExpression,
   parseReferentialBinaryOperation,
 } from '../parser/binary-operation-parser.js'
@@ -28,10 +29,13 @@ export class JoinBuilder<
    *
    * See {@link WhereInterface.where} for documentation and examples.
    */
-  on<RE extends ReferenceExpression<DB, TB>>(
+  on<
+    RE extends ReferenceExpression<DB, TB>,
+    VE extends OperandValueExpressionOrList<DB, TB, RE>,
+  >(
     lhs: RE,
     op: ComparisonOperatorExpression,
-    rhs: OperandValueExpressionOrList<DB, TB, RE>,
+    rhs: VE & SingleColumnSubqueryCheck<VE>,
   ): JoinBuilder<DB, TB>
 
   on<E extends ExpressionOrFactory<DB, TB, SqlBool>>(

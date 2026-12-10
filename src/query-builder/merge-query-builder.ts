@@ -7,6 +7,7 @@ import { UpdateQueryNode } from '../operation-node/update-query-node.js'
 import type {
   ComparisonOperatorExpression,
   OperandValueExpressionOrList,
+  SingleColumnSubqueryCheck,
 } from '../parser/binary-operation-parser.js'
 import type { ExpressionOrFactory } from '../parser/expression-parser.js'
 import {
@@ -468,7 +469,7 @@ export class WheneableMergeQueryBuilder<
   >(
     lhs: RE,
     op: ComparisonOperatorExpression,
-    rhs: VE,
+    rhs: VE & SingleColumnSubqueryCheck<VE>,
   ): MatchedThenableMergeQueryBuilder<DB, TT, ST, TT | ST, O>
 
   whenMatchedAnd<E extends ExpressionOrFactory<DB, TT | ST, SqlBool>>(
@@ -585,7 +586,7 @@ export class WheneableMergeQueryBuilder<
   >(
     lhs: RE,
     op: ComparisonOperatorExpression,
-    rhs: VE,
+    rhs: VE & SingleColumnSubqueryCheck<VE>,
   ): NotMatchedThenableMergeQueryBuilder<DB, TT, ST, O>
 
   whenNotMatchedAnd<E extends ExpressionOrFactory<DB, ST, SqlBool>>(
@@ -648,7 +649,7 @@ export class WheneableMergeQueryBuilder<
   >(
     lhs: RE,
     op: ComparisonOperatorExpression,
-    rhs: VE,
+    rhs: VE & SingleColumnSubqueryCheck<VE>,
   ): MatchedThenableMergeQueryBuilder<DB, TT, ST, TT, O>
 
   whenNotMatchedBySourceAnd<E extends ExpressionOrFactory<DB, TT, SqlBool>>(

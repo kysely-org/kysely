@@ -11,6 +11,7 @@ import { WhenNode } from '../operation-node/when-node.js'
 import {
   type ComparisonOperatorExpression,
   type OperandValueExpressionOrList,
+  type SingleColumnSubqueryCheck,
   parseReferentialBinaryOperation,
   parseValueBinaryOperationOrExpression,
 } from '../parser/binary-operation-parser.js'
@@ -42,7 +43,7 @@ export class CaseBuilder<
       ? RE
       : KyselyTypeError<'when(lhs, op, rhs) is not supported when using case(value)'>,
     op: ComparisonOperatorExpression,
-    rhs: VE,
+    rhs: VE & SingleColumnSubqueryCheck<VE>,
   ): CaseThenBuilder<DB, TB, W, O>
 
   when(expression: Expression<W>): CaseThenBuilder<DB, TB, W, O>
@@ -170,7 +171,7 @@ export class CaseWhenBuilder<DB, TB extends keyof DB, W, O>
       ? RE
       : KyselyTypeError<'when(lhs, op, rhs) is not supported when using case(value)'>,
     op: ComparisonOperatorExpression,
-    rhs: VE,
+    rhs: VE & SingleColumnSubqueryCheck<VE>,
   ): CaseThenBuilder<DB, TB, W, O>
 
   when(expression: Expression<W>): CaseThenBuilder<DB, TB, W, O>
@@ -314,7 +315,7 @@ interface Whenable<DB, TB extends keyof DB, W, O> {
       ? RE
       : KyselyTypeError<'when(lhs, op, rhs) is not supported when using case(value)'>,
     op: ComparisonOperatorExpression,
-    rhs: VE,
+    rhs: VE & SingleColumnSubqueryCheck<VE>,
   ): CaseThenBuilder<DB, TB, W, O>
 
   when(expression: Expression<W>): CaseThenBuilder<DB, TB, W, O>

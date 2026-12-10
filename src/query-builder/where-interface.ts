@@ -1,6 +1,7 @@
 import type {
   ComparisonOperatorExpression,
   OperandValueExpressionOrList,
+  SingleColumnSubqueryCheck,
 } from '../parser/binary-operation-parser.js'
 import type { ReferenceExpression } from '../parser/reference-parser.js'
 import type { SqlBool } from '../util/type-utils.js'
@@ -317,7 +318,7 @@ export interface WhereInterface<DB, TB extends keyof DB> {
   >(
     lhs: RE,
     op: ComparisonOperatorExpression,
-    rhs: VE,
+    rhs: VE & SingleColumnSubqueryCheck<VE>,
   ): WhereInterface<DB, TB>
 
   where<E extends ExpressionOrFactory<DB, TB, SqlBool>>(

@@ -64,6 +64,7 @@ import type { AliasedExpression, Expression } from '../expression/expression.js'
 import {
   type ComparisonOperatorExpression,
   type OperandValueExpressionOrList,
+  type SingleColumnSubqueryCheck,
   parseValueBinaryOperationOrExpression,
   parseReferentialBinaryOperation,
 } from '../parser/binary-operation-parser.js'
@@ -105,7 +106,7 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
   >(
     lhs: RE,
     op: ComparisonOperatorExpression,
-    rhs: VE,
+    rhs: VE & SingleColumnSubqueryCheck<VE>,
   ): SelectQueryBuilder<DB, TB, O>
 
   where<E extends ExpressionOrFactory<DB, TB, SqlBool>>(
@@ -127,7 +128,7 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
   >(
     lhs: RE,
     op: ComparisonOperatorExpression,
-    rhs: VE,
+    rhs: VE & SingleColumnSubqueryCheck<VE>,
   ): SelectQueryBuilder<DB, TB, O>
 
   having<E extends ExpressionOrFactory<DB, TB, SqlBool>>(

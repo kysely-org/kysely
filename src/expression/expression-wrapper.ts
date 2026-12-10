@@ -8,6 +8,7 @@ import { ParensNode } from '../operation-node/parens-node.js'
 import {
   type ComparisonOperatorExpression,
   type OperandValueExpressionOrList,
+  type SingleColumnSubqueryCheck,
   parseValueBinaryOperationOrExpression,
 } from '../parser/binary-operation-parser.js'
 import type { OperandExpression } from '../parser/expression-parser.js'
@@ -139,7 +140,7 @@ export class ExpressionWrapper<
   >(
     lhs: RE,
     op: ComparisonOperatorExpression,
-    rhs: VE,
+    rhs: VE & SingleColumnSubqueryCheck<VE>,
   ): T extends SqlBool
     ? OrWrapper<DB, TB, SqlBool>
     : KyselyTypeError<'or() method can only be called on boolean expressions'>
@@ -224,7 +225,7 @@ export class ExpressionWrapper<
   >(
     lhs: RE,
     op: ComparisonOperatorExpression,
-    rhs: VE,
+    rhs: VE & SingleColumnSubqueryCheck<VE>,
   ): T extends SqlBool
     ? AndWrapper<DB, TB, SqlBool>
     : KyselyTypeError<'and() method can only be called on boolean expressions'>
@@ -360,7 +361,11 @@ export class OrWrapper<
   or<
     RE extends ReferenceExpression<DB, TB>,
     VE extends OperandValueExpressionOrList<DB, TB, RE>,
-  >(lhs: RE, op: ComparisonOperatorExpression, rhs: VE): OrWrapper<DB, TB, T>
+  >(
+    lhs: RE,
+    op: ComparisonOperatorExpression,
+    rhs: VE & SingleColumnSubqueryCheck<VE>,
+  ): OrWrapper<DB, TB, T>
 
   or<E extends OperandExpression<SqlBool>>(expression: E): OrWrapper<DB, TB, T>
 
@@ -444,7 +449,11 @@ export class AndWrapper<
   and<
     RE extends ReferenceExpression<DB, TB>,
     VE extends OperandValueExpressionOrList<DB, TB, RE>,
-  >(lhs: RE, op: ComparisonOperatorExpression, rhs: VE): AndWrapper<DB, TB, T>
+  >(
+    lhs: RE,
+    op: ComparisonOperatorExpression,
+    rhs: VE & SingleColumnSubqueryCheck<VE>,
+  ): AndWrapper<DB, TB, T>
 
   and<E extends OperandExpression<SqlBool>>(
     expression: E,

@@ -13,6 +13,7 @@ import type { ReferenceExpression } from '../parser/reference-parser.js'
 import {
   type ComparisonOperatorExpression,
   type OperandValueExpressionOrList,
+  type SingleColumnSubqueryCheck,
   parseReferentialBinaryOperation,
   parseValueBinaryOperationOrExpression,
 } from '../parser/binary-operation-parser.js'
@@ -294,7 +295,7 @@ export class AggregateFunctionBuilder<DB, TB extends keyof DB, O = unknown>
   >(
     lhs: RE,
     op: ComparisonOperatorExpression,
-    rhs: VE,
+    rhs: VE & SingleColumnSubqueryCheck<VE>,
   ): AggregateFunctionBuilder<DB, TB, O>
 
   filterWhere<E extends ExpressionOrFactory<DB, TB, SqlBool>>(

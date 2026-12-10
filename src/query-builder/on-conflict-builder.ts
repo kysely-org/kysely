@@ -6,6 +6,7 @@ import type { OperationNodeSource } from '../operation-node/operation-node-sourc
 import {
   type ComparisonOperatorExpression,
   type OperandValueExpressionOrList,
+  type SingleColumnSubqueryCheck,
   parseValueBinaryOperationOrExpression,
   parseReferentialBinaryOperation,
 } from '../parser/binary-operation-parser.js'
@@ -108,7 +109,7 @@ export class OnConflictBuilder<
   >(
     lhs: RE,
     op: ComparisonOperatorExpression,
-    rhs: VE,
+    rhs: VE & SingleColumnSubqueryCheck<VE>,
   ): OnConflictBuilder<DB, TB>
 
   where<E extends ExpressionOrFactory<DB, TB, SqlBool>>(
@@ -323,7 +324,7 @@ export class OnConflictUpdateBuilder<DB, TB extends keyof DB>
   >(
     lhs: RE,
     op: ComparisonOperatorExpression,
-    rhs: VE,
+    rhs: VE & SingleColumnSubqueryCheck<VE>,
   ): OnConflictUpdateBuilder<DB, TB>
 
   where<E extends ExpressionOrFactory<DB, TB, SqlBool>>(

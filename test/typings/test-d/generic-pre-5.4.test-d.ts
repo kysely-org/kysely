@@ -165,7 +165,7 @@ async function getRowByColumnDynamic<
   return await db
     .selectFrom(table<keyof Database>(t).as('t'))
     .selectAll()
-    .where(ref<keyof Database[keyof Database] & string>(c), '=', v)
+    .where(ref<keyof Database[keyof Database] & string>(c), '=', v as never) // generic passthrough: v is a column value, not a subquery
     .orderBy('t.id')
     .executeTakeFirstOrThrow()
 }
