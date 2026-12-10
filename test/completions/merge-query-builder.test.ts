@@ -1,0 +1,428 @@
+import { attest } from '@ark/attest'
+import { describe, it } from 'vitest'
+import type { Kysely } from '../../dist/index.js'
+
+interface Database {
+  person: { id: number; first_name: string }
+  pet: { id: number; owner_id: number; name: string }
+  toy: { id: number; pet_id: number }
+}
+
+declare const db: Kysely<Database>
+
+describe('MergeQueryBuilder', () => {
+  it('should complete table names in `mergeInto`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.mergeInto(''),
+    ).completions({ '': ['person', 'pet', 'toy'] })
+  })
+
+  it('should complete table names in `using`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.mergeInto('person').using(''),
+    ).completions({ '': ['person', 'pet', 'toy'] })
+  })
+
+  it('should complete table names and aliases in `using`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.mergeInto('person as p').using(''),
+    ).completions({ '': ['p', 'person', 'pet', 'toy'] })
+  })
+
+  it('should complete common table expression names in `using`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db
+        .with('cte', (qc) => qc.selectFrom('pet').select('owner_id'))
+        .mergeInto('person')
+        .using(''),
+    ).completions({ '': ['cte', 'person', 'pet', 'toy'] })
+  })
+
+  it('should complete the first reference in `using`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.mergeInto('person').using('pet', ''),
+    ).completions({
+      '': [
+        'first_name',
+        'id',
+        'name',
+        'owner_id',
+        'person.first_name',
+        'person.id',
+        'pet.id',
+        'pet.name',
+        'pet.owner_id',
+      ],
+    })
+  })
+
+  it('should complete the second reference in `using`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.mergeInto('person').using('pet', 'pet.owner_id', ''),
+    ).completions({
+      '': [
+        'first_name',
+        'id',
+        'name',
+        'owner_id',
+        'person.first_name',
+        'person.id',
+        'pet.id',
+        'pet.name',
+        'pet.owner_id',
+      ],
+    })
+  })
+
+  it('should complete references of an aliased table in `using`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.mergeInto('person').using('pet as x', ''),
+    ).completions({
+      '': [
+        'first_name',
+        'id',
+        'name',
+        'owner_id',
+        'person.first_name',
+        'person.id',
+        'x.id',
+        'x.name',
+        'x.owner_id',
+      ],
+    })
+  })
+
+  it('should complete references of a subquery in `using`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db
+        .mergeInto('person')
+        .using(db.selectFrom('pet').select(['owner_id', 'name']).as('s'), ''),
+    ).completions({
+      '': [
+        'first_name',
+        'id',
+        'name',
+        'owner_id',
+        'person.first_name',
+        'person.id',
+        's.name',
+        's.owner_id',
+      ],
+    })
+  })
+
+  it('should complete the reference in `whenMatchedAnd`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db
+        .mergeInto('person')
+        .using('pet', 'pet.owner_id', 'person.id')
+        .whenMatchedAnd('', '<>', 1),
+    ).completions({
+      '': [
+        'first_name',
+        'id',
+        'name',
+        'owner_id',
+        'person.first_name',
+        'person.id',
+        'pet.id',
+        'pet.name',
+        'pet.owner_id',
+      ],
+    })
+  })
+
+  it('should complete the reference in `whenMatchedAnd` callbacks', () => {
+    attest(() =>
+      // @ts-expect-error
+      db
+        .mergeInto('person')
+        .using('pet', 'pet.owner_id', 'person.id')
+        .whenMatchedAnd((eb) => eb('', '<>', 1)),
+    ).completions({
+      '': [
+        'first_name',
+        'id',
+        'name',
+        'owner_id',
+        'person.first_name',
+        'person.id',
+        'pet.id',
+        'pet.name',
+        'pet.owner_id',
+      ],
+    })
+  })
+
+  it('should complete the first reference in `whenMatchedAndRef`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db
+        .mergeInto('person')
+        .using('pet', 'pet.owner_id', 'person.id')
+        .whenMatchedAndRef('', '<>', 'id'),
+    ).completions({
+      '': [
+        'first_name',
+        'id',
+        'name',
+        'owner_id',
+        'person.first_name',
+        'person.id',
+        'pet.id',
+        'pet.name',
+        'pet.owner_id',
+      ],
+    })
+  })
+
+  it('should complete the second reference in `whenMatchedAndRef`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db
+        .mergeInto('person')
+        .using('pet', 'pet.owner_id', 'person.id')
+        .whenMatchedAndRef('id', '<>', ''),
+    ).completions({
+      '': [
+        'first_name',
+        'id',
+        'name',
+        'owner_id',
+        'person.first_name',
+        'person.id',
+        'pet.id',
+        'pet.name',
+        'pet.owner_id',
+      ],
+    })
+  })
+
+  it('should complete the reference in `whenNotMatchedAnd`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db
+        .mergeInto('person')
+        .using('pet', 'pet.owner_id', 'person.id')
+        .whenNotMatchedAnd('', '<>', 1),
+    ).completions({
+      '': ['id', 'name', 'owner_id', 'pet.id', 'pet.name', 'pet.owner_id'],
+    })
+  })
+
+  it('should complete the first reference in `whenNotMatchedAndRef`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db
+        .mergeInto('person')
+        .using('pet', 'pet.owner_id', 'person.id')
+        .whenNotMatchedAndRef('', '<>', 'id'),
+    ).completions({
+      '': ['id', 'name', 'owner_id', 'pet.id', 'pet.name', 'pet.owner_id'],
+    })
+  })
+
+  it('should complete the second reference in `whenNotMatchedAndRef`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db
+        .mergeInto('person')
+        .using('pet', 'pet.owner_id', 'person.id')
+        .whenNotMatchedAndRef('id', '<>', ''),
+    ).completions({
+      '': ['id', 'name', 'owner_id', 'pet.id', 'pet.name', 'pet.owner_id'],
+    })
+  })
+
+  it('should complete the reference in `whenNotMatchedBySourceAnd`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db
+        .mergeInto('person')
+        .using('pet', 'pet.owner_id', 'person.id')
+        .whenNotMatchedBySourceAnd('', '<>', 1),
+    ).completions({
+      '': ['first_name', 'id', 'person.first_name', 'person.id'],
+    })
+  })
+
+  it('should complete the first reference in `whenNotMatchedBySourceAndRef`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db
+        .mergeInto('person')
+        .using('pet', 'pet.owner_id', 'person.id')
+        .whenNotMatchedBySourceAndRef('', '<>', 'id'),
+    ).completions({
+      '': ['first_name', 'id', 'person.first_name', 'person.id'],
+    })
+  })
+
+  it('should complete the second reference in `whenNotMatchedBySourceAndRef`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db
+        .mergeInto('person')
+        .using('pet', 'pet.owner_id', 'person.id')
+        .whenNotMatchedBySourceAndRef('id', '<>', ''),
+    ).completions({
+      '': ['first_name', 'id', 'person.first_name', 'person.id'],
+    })
+  })
+
+  it('should complete columns in `thenUpdateSet`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db
+        .mergeInto('person')
+        .using('pet', 'pet.owner_id', 'person.id')
+        .whenMatched()
+        .thenUpdateSet('', 'x'),
+    ).completions({
+      '': ['first_name', 'id', 'person.first_name', 'person.id'],
+    })
+  })
+
+  it('should complete references in `thenUpdateSet` callbacks', () => {
+    attest(() =>
+      // @ts-expect-error
+      db
+        .mergeInto('person')
+        .using('pet', 'pet.owner_id', 'person.id')
+        .whenMatched()
+        .thenUpdateSet((eb) => ({ first_name: eb.ref('') })),
+    ).completions({
+      '': [
+        'first_name',
+        'id',
+        'name',
+        'owner_id',
+        'person.first_name',
+        'person.id',
+        'pet.id',
+        'pet.name',
+        'pet.owner_id',
+      ],
+    })
+  })
+
+  it('should complete the reference in `thenUpdate` `where`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db
+        .mergeInto('person')
+        .using('pet', 'pet.owner_id', 'person.id')
+        .whenMatched()
+        .thenUpdate((ub) => ub.set({ first_name: 'x' }).where('', '<>', 1)),
+    ).completions({
+      '': [
+        'first_name',
+        'id',
+        'name',
+        'owner_id',
+        'person.first_name',
+        'person.id',
+        'pet.id',
+        'pet.name',
+        'pet.owner_id',
+      ],
+    })
+  })
+
+  it('should complete references in `returning`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db
+        .mergeInto('person')
+        .using('pet', 'pet.owner_id', 'person.id')
+        .returning(''),
+    ).completions({
+      '': [
+        'first_name',
+        'id',
+        'name',
+        'owner_id',
+        'person.first_name',
+        'person.id',
+        'pet.id',
+        'pet.name',
+        'pet.owner_id',
+      ],
+    })
+  })
+
+  it('should complete references after the first array element of `returning`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db
+        .mergeInto('person')
+        .using('pet', 'pet.owner_id', 'person.id')
+        .returning(['pet.name', '']),
+    ).completions({
+      '': [
+        'first_name',
+        'id',
+        'name',
+        'owner_id',
+        'person.first_name',
+        'person.id',
+        'pet.id',
+        'pet.name',
+        'pet.owner_id',
+      ],
+    })
+  })
+
+  it('should complete table names in `returningAll`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db
+        .mergeInto('person')
+        .using('pet', 'pet.owner_id', 'person.id')
+        .returningAll(''),
+    ).completions({ '': ['person', 'pet'] })
+  })
+
+  it('should complete references in `output`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db
+        .mergeInto('person')
+        .using('pet', 'pet.owner_id', 'person.id')
+        .output(''),
+    ).completions({
+      '': [
+        'deleted.first_name',
+        'deleted.id',
+        'inserted.first_name',
+        'inserted.id',
+      ],
+    })
+  })
+
+  it('should complete references after the first array element of `output`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db
+        .mergeInto('person')
+        .using('pet', 'pet.owner_id', 'person.id')
+        .output(['inserted.id', '']),
+    ).completions({
+      '': [
+        'deleted.first_name',
+        'deleted.id',
+        'inserted.first_name',
+        'inserted.id',
+      ],
+    })
+  })
+})
