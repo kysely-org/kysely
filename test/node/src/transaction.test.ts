@@ -874,4 +874,40 @@ describe('custom dialect: transaction', () => {
     expect(rollbackSpy.notCalled).to.be.true
     expect(releaseSpy.calledOnce).to.be.true
   })
+
+  it('should not run queued queries before rolling back a callback transaction', async () => {
+    const queryError = new Error('query failed')
+    const queryFinished = new Deferred<void>()
+    const executeQueryStub = sandbox.stub(connection, 'executeQuery')
+    executeQueryStub.onFirstCall().rejects(queryError)
+    executeQueryStub.onSecondCall().callsFake(async () => {
+      await queryFinished.promise
+      return { rows: [] }
+    })
+    const rollbackSpy = sandbox.spy(driver, 'rollbackTransaction')
+    let queuedQuery: Promise<unknown> | undefined
+
+    const transaction = db
+      .transaction()
+      .execute(async (trx) => {
+        const queries = [
+          trx.selectFrom('person').selectAll().execute(),
+          trx.selectFrom('pet').selectAll().execute(),
+          trx.selectFrom('toy').selectAll().execute(),
+        ]
+        queuedQuery = queries[2].catch((error: unknown) => error)
+        await Promise.all(queries)
+      })
+      .catch((error: unknown) => error)
+    await setImmediate()
+
+    queryFinished.resolve()
+    expect(await transaction).to.equal(queryError)
+    expect(await queuedQuery)
+      .to.be.instanceOf(Error)
+      .with.property('message', 'Transaction is already rolled back')
+    expect(executeQueryStub.calledTwice).to.be.true
+    expect(rollbackSpy.calledOnce).to.be.true
+  })
+
 })

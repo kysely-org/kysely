@@ -1051,8 +1051,10 @@ export class TransactionBuilder<DB> {
         endTransactionOnError(transactionState, error)
 
         if (transactionBegun && transactionState.status === 'active') {
+          transactionState.status = 'rolling back'
+
           await connectionProvider.provideConnection(async (connection) => {
-            if (transactionState.status === 'active') {
+            if (transactionState.status === 'rolling back') {
               await this.#props.driver.rollbackTransaction(connection)
               transactionState.status = 'rolled back'
             }
@@ -1537,7 +1539,7 @@ export class ControlledTransaction<
 }
 
 interface ControlledTransactionState {
-  status: 'active' | 'committed' | 'rolled back' | 'aborted'
+  status: 'active' | 'committed' | 'rolling back' | 'rolled back' | 'aborted'
   readonly release?: () => void
 }
 
@@ -1712,7 +1714,10 @@ function endTransactionOnError(
   transactionState: ControlledTransactionState,
   error: unknown,
 ): void {
-  if (transactionState.status !== 'active') {
+  if (
+    transactionState.status !== 'active' &&
+    transactionState.status !== 'rolling back'
+  ) {
     return
   }
 
@@ -1720,9 +1725,9 @@ function endTransactionOnError(
     transactionState.status = 'aborted'
   } else if (isCommittedTransactionError(error)) {
     transactionState.status = 'committed'
+  } else {
+    return
   }
 
-  if (transactionState.status !== 'active') {
-    transactionState.release?.()
-  }
+  transactionState.release?.()
 }
