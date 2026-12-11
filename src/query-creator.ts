@@ -15,6 +15,7 @@ import {
   type TableExpressionOrList,
   type SimpleTableReference,
   parseAliasedTable,
+  type ValidTableExpression,
 } from './parser/table-parser.js'
 import type { QueryExecutor } from './query-executor/query-executor.js'
 import {
@@ -47,8 +48,21 @@ import type { SelectFrom } from './parser/select-from-parser.js'
 import type { DeleteFrom } from './parser/delete-from-parser.js'
 import type { UpdateTable } from './parser/update-parser.js'
 import type { MergeInto } from './parser/merge-into-parser.js'
+import type { IsAny } from './util/type-utils.js'
+import type { Insertable, Selectable, Updateable } from './util/column-type.js'
 
 export class QueryCreator<DB> {
+  // Preserve the target's read guarantees and allowed writes when assigning.
+  declare protected readonly '~DB': IsAny<DB> extends true
+    ? any
+    : {
+        [T in keyof DB]: {
+          select: () => Selectable<DB[T]>
+          insert: (row: Insertable<DB[T]>) => void
+          update: (row: Updateable<DB[T]>) => void
+        }
+      }
+
   readonly #props: QueryCreatorProps
 
   constructor(props: QueryCreatorProps) {
@@ -163,7 +177,7 @@ export class QueryCreator<DB> {
    * ```
    */
   selectFrom<TE extends TableExpressionOrList<DB, never>>(
-    from: TE,
+    from: ValidTableExpression<DB, TE>,
   ): SelectFrom<DB, never, TE> {
     return createSelectQueryBuilder({
       queryId: createQueryId(),
@@ -397,7 +411,7 @@ export class QueryCreator<DB> {
    * ```
    */
   deleteFrom<TE extends TableExpressionOrList<DB, never>>(
-    from: TE,
+    from: ValidTableExpression<DB, TE>,
   ): DeleteFrom<DB, TE> {
     return new DeleteQueryBuilder({
       queryId: createQueryId(),
@@ -433,7 +447,7 @@ export class QueryCreator<DB> {
    * ```
    */
   updateTable<TE extends TableExpressionOrList<DB, never>>(
-    tables: TE,
+    tables: ValidTableExpression<DB, TE>,
   ): UpdateTable<DB, TE> {
     return new UpdateQueryBuilder({
       queryId: createQueryId(),
@@ -529,13 +543,13 @@ export class QueryCreator<DB> {
    * ```
    */
   mergeInto<TR extends SimpleTableReference<DB>>(
-    targetTable: TR,
+    targetTable: ValidTableExpression<DB, TR>,
   ): MergeInto<DB, TR> {
     return new MergeQueryBuilder({
       queryId: createQueryId(),
       executor: this.#props.executor,
       queryNode: MergeQueryNode.create(
-        parseAliasedTable(targetTable),
+        parseAliasedTable(targetTable as string),
         this.#props.withNode,
       ),
     }) as MergeInto<DB, TR>

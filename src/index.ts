@@ -189,6 +189,7 @@ export * from './operation-node/merge-query-node.js'
 export * from './operation-node/modify-column-node.js'
 export * from './operation-node/offset-node.js'
 export * from './operation-node/on-conflict-node.js'
+export * from './operation-node/on-conflict-do-select-node.js'
 export * from './operation-node/on-duplicate-key-node.js'
 export * from './operation-node/on-node.js'
 export * from './operation-node/operation-node-source.js'
@@ -273,6 +274,7 @@ export type {
 } from './util/type-utils.js'
 export type * from './util/infer-result.js'
 export { logOnce } from './util/log-once.js'
+export { dangerouslySkipFreeze } from './util/object-utils.js'
 export { createQueryId, type QueryId } from './util/query-id.js'
 export type { KyselyTypeError } from './util/type-error.js'
 export type {
@@ -304,10 +306,13 @@ export type {
   SimpleTableReference,
   TableExpression,
   TableExpressionOrList,
+  ValidTableExpression,
 } from './parser/table-parser.js'
 export type {
   JoinReferenceExpression,
   JoinCallbackExpression,
+  JoinTableExpression,
+  ValidJoinTableExpression,
 } from './parser/join-parser.js'
 export type { InsertObject } from './parser/insert-values-parser.js'
 export type { UpdateObject } from './parser/update-set-parser.js'
