@@ -287,8 +287,8 @@ importers:
         specifier: 3.1.2
         version: 3.1.2
       tedious:
-        specifier: 20.4.1
-        version: 20.4.1(supports-color@8.1.1)
+        specifier: 20.4.4
+        version: 20.4.4(supports-color@8.1.1)
       tsd:
         specifier: 0.33.0
         version: 0.33.0
@@ -385,7 +385,7 @@ importers:
         version: 4.13.20
       knex:
         specifier: 3.3.0
-        version: 3.3.0(better-sqlite3@13.2.0)(mysql2@3.24.6)(pg@8.23.1)(supports-color@10.2.2)(tedious@20.4.1)
+        version: 3.3.0(better-sqlite3@13.2.0)(mysql2@3.24.6)(pg@8.23.1)(supports-color@10.2.2)(tedious@20.4.4)
       kysely-sequelize:
         specifier: 0.2.0
         version: 0.2.0(kysely@0.29.9)(sequelize@6.37.8)
@@ -427,7 +427,7 @@ importers:
         version: 0.2.2
       sequelize:
         specifier: 6.37.8
-        version: 6.37.8(mysql2@3.24.6)(pg@8.23.1)(supports-color@10.2.2)(tedious@20.4.1)
+        version: 6.37.8(mysql2@3.24.6)(pg@8.23.1)(supports-color@10.2.2)(tedious@20.4.4)
       shiki:
         specifier: 4.6.1
         version: 4.6.1
@@ -632,6 +632,10 @@ packages:
     resolution: {integrity: sha512-YKWi9YuCU04B55h25cnOYZHxXYtEvQEbKST5vqRga7hWY9ydd3FZHdeQF8pyh+acWZvppw13M/LMGx0LABUVMA==}
     engines: {node: '>=18.0.0'}
 
+  '@azure/core-process@1.0.0':
+    resolution: {integrity: sha512-/shnJ+ooO8WPxDhPEeI/2oRQuubn16gZ6CvlbpWbEswZfzwI9tI/sMAHmF3x1LuQ9yZYXfLW3TjzGMLEC5blKg==}
+    engines: {node: '>=22.0.0'}
+
   '@azure/core-rest-pipeline@1.22.0':
     resolution: {integrity: sha512-OKHmb3/Kpm06HypvB3g6Q3zJuvyXcpxDpCS1PnU8OV6AJgSFaee/covXBcPbWc6XDDxtEPlbi3EMQ6nUiPaQtw==}
     engines: {node: '>=20.0.0'}
@@ -644,9 +648,9 @@ packages:
     resolution: {integrity: sha512-o0psW8QWQ58fq3i24Q1K2XfS/jYTxr7O1HRcyUE9bV9NttLU+kYOH82Ixj8DGlMTOWgxm1Sss2QAfKK5UkSPxw==}
     engines: {node: '>=20.0.0'}
 
-  '@azure/identity@4.13.1':
-    resolution: {integrity: sha512-5C/2WD5Vb1lHnZS16dNQRPMjN6oV/Upba+C9nBIs15PmOi6A3ZGs4Lr2u60zw4S04gi+u3cEXiqTVP7M4Pz3kw==}
-    engines: {node: '>=20.0.0'}
+  '@azure/identity@4.14.1':
+    resolution: {integrity: sha512-HHuuFrmN1uuF9D5A6aAo5eHzNFNX4Q+P4SksZqDKse5YaJFFy/zDLG3wXHEV2FVGgetZ3QM8jGURNBtnQYf1NQ==}
+    engines: {node: '>=22.0.0'}
 
   '@azure/keyvault-common@2.1.0':
     resolution: {integrity: sha512-aCDidWuKY06LWQ4x7/8TIXK6iRqTaRWRL3t7T+LC+j1b07HtoIsOxP/tU90G4jCSBn5TAyUTCtA4MS/y5Hudaw==}
@@ -668,8 +672,12 @@ packages:
     resolution: {integrity: sha512-iYtjpanlv6963Jprs0MvzIap07V+QhultjQctfbEDQCflsDAEeO3R7XnVA5gk30fhoBFLdgJT7VqO0TGsEsN9w==}
     engines: {node: '>=0.8.0'}
 
-  '@azure/msal-node@5.3.0':
-    resolution: {integrity: sha512-fXtJX811pX8y8QlrQqBSH6+plvWyKZDI0IxkheAcyAw9OtcpXyFivmTC7eGUqutLWaDlKXuQ3yOESD4zAmkjHg==}
+  '@azure/msal-common@16.18.0':
+    resolution: {integrity: sha512-s8KSGftv9kpQDD4RpOPTdsyK3SjSIKdCNDfAjeWOQAKi/EkNZ0Bk9ePZS+rUdYXXSSuQH5n992+zOZFP60W+uw==}
+    engines: {node: '>=0.8.0'}
+
+  '@azure/msal-node@7.2.4':
+    resolution: {integrity: sha512-zJxXVdSuWgog5ZVKGfS/OqZqKGkNu/N55xHlyGYvwJzjgWJWqCg0zy9meOCa7CFG1npTGdX4bvtNS/zZ7tQdzg==}
     engines: {node: '>=20'}
 
   '@babel/code-frame@7.27.1':
@@ -2192,9 +2200,6 @@ packages:
 
   '@jridgewell/trace-mapping@0.3.9':
     resolution: {integrity: sha512-3Belt6tdc8bPgAtbcmdtNJlirVoTmEb5e2gC94PnkwEW9jI6CAHUeoG85tjWP5WquqfavoMtMwiG4P926ZKKuQ==}
-
-  '@js-joda/core@6.0.1':
-    resolution: {integrity: sha512-Iev3Cfa3MC+06JXXeFzSLew/7yeCXLMhjesyH/BD4EQYlUUDV49Ln3s8hd7p5XK5UesO/dO3K1LFJ7RT7v0Ddg==}
 
   '@jsonjoy.com/base64@1.1.2':
     resolution: {integrity: sha512-q6XAnWQDIMA3+FTiOYajoYqySkO+JSat0ytXGSuRdq9uXE7o92gzuQwQM14xaCRlBLGq3v5miDGC4vkVTn54xA==}
@@ -4373,6 +4378,10 @@ packages:
     resolution: {integrity: sha512-WY/3TUME0x3KPYdRRxEJJvXRHV4PyPoUsxtZa78lwItwRQRHhd2U9xOscaT/YTf8uCXIAjeJOFBVEh/7FtD8Xg==}
     engines: {node: '>=18'}
 
+  default-browser@5.5.1:
+    resolution: {integrity: sha512-m1pAzaJgZ/gssEqlOhJkPJp8Xly7QyW6xcrkUa2KKcDeDSEMP7X8xipU3snUcfisTQx0w1AGae+9UtJSfVnXGw==}
+    engines: {node: '>=18'}
+
   defer-to-connect@2.0.1:
     resolution: {integrity: sha512-4tvttepXG1VaYGrRibk5EwJd1t4udunSOVMdLSAL6mId1ix438oPwPZMALY41FCijukO1L0twNcGsdzS7dHgDg==}
     engines: {node: '>=10'}
@@ -5415,6 +5424,10 @@ packages:
   is-hexadecimal@2.0.1:
     resolution: {integrity: sha512-DgZQp241c8oO6cA1SbTEWiXeoxV42vlcJxgH+B3hi1AiqqKruZR3ZGF8In3fj4+/y/7rHvlOZLZtgJ/4ttYGZg==}
 
+  is-in-ssh@1.0.0:
+    resolution: {integrity: sha512-jYa6Q9rH90kR1vKB6NM7qqd1mge3Fx4Dhw5TVlK1MUBqhEOuCagrEHMevNuCcbECmXZ0ThXkRm+Ymr51HwEPAw==}
+    engines: {node: '>=20'}
+
   is-inside-container@1.0.0:
     resolution: {integrity: sha512-KIYLCCJghfHZxqjYBE7rEy0OBuTd5xCHS7tHVgvCLkx7StIoaxwNW3hCALgEUjFfeRk+MG/Qxmp/vtETEF3tRA==}
     engines: {node: '>=14.16'}
@@ -6418,6 +6431,10 @@ packages:
     resolution: {integrity: sha512-YgBpdJHPyQ2UE5x+hlSXcnejzAvD0b22U2OuAP+8OnlJT+PjWPxtgmGqKKc+RgTM63U9gN0YzrYc71R2WT/hTA==}
     engines: {node: '>=18'}
 
+  open@11.0.4:
+    resolution: {integrity: sha512-++Zlftm0kVLPmzC06t6epuWmcRMDbI4z5P3NNX979WA/k23+NtSOynEGzsVfZwguKw2mi5umVgnBlJQMwRz4Pg==}
+    engines: {node: '>=20'}
+
   open@8.4.2:
     resolution: {integrity: sha512-7x81NCL719oNbsq/3mh+hVrAWmFuEYUqrq/Iw3kUzH8ReypT9QQ0BLoJS7/G9k6N81XjW4qHWtjWwe/9eLy1EQ==}
     engines: {node: '>=12'}
@@ -7070,6 +7087,10 @@ packages:
   postgres@4.3.0:
     resolution: {integrity: sha512-szNqTXEd4J7oYteLv420B2uDz1dVciUuS15aLjiJUdLma3vRpgxXJgX6cbYiAK8BfLmSwhhdnqe8xgC5Dsuy2w==}
     engines: {node: '>=18'}
+
+  powershell-utils@0.2.1:
+    resolution: {integrity: sha512-C+y9x90UElAddDZmV4qOx9W53B61PO7cIqWz2dQsWlwswuq4mr8NEwytdGKboYbQlGZ3awrkTeNvcZiZNHnQ8A==}
+    engines: {node: '>=20'}
 
   prettier@3.10.1:
     resolution: {integrity: sha512-70vp3ZUYoPlFbF9uiTdXHUUCGEIp7d4+6p+8DYbkm2jP7x/3i/paXVF6dopSI3zd/CEitrZN1rc4i85xWmmXlg==}
@@ -7858,8 +7879,8 @@ packages:
     resolution: {integrity: sha512-3RTvqKZcK/17jnJ8rMKFXbyNogywTs1z0gVPPwFsJGX46rkmUHOdIaSQ/aVO1rS7nH+soiXiWk7rvUXxndm8Dg==}
     engines: {node: '>=8.0.0'}
 
-  tedious@20.4.1:
-    resolution: {integrity: sha512-6PwHbFQMu8Pxqyj8uF/LhteO6O1tT2g+WUs/XQPACVAzaxEpdtJWvpTPGNorljH0ye6wMbOuPaCaN8on4WjGaQ==}
+  tedious@20.4.4:
+    resolution: {integrity: sha512-aD5Uno/tUEp5Dqj3Ikc7nZEiHR4qv421pCz7ZdcME9Orc2Yh8hLFnbIApBJO7BGPxTyNDBGVUCJpcsk2ot6srg==}
     engines: {node: '>=22'}
 
   terser-webpack-plugin@5.6.0:
@@ -8562,6 +8583,10 @@ packages:
     resolution: {integrity: sha512-h3Fbisa2nKGPxCpm89Hk33lBLsnaGBvctQopaBSOW/uIs6FTe1ATyAnKFJrzVs9vpGdsTe73WF3V4lIsk4Gacw==}
     engines: {node: '>=18'}
 
+  wsl-utils@1.0.1:
+    resolution: {integrity: sha512-c16PKLIRxBYpR3jSWsdS7SFp0COm5SOQdiFjY818dYFHJbMGuLBszpF07LBWmOS1uzrHa9VGdynsEgoeKy0oOQ==}
+    engines: {node: '>=20'}
+
   xdg-basedir@5.1.0:
     resolution: {integrity: sha512-GCPAHLvrIH13+c0SuacwvRYj2SxJXQ4kaVTT5xgL3kPrz56XxkF21IGhjSE1+W0aw7gpBWRGXLCPnPby6lSpmQ==}
     engines: {node: '>=12'}
@@ -8828,7 +8853,7 @@ snapshots:
       '@azure/core-rest-pipeline': 1.22.0(supports-color@10.2.2)
       '@azure/core-tracing': 1.3.0
       '@typespec/ts-http-runtime': 0.3.0(supports-color@10.2.2)
-      tslib: 2.8.1
+      tslib: 2.9.1
     transitivePeerDependencies:
       - supports-color
     optional: true
@@ -8840,19 +8865,19 @@ snapshots:
       '@azure/core-rest-pipeline': 1.22.0(supports-color@8.1.1)
       '@azure/core-tracing': 1.3.0
       '@typespec/ts-http-runtime': 0.3.0(supports-color@8.1.1)
-      tslib: 2.8.1
+      tslib: 2.9.1
     transitivePeerDependencies:
       - supports-color
 
   '@azure/abort-controller@2.1.2':
     dependencies:
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@azure/core-auth@1.10.1(supports-color@10.2.2)':
     dependencies:
       '@azure/abort-controller': 2.1.2
       '@azure/core-util': 1.13.0(supports-color@10.2.2)
-      tslib: 2.8.1
+      tslib: 2.9.1
     transitivePeerDependencies:
       - supports-color
     optional: true
@@ -8861,7 +8886,7 @@ snapshots:
     dependencies:
       '@azure/abort-controller': 2.1.2
       '@azure/core-util': 1.13.0(supports-color@8.1.1)
-      tslib: 2.8.1
+      tslib: 2.9.1
     transitivePeerDependencies:
       - supports-color
 
@@ -8873,7 +8898,7 @@ snapshots:
       '@azure/core-tracing': 1.3.0
       '@azure/core-util': 1.13.0(supports-color@10.2.2)
       '@azure/logger': 1.3.0(supports-color@10.2.2)
-      tslib: 2.8.1
+      tslib: 2.9.1
     transitivePeerDependencies:
       - supports-color
     optional: true
@@ -8886,7 +8911,7 @@ snapshots:
       '@azure/core-tracing': 1.3.0
       '@azure/core-util': 1.13.0(supports-color@8.1.1)
       '@azure/logger': 1.3.0(supports-color@8.1.1)
-      tslib: 2.8.1
+      tslib: 2.9.1
     transitivePeerDependencies:
       - supports-color
 
@@ -8895,7 +8920,7 @@ snapshots:
       '@azure/abort-controller': 2.1.2
       '@azure/core-util': 1.13.0(supports-color@10.2.2)
       '@azure/logger': 1.3.0(supports-color@10.2.2)
-      tslib: 2.8.1
+      tslib: 2.9.1
     transitivePeerDependencies:
       - supports-color
     optional: true
@@ -8905,13 +8930,15 @@ snapshots:
       '@azure/abort-controller': 2.1.2
       '@azure/core-util': 1.13.0(supports-color@8.1.1)
       '@azure/logger': 1.3.0(supports-color@8.1.1)
-      tslib: 2.8.1
+      tslib: 2.9.1
     transitivePeerDependencies:
       - supports-color
 
   '@azure/core-paging@1.6.2':
     dependencies:
-      tslib: 2.8.1
+      tslib: 2.9.1
+
+  '@azure/core-process@1.0.0': {}
 
   '@azure/core-rest-pipeline@1.22.0(supports-color@10.2.2)':
     dependencies:
@@ -8921,7 +8948,7 @@ snapshots:
       '@azure/core-util': 1.13.0(supports-color@10.2.2)
       '@azure/logger': 1.3.0(supports-color@10.2.2)
       '@typespec/ts-http-runtime': 0.3.0(supports-color@10.2.2)
-      tslib: 2.8.1
+      tslib: 2.9.1
     transitivePeerDependencies:
       - supports-color
     optional: true
@@ -8934,19 +8961,19 @@ snapshots:
       '@azure/core-util': 1.13.0(supports-color@8.1.1)
       '@azure/logger': 1.3.0(supports-color@8.1.1)
       '@typespec/ts-http-runtime': 0.3.0(supports-color@8.1.1)
-      tslib: 2.8.1
+      tslib: 2.9.1
     transitivePeerDependencies:
       - supports-color
 
   '@azure/core-tracing@1.3.0':
     dependencies:
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   '@azure/core-util@1.13.0(supports-color@10.2.2)':
     dependencies:
       '@azure/abort-controller': 2.1.2
       '@typespec/ts-http-runtime': 0.3.0(supports-color@10.2.2)
-      tslib: 2.8.1
+      tslib: 2.9.1
     transitivePeerDependencies:
       - supports-color
     optional: true
@@ -8955,40 +8982,42 @@ snapshots:
     dependencies:
       '@azure/abort-controller': 2.1.2
       '@typespec/ts-http-runtime': 0.3.0(supports-color@8.1.1)
-      tslib: 2.8.1
+      tslib: 2.9.1
     transitivePeerDependencies:
       - supports-color
 
-  '@azure/identity@4.13.1(supports-color@10.2.2)':
+  '@azure/identity@4.14.1(supports-color@10.2.2)':
     dependencies:
       '@azure/abort-controller': 2.1.2
       '@azure/core-auth': 1.10.1(supports-color@10.2.2)
       '@azure/core-client': 1.10.0(supports-color@10.2.2)
+      '@azure/core-process': 1.0.0
       '@azure/core-rest-pipeline': 1.22.0(supports-color@10.2.2)
       '@azure/core-tracing': 1.3.0
       '@azure/core-util': 1.13.0(supports-color@10.2.2)
       '@azure/logger': 1.3.0(supports-color@10.2.2)
       '@azure/msal-browser': 5.15.0
-      '@azure/msal-node': 5.3.0
-      open: 10.2.0
-      tslib: 2.8.1
+      '@azure/msal-node': 7.2.4
+      open: 11.0.4
+      tslib: 2.9.1
     transitivePeerDependencies:
       - supports-color
     optional: true
 
-  '@azure/identity@4.13.1(supports-color@8.1.1)':
+  '@azure/identity@4.14.1(supports-color@8.1.1)':
     dependencies:
       '@azure/abort-controller': 2.1.2
       '@azure/core-auth': 1.10.1(supports-color@8.1.1)
       '@azure/core-client': 1.10.0(supports-color@8.1.1)
+      '@azure/core-process': 1.0.0
       '@azure/core-rest-pipeline': 1.22.0(supports-color@8.1.1)
       '@azure/core-tracing': 1.3.0
       '@azure/core-util': 1.13.0(supports-color@8.1.1)
       '@azure/logger': 1.3.0(supports-color@8.1.1)
       '@azure/msal-browser': 5.15.0
-      '@azure/msal-node': 5.3.0
-      open: 10.2.0
-      tslib: 2.8.1
+      '@azure/msal-node': 7.2.4
+      open: 11.0.4
+      tslib: 2.9.1
     transitivePeerDependencies:
       - supports-color
 
@@ -9001,7 +9030,7 @@ snapshots:
       '@azure/core-tracing': 1.3.0
       '@azure/core-util': 1.13.0(supports-color@10.2.2)
       '@azure/logger': 1.3.0(supports-color@10.2.2)
-      tslib: 2.8.1
+      tslib: 2.9.1
     transitivePeerDependencies:
       - supports-color
     optional: true
@@ -9015,7 +9044,7 @@ snapshots:
       '@azure/core-tracing': 1.3.0
       '@azure/core-util': 1.13.0(supports-color@8.1.1)
       '@azure/logger': 1.3.0(supports-color@8.1.1)
-      tslib: 2.8.1
+      tslib: 2.9.1
     transitivePeerDependencies:
       - supports-color
 
@@ -9031,7 +9060,7 @@ snapshots:
       '@azure/core-util': 1.13.0(supports-color@10.2.2)
       '@azure/keyvault-common': 2.1.0(supports-color@10.2.2)
       '@azure/logger': 1.3.0(supports-color@10.2.2)
-      tslib: 2.8.1
+      tslib: 2.9.1
     transitivePeerDependencies:
       - supports-color
     optional: true
@@ -9048,14 +9077,14 @@ snapshots:
       '@azure/core-util': 1.13.0(supports-color@8.1.1)
       '@azure/keyvault-common': 2.1.0(supports-color@8.1.1)
       '@azure/logger': 1.3.0(supports-color@8.1.1)
-      tslib: 2.8.1
+      tslib: 2.9.1
     transitivePeerDependencies:
       - supports-color
 
   '@azure/logger@1.3.0(supports-color@10.2.2)':
     dependencies:
       '@typespec/ts-http-runtime': 0.3.0(supports-color@10.2.2)
-      tslib: 2.8.1
+      tslib: 2.9.1
     transitivePeerDependencies:
       - supports-color
     optional: true
@@ -9063,7 +9092,7 @@ snapshots:
   '@azure/logger@1.3.0(supports-color@8.1.1)':
     dependencies:
       '@typespec/ts-http-runtime': 0.3.0(supports-color@8.1.1)
-      tslib: 2.8.1
+      tslib: 2.9.1
     transitivePeerDependencies:
       - supports-color
 
@@ -9073,9 +9102,11 @@ snapshots:
 
   '@azure/msal-common@16.10.0': {}
 
-  '@azure/msal-node@5.3.0':
+  '@azure/msal-common@16.18.0': {}
+
+  '@azure/msal-node@7.2.4':
     dependencies:
-      '@azure/msal-common': 16.10.0
+      '@azure/msal-common': 16.18.0
       jsonwebtoken: 9.0.2
 
   '@babel/code-frame@7.27.1':
@@ -11460,8 +11491,6 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@js-joda/core@6.0.1': {}
-
   '@jsonjoy.com/base64@1.1.2(tslib@2.8.1)':
     dependencies:
       tslib: 2.8.1
@@ -12567,7 +12596,7 @@ snapshots:
     dependencies:
       http-proxy-agent: 7.0.2(supports-color@10.2.2)
       https-proxy-agent: 7.0.6(supports-color@10.2.2)
-      tslib: 2.8.1
+      tslib: 2.9.1
     transitivePeerDependencies:
       - supports-color
     optional: true
@@ -12576,7 +12605,7 @@ snapshots:
     dependencies:
       http-proxy-agent: 7.0.2(supports-color@8.1.1)
       https-proxy-agent: 7.0.6(supports-color@8.1.1)
-      tslib: 2.8.1
+      tslib: 2.9.1
     transitivePeerDependencies:
       - supports-color
 
@@ -13726,6 +13755,11 @@ snapshots:
       bundle-name: 4.1.0
       default-browser-id: 5.0.0
 
+  default-browser@5.5.1:
+    dependencies:
+      bundle-name: 4.1.0
+      default-browser-id: 5.0.0
+
   defer-to-connect@2.0.1: {}
 
   define-data-property@1.1.4:
@@ -13847,7 +13881,7 @@ snapshots:
       '@types/better-sqlite3': 9.6.0
       '@types/pg': 8.23.1
       better-sqlite3: 13.2.0
-      knex: 3.3.0(better-sqlite3@13.2.0)(mysql2@3.24.6)(pg@8.23.1)(supports-color@10.2.2)(tedious@20.4.1)
+      knex: 3.3.0(better-sqlite3@13.2.0)(mysql2@3.24.6)(pg@8.23.1)(supports-color@10.2.2)(tedious@20.4.4)
       kysely: 0.29.9
       mysql2: 3.24.6(@types/node@26.6.11)
       pg: 8.23.1
@@ -14865,6 +14899,8 @@ snapshots:
 
   is-hexadecimal@2.0.1: {}
 
+  is-in-ssh@1.0.0: {}
+
   is-inside-container@1.0.0:
     dependencies:
       is-docker: 3.0.0
@@ -15053,7 +15089,7 @@ snapshots:
 
   kleur@4.1.5: {}
 
-  knex@3.3.0(better-sqlite3@13.2.0)(mysql2@3.24.6)(pg@8.23.1)(supports-color@10.2.2)(tedious@20.4.1):
+  knex@3.3.0(better-sqlite3@13.2.0)(mysql2@3.24.6)(pg@8.23.1)(supports-color@10.2.2)(tedious@20.4.4):
     dependencies:
       colorette: 2.0.19
       commander: 10.0.1
@@ -15073,14 +15109,14 @@ snapshots:
       better-sqlite3: 13.2.0
       mysql2: 3.24.6(@types/node@26.6.11)
       pg: 8.23.1
-      tedious: 20.4.1(supports-color@10.2.2)
+      tedious: 20.4.4(supports-color@10.2.2)
     transitivePeerDependencies:
       - supports-color
 
   kysely-sequelize@0.2.0(kysely@0.29.9)(sequelize@6.37.8):
     dependencies:
       kysely: 0.29.9
-      sequelize: 6.37.8(mysql2@3.24.6)(pg@8.23.1)(supports-color@10.2.2)(tedious@20.4.1)
+      sequelize: 6.37.8(mysql2@3.24.6)(pg@8.23.1)(supports-color@10.2.2)(tedious@20.4.4)
 
   kysely-supabase@0.3.0(kysely@0.29.9)(supabase@3.5.0):
     dependencies:
@@ -16091,7 +16127,7 @@ snapshots:
     dependencies:
       ajv: 8.18.0
       ajv-formats: 3.0.1
-      knex: 3.3.0(better-sqlite3@13.2.0)(mysql2@3.24.6)(pg@8.23.1)(supports-color@10.2.2)(tedious@20.4.1)
+      knex: 3.3.0(better-sqlite3@13.2.0)(mysql2@3.24.6)(pg@8.23.1)(supports-color@10.2.2)(tedious@20.4.4)
     optionalDependencies:
       typescript: 7.0.2
 
@@ -16123,6 +16159,15 @@ snapshots:
       define-lazy-prop: 3.0.0
       is-inside-container: 1.0.0
       wsl-utils: 0.1.0
+
+  open@11.0.4:
+    dependencies:
+      default-browser: 5.5.1
+      define-lazy-prop: 3.0.0
+      is-in-ssh: 1.0.0
+      is-inside-container: 1.0.0
+      powershell-utils: 0.2.1
+      wsl-utils: 1.0.1
 
   open@8.4.2:
     dependencies:
@@ -16812,6 +16857,8 @@ snapshots:
 
   postgres@4.3.0: {}
 
+  powershell-utils@0.2.1: {}
+
   prettier@3.10.1: {}
 
   prettier@3.6.2: {}
@@ -17346,7 +17393,7 @@ snapshots:
 
   sequelize-pool@7.1.0: {}
 
-  sequelize@6.37.8(mysql2@3.24.6)(pg@8.23.1)(supports-color@10.2.2)(tedious@20.4.1):
+  sequelize@6.37.8(mysql2@3.24.6)(pg@8.23.1)(supports-color@10.2.2)(tedious@20.4.4):
     dependencies:
       '@types/debug': 4.1.13
       '@types/validator': 13.15.10
@@ -17367,7 +17414,7 @@ snapshots:
     optionalDependencies:
       mysql2: 3.24.6(@types/node@26.6.11)
       pg: 8.23.1
-      tedious: 20.4.1(supports-color@10.2.2)
+      tedious: 20.4.4(supports-color@10.2.2)
     transitivePeerDependencies:
       - supports-color
 
@@ -17758,12 +17805,11 @@ snapshots:
 
   tarn@3.1.2: {}
 
-  tedious@20.4.1(supports-color@10.2.2):
+  tedious@20.4.4(supports-color@10.2.2):
     dependencies:
       '@azure/core-auth': 1.10.1(supports-color@10.2.2)
-      '@azure/identity': 4.13.1(supports-color@10.2.2)
+      '@azure/identity': 4.14.1(supports-color@10.2.2)
       '@azure/keyvault-keys': 4.10.2(supports-color@10.2.2)
-      '@js-joda/core': 6.0.1
       '@types/node': 26.6.11
       bl: 6.1.5
       iconv-lite: 0.7.3
@@ -17773,12 +17819,11 @@ snapshots:
       - supports-color
     optional: true
 
-  tedious@20.4.1(supports-color@8.1.1):
+  tedious@20.4.4(supports-color@8.1.1):
     dependencies:
       '@azure/core-auth': 1.10.1(supports-color@8.1.1)
-      '@azure/identity': 4.13.1(supports-color@8.1.1)
+      '@azure/identity': 4.14.1(supports-color@8.1.1)
       '@azure/keyvault-keys': 4.10.2(supports-color@8.1.1)
-      '@js-joda/core': 6.0.1
       '@types/node': 26.6.11
       bl: 6.1.5
       iconv-lite: 0.7.3
@@ -18454,6 +18499,11 @@ snapshots:
   wsl-utils@0.1.0:
     dependencies:
       is-wsl: 3.1.0
+
+  wsl-utils@1.0.1:
+    dependencies:
+      is-wsl: 3.1.0
+      powershell-utils: 0.2.1
 
   xdg-basedir@5.1.0: {}
 
