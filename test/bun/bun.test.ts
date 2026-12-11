@@ -41,6 +41,7 @@ const dbs = [
         user: 'kysely',
         password: 'kysely',
         port: 3308,
+        allowPublicKeyRetrieval: true,
       }),
     }),
   }),
