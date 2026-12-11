@@ -116,6 +116,20 @@ async function testExpressionBuilder(
     }),
   )
 
+  expectAssignable<Expression<SqlBool>>(
+    eb.and([
+      eb.or({ first_name: 'Jennifer' }),
+      eb.or([eb('last_name', '=', 'Aniston')]),
+    ]),
+  )
+
+  expectAssignable<Expression<SqlBool>>(
+    eb.or([
+      eb.and({ first_name: 'Jennifer' }),
+      eb.and([eb('last_name', '=', 'Aniston')]),
+    ]),
+  )
+
   expectAssignable<Expression<number | null>>(
     eb.case().when('age', '=', 10).then(1).else(null).end(),
   )

@@ -979,12 +979,12 @@ export interface ExpressionBuilder<DB, TB extends keyof DB> {
    * )
    * ```
    */
-  and<E extends OperandExpression<SqlBool>>(
-    exprs: ReadonlyArray<E>,
-  ): ExpressionWrapper<DB, TB, SqlBool>
-
   and<E extends Readonly<FilterObject<DB, TB>>>(
     exprs: E,
+  ): ExpressionWrapper<DB, TB, SqlBool>
+
+  and<E extends OperandExpression<SqlBool>>(
+    exprs: ReadonlyArray<E>,
   ): ExpressionWrapper<DB, TB, SqlBool>
 
   /**
@@ -1047,12 +1047,12 @@ export interface ExpressionBuilder<DB, TB extends keyof DB> {
    * )
    * ```
    */
-  or<E extends OperandExpression<SqlBool>>(
-    exprs: ReadonlyArray<E>,
-  ): ExpressionWrapper<DB, TB, SqlBool>
-
   or<E extends Readonly<FilterObject<DB, TB>>>(
     exprs: E,
+  ): ExpressionWrapper<DB, TB, SqlBool>
+
+  or<E extends OperandExpression<SqlBool>>(
+    exprs: ReadonlyArray<E>,
   ): ExpressionWrapper<DB, TB, SqlBool>
 
   /**

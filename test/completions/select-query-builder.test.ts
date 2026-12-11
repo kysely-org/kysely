@@ -204,6 +204,42 @@ describe('SelectQueryBuilder', () => {
     })
   })
 
+  it('should complete columns in `eb.and` filter objects', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.selectFrom('person').where((eb) => eb.and({ '': 1 })),
+    ).completions({
+      '': ['first_name', 'id', 'person.first_name', 'person.id'],
+    })
+  })
+
+  it('should complete columns in `eb.and` arrays', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.selectFrom('person').where((eb) => eb.and([eb('', '<>', 1)])),
+    ).completions({
+      '': ['first_name', 'id', 'person.first_name', 'person.id'],
+    })
+  })
+
+  it('should complete columns in `eb.or` filter objects', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.selectFrom('person').where((eb) => eb.or({ '': 1 })),
+    ).completions({
+      '': ['first_name', 'id', 'person.first_name', 'person.id'],
+    })
+  })
+
+  it('should complete columns in `eb.or` arrays', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.selectFrom('person').where((eb) => eb.or([eb('', '<>', 1)])),
+    ).completions({
+      '': ['first_name', 'id', 'person.first_name', 'person.id'],
+    })
+  })
+
   it('should complete the reference in `where` value callbacks', () => {
     attest(() =>
       // @ts-expect-error
