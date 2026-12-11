@@ -153,6 +153,7 @@ const MYSQL_CONFIG: PoolOptions = {
   user: 'kysely',
   password: 'kysely',
   port: 3308,
+  allowPublicKeyRetrieval: true,
   // Return big numbers as strings just like pg does.
   supportBigNumbers: true,
   bigNumberStrings: true,
