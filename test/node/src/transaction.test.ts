@@ -909,5 +909,4 @@ describe('custom dialect: transaction', () => {
     expect(executeQueryStub.calledTwice).to.be.true
     expect(rollbackSpy.calledOnce).to.be.true
   })
-
 })
