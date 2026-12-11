@@ -24,9 +24,9 @@ bench('eb.ref(->>).at()', () => eb.ref('nicknames', '->>').at(0)).types([
   'instantiations',
 ])
 
-bench('eb.ref(->).key().at().key()', () =>
-  eb.ref('profile', '->').key('addresses').at(0).key('city'),
-).types([166, 'instantiations'])
+bench('eb.ref(->).key().key().at()', () =>
+  eb.ref('profile', '->').key('auth').key('roles').at(0),
+).types([176, 'instantiations'])
 
 bench('jsonBuildObject({ inline key(), at() })', () =>
   jsonBuildObject({
