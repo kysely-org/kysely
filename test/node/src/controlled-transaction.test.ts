@@ -1669,7 +1669,9 @@ describe('custom dialect: controlled transaction', () => {
       const completion = trx[command]().execute()
       const consumer = sandbox.spy(async () => undefined)
       const result = expect(
-        trx.getExecutor().provideConnection(consumer),
+        Promise.resolve().then(() =>
+          trx.getExecutor().provideConnection(consumer),
+        ),
       ).to.be.rejectedWith(message)
 
       finished.resolve()
@@ -1919,6 +1921,67 @@ describe('custom dialect: controlled transaction', () => {
       expect(rollbackSpy.calledOnce).to.be.true
     })
   }
+
+  it('should not run queued queries before rollback', async () => {
+    const trx = await db.startTransaction().execute()
+    const queryFinished = new Deferred<void>()
+    const executeQueryStub = sandbox
+      .stub(connection, 'executeQuery')
+      .callsFake(async () => {
+        await queryFinished.promise
+        return { rows: [] }
+      })
+    const rollbackSpy = sandbox.spy(driver, 'rollbackTransaction')
+    const ongoingQuery = trx.selectFrom('person').selectAll().execute()
+    const queuedQuery = trx
+      .selectFrom('pet')
+      .selectAll()
+      .execute()
+      .catch((error: unknown) => error)
+
+    const completion = trx.rollback().execute()
+    await setImmediate()
+    expect(rollbackSpy.notCalled, 'rollback waits for query').to.be.true
+
+    queryFinished.resolve()
+    expect(await ongoingQuery).to.eql([])
+    await completion
+    expect(await queuedQuery)
+      .to.be.instanceOf(Error)
+      .with.property('message', 'Transaction is already rolled back')
+    expect(executeQueryStub.calledOnce).to.be.true
+    expect(rollbackSpy.calledOnce).to.be.true
+  })
+
+  it('should not roll back when an ongoing query reports an automatic rollback', async () => {
+    const trx = await db.startTransaction().execute()
+    const queryFinished = new Deferred<void>()
+    const rollbackError = new AbortedTransactionError()
+    sandbox.stub(connection, 'executeQuery').callsFake(async () => {
+      await queryFinished.promise
+      throw rollbackError
+    })
+    const rollbackSpy = sandbox.spy(driver, 'rollbackTransaction')
+    const releaseSpy = sandbox.spy(driver, 'releaseConnection')
+    const ongoingQuery = trx
+      .selectFrom('person')
+      .selectAll()
+      .execute()
+      .catch((error: unknown) => error)
+
+    const completion = trx
+      .rollback()
+      .execute()
+      .catch((error: unknown) => error)
+    await setImmediate()
+
+    queryFinished.resolve()
+    expect(await ongoingQuery).to.equal(rollbackError)
+    expect(await completion).to.be.instanceOf(AbortedTransactionError)
+    expect(trx.isRolledBack).to.be.true
+    expect(rollbackSpy.notCalled).to.be.true
+    expect(releaseSpy.calledOnce).to.be.true
+  })
 })
 
 async function insertSomething(db: Kysely<Database>) {
