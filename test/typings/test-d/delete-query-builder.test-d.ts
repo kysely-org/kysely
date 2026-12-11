@@ -1,6 +1,7 @@
 import { expectError, expectType } from 'tsd'
 import {
   type Kysely,
+  type DeleteQueryBuilder,
   type DeleteResult,
   type Selectable,
   sql,
@@ -380,4 +381,39 @@ async function testUsingReadonlyArray(db: Kysely<Database>) {
     .executeTakeFirstOrThrow()
 
   expectType<DeleteResult>(r)
+}
+
+async function testDeleteJoinNonExistentTable(db: Kysely<Database>) {
+  const r1 = db
+    .deleteFrom('pet')
+    .using('person')
+    // @ts-expect-error
+    .innerJoin('NO_SUCH_TABLE', 'NO_SUCH_TABLE.id', 'person.id')
+  expectType<DeleteQueryBuilder<any, any, DeleteResult>>(r1)
+}
+
+async function testDeleteJoinSubqueryWithReferences(db: Kysely<Database>) {
+  const r1 = await db
+    .deleteFrom('person')
+    .innerJoin(
+      (eb) => eb.selectFrom('pet').select(['owner_id', 'name']).as('p'),
+      'p.owner_id',
+      'person.id',
+    )
+    .returning(['person.first_name', 'p.name'])
+    .executeTakeFirstOrThrow()
+
+  expectType<{ first_name: string; name: string }>(r1)
+
+  const r2 = await db
+    .deleteFrom('person')
+    .leftJoin(
+      (eb) => eb.selectFrom('pet').select(['owner_id', 'name']).as('p'),
+      'p.owner_id',
+      'person.id',
+    )
+    .returning(['person.first_name', 'p.name'])
+    .executeTakeFirstOrThrow()
+
+  expectType<{ first_name: string; name: string | null }>(r2)
 }

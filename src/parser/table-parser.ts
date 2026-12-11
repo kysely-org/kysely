@@ -32,7 +32,7 @@ export type AnyAliasedTable<DB> = `${AnyTable<DB>} as ${string}`
  * Kept loose so that `"table as alias"` arguments are not checked against
  * every table in `DB`. {@link ValidTableExpression} validates the table name.
  */
-type LooseAliasedTable = `${string} as ${string}`
+export type LooseAliasedTable = `${string} as ${string}`
 
 export type ValidTableExpression<DB, TE> = [TE] extends [LooseAliasedTable]
   ? ValidAliasedTables<DB, TE> | AnyTable<DB>
@@ -40,7 +40,9 @@ export type ValidTableExpression<DB, TE> = [TE] extends [LooseAliasedTable]
     ? ReadonlyArray<ValidTableExpressionElement<DB, TE[number]>> | AnyTable<DB>
     : TE
 
-type ValidAliasedTables<DB, TE> = [TE] extends [`${infer T} as ${string}`]
+export type ValidAliasedTables<DB, TE> = [TE] extends [
+  `${infer T} as ${string}`,
+]
   ? ValidAliasedTable<DB, T>
   : TE
 

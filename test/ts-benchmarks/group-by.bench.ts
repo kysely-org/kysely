@@ -17,42 +17,42 @@ bench.baseline(() => {
 
 bench('kysely..groupBy(column)', () =>
   query.groupBy('col_164b7896ec8e770207febe0812c5f052'),
-).types([190, 'instantiations'])
+).types([209, 'instantiations'])
 
 bench('kysely..groupBy(~column)', () =>
   // @ts-expect-error
   query.groupBy('col_164b7896ec8e770207febe0812c5f052_'),
-).types([224, 'instantiations'])
+).types([243, 'instantiations'])
 
 bench('kysely..groupBy(table.column)', () =>
   query.groupBy('my_table.col_164b7896ec8e770207febe0812c5f052'),
-).types([190, 'instantiations'])
+).types([209, 'instantiations'])
 
 bench('kysely..groupBy(~table.column)', () =>
   // @ts-expect-error
   query.groupBy('my_table.col_164b7896ec8e770207febe0812c5f052_'),
-).types([224, 'instantiations'])
+).types([243, 'instantiations'])
 
 bench('kysely..groupBy(sql)', () =>
   query.groupBy(sql`col_164b7896ec8e770207febe0812c5f052`),
-).types([237, 'instantiations'])
+).types([256, 'instantiations'])
 
 bench('kysely..groupBy(eb => ref)', () =>
   query.groupBy((eb) => eb.ref('col_164b7896ec8e770207febe0812c5f052')),
-).types([719, 'instantiations'])
+).types([798, 'instantiations'])
 
 bench('kysely..groupBy(column).groupBy(column)', () =>
   query
     .groupBy('col_164b7896ec8e770207febe0812c5f052')
     .groupBy('col_1d726898491fbca9a8dac855d2be1be8'),
-).types([194, 'instantiations'])
+).types([213, 'instantiations'])
 
 bench('kysely..groupBy([column, column])', () =>
   query.groupBy([
     'col_164b7896ec8e770207febe0812c5f052',
     'col_6f7a0a5f582c69dd4c6be0a819e862cb',
   ]),
-).types([225, 'instantiations'])
+).types([244, 'instantiations'])
 
 bench('kysely..groupBy([column, ~column])', () =>
   query.groupBy([
@@ -60,33 +60,33 @@ bench('kysely..groupBy([column, ~column])', () =>
     // @ts-expect-error
     'col_6f7a0a5f582c69dd4c6be0a819e862cb_',
   ]),
-).types([267, 'instantiations'])
+).types([286, 'instantiations'])
 
 //
 
 bench('kyselyAny..groupBy(column)', () =>
   queryAny.groupBy('col_164b7896ec8e770207febe0812c5f052'),
-).types([190, 'instantiations'])
+).types([209, 'instantiations'])
 
 bench('kyselyAny..groupBy(~column)', () =>
   queryAny.groupBy('col_164b7896ec8e770207febe0812c5f052_'),
-).types([190, 'instantiations'])
+).types([209, 'instantiations'])
 
 bench('kyselyAny..groupBy(table.column)', () =>
   queryAny.groupBy('my_table.col_164b7896ec8e770207febe0812c5f052'),
-).types([190, 'instantiations'])
+).types([209, 'instantiations'])
 
 bench('kyselyAny..groupBy(sql)', () =>
   queryAny.groupBy(sql`col_164b7896ec8e770207febe0812c5f052`),
-).types([237, 'instantiations'])
+).types([256, 'instantiations'])
 
 bench('kyselyAny..groupBy(eb => ref)', () =>
   queryAny.groupBy((eb) => eb.ref('col_164b7896ec8e770207febe0812c5f052')),
-).types([699, 'instantiations'])
+).types([718, 'instantiations'])
 
 bench('kyselyAny..groupBy([column, column])', () =>
   queryAny.groupBy([
     'col_164b7896ec8e770207febe0812c5f052',
     'col_6f7a0a5f582c69dd4c6be0a819e862cb',
   ]),
-).types([225, 'instantiations'])
+).types([244, 'instantiations'])
