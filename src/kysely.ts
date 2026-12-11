@@ -255,6 +255,10 @@ export class Kysely<DB>
    * 3. the exception is thrown again.
    * Otherwise the transaction is committed.
    *
+   * The commit or rollback waits for ongoing queries to finish. Streams must be
+   * exhausted or closed before the callback returns. When consuming a stream
+   * with `for await`, exit the loop before returning.
+   *
    * The callback function passed to the {@link TransactionBuilder.execute | execute}
    * method gets the transaction object as its only argument. The transaction is
    * of type {@link Transaction} which inherits {@link Kysely}. Any query
@@ -1012,10 +1016,10 @@ export class TransactionBuilder<DB> {
         status: 'active',
       }
 
+      const connectionProvider = new SingleConnectionProvider(connection)
+
       const executor = new NotCommittedOrRolledBackAssertingExecutor(
-        this.#props.executor.withConnectionProvider(
-          new SingleConnectionProvider(connection),
-        ),
+        this.#props.executor.withConnectionProvider(connectionProvider),
         transactionState,
       )
 
@@ -1036,16 +1040,22 @@ export class TransactionBuilder<DB> {
           throw new CommittedTransactionError()
         }
 
-        await this.#props.driver.commitTransaction(connection)
-        transactionState.status = 'committed'
+        await executor.provideConnection(async (connection) => {
+          await this.#props.driver.commitTransaction(connection)
+          transactionState.status = 'committed'
+        })
 
         return result
       } catch (error) {
         endTransactionOnError(transactionState, error)
 
         if (transactionBegun && transactionState.status === 'active') {
-          await this.#props.driver.rollbackTransaction(connection)
-          transactionState.status = 'rolled back'
+          await connectionProvider.provideConnection(async (connection) => {
+            if (transactionState.status === 'active') {
+              await this.#props.driver.rollbackTransaction(connection)
+              transactionState.status = 'rolled back'
+            }
+          })
         }
 
         throw error
