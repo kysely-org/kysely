@@ -1240,9 +1240,10 @@ export class ControlledTransaction<
    * The connection is released even if the rollback fails, so the transaction
    * cannot be used afterwards in either case.
    *
-   * Waits for ongoing queries to finish. Streams must be exhausted or closed
-   * before awaiting this command. When consuming a stream with `for await`,
-   * exit the loop before rolling back.
+   * Waits for the query that's already running to finish. Queries waiting for
+   * the connection, and queries started after this command, are rejected.
+   * Streams must be exhausted or closed before awaiting this command. When
+   * consuming a stream with `for await`, exit the loop before rolling back.
    *
    * See {@link commit} and {@link rollbackToSavepoint}.
    *
