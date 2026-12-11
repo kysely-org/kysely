@@ -677,7 +677,7 @@ for (const dialect of DIALECTS) {
       })
     }
 
-    if (variant === 'postgres') {
+    if (sqlSpec === 'postgres') {
       it('should select instead of insert on conflict when using `on conflict do select`', async () => {
         const [{ id, ...existingPet }] = await ctx.db
           .selectFrom('pet')
