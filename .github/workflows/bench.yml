@@ -71,6 +71,11 @@ jobs:
           cache: true
           runtime: node@lts
 
+      - name: Type-check benchmarks
+        run: |
+          pnpm run build
+          pnpm --filter ./test/ts-benchmarks exec tsc -p . --noEmit
+
       - name: Run benchmarks
         id: bench
         run: |
