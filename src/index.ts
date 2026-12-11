@@ -311,6 +311,8 @@ export type {
 export type {
   JoinReferenceExpression,
   JoinCallbackExpression,
+  JoinTableExpression,
+  ValidJoinTableExpression,
 } from './parser/join-parser.js'
 export type { InsertObject } from './parser/insert-values-parser.js'
 export type { UpdateObject } from './parser/update-set-parser.js'
