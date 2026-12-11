@@ -1,4 +1,9 @@
-import type { Kysely, Selectable, UpdateResult } from '../index.js'
+import type {
+  Kysely,
+  Selectable,
+  UpdateQueryBuilder,
+  UpdateResult,
+} from '../index.js'
 import type { Database, Person, Pet } from '../shared.js'
 import { expectType, expectError } from 'tsd'
 
@@ -248,4 +253,40 @@ async function testUpdateFromReadonlyArray(db: Kysely<Database>) {
     .executeTakeFirstOrThrow()
 
   expectType<{ first_name: string; name: string; price: number }>(r)
+}
+
+async function testUpdateJoinNonExistentTable(db: Kysely<Database>) {
+  const r1 = db
+    .updateTable('person')
+    // @ts-expect-error
+    .innerJoin('NO_SUCH_TABLE', 'NO_SUCH_TABLE.id', 'person.id')
+  expectType<UpdateQueryBuilder<any, any, any, UpdateResult>>(r1)
+}
+
+async function testUpdateJoinSubqueryWithReferences(db: Kysely<Database>) {
+  const r1 = await db
+    .updateTable('person')
+    .innerJoin(
+      (eb) => eb.selectFrom('pet').select(['owner_id', 'name']).as('p'),
+      'p.owner_id',
+      'person.id',
+    )
+    .set({ last_name: 'Jennifer' })
+    .returning(['person.first_name', 'p.name'])
+    .executeTakeFirstOrThrow()
+
+  expectType<{ first_name: string; name: string }>(r1)
+
+  const r2 = await db
+    .updateTable('person')
+    .leftJoin(
+      (eb) => eb.selectFrom('pet').select(['owner_id', 'name']).as('p'),
+      'p.owner_id',
+      'person.id',
+    )
+    .set({ last_name: 'Jennifer' })
+    .returning(['person.first_name', 'p.name'])
+    .executeTakeFirstOrThrow()
+
+  expectType<{ first_name: string; name: string | null }>(r2)
 }

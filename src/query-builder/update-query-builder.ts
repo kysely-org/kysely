@@ -6,6 +6,8 @@ import {
   type JoinReferenceExpression,
   type NullifyTablesAndShadowWith,
   parseJoin,
+  type JoinTableExpression,
+  type ValidJoinTableExpression,
 } from '../parser/join-parser.js'
 import {
   type ShadowTableWith,
@@ -240,8 +242,8 @@ export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
    * where "pet"."owner_id" = "person"."id"
    * ```
    */
-  from<TE extends TableExpression<DB, TB>>(
-    table: ValidTableExpression<DB, TE>,
+  from<TE extends JoinTableExpression<DB, TB>>(
+    table: ValidJoinTableExpression<DB, TE>,
   ): UpdateQueryBuilder<From<DB, TE>, UT, FromTables<DB, TB, TE>, O>
 
   from<TE extends TableExpression<DB, TB>>(
@@ -368,20 +370,20 @@ export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
    * ```
    */
   innerJoin<
-    TE extends TableExpression<DB, TB>,
+    TE extends JoinTableExpression<DB, TB>,
     K1 extends JoinReferenceExpression<DB, TB, TE>,
     K2 extends JoinReferenceExpression<DB, TB, TE>,
   >(
-    table: ValidTableExpression<DB, TE>,
+    table: ValidJoinTableExpression<DB, TE>,
     k1: K1,
     k2: K2,
   ): UpdateQueryBuilderWithInnerJoin<DB, UT, TB, O, TE>
 
   innerJoin<
-    TE extends TableExpression<DB, TB>,
+    TE extends JoinTableExpression<DB, TB>,
     const FN extends JoinCallbackExpression<DB, TB, TE>,
   >(
-    table: ValidTableExpression<DB, TE>,
+    table: ValidJoinTableExpression<DB, TE>,
     callback: FN,
   ): UpdateQueryBuilderWithInnerJoin<DB, UT, TB, O, TE>
 
@@ -393,20 +395,20 @@ export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
    * Just like {@link innerJoin} but adds a left join instead of an inner join.
    */
   leftJoin<
-    TE extends TableExpression<DB, TB>,
+    TE extends JoinTableExpression<DB, TB>,
     K1 extends JoinReferenceExpression<DB, TB, TE>,
     K2 extends JoinReferenceExpression<DB, TB, TE>,
   >(
-    table: ValidTableExpression<DB, TE>,
+    table: ValidJoinTableExpression<DB, TE>,
     k1: K1,
     k2: K2,
   ): UpdateQueryBuilderWithLeftJoin<DB, UT, TB, O, TE>
 
   leftJoin<
-    TE extends TableExpression<DB, TB>,
+    TE extends JoinTableExpression<DB, TB>,
     const FN extends JoinCallbackExpression<DB, TB, TE>,
   >(
-    table: ValidTableExpression<DB, TE>,
+    table: ValidJoinTableExpression<DB, TE>,
     callback: FN,
   ): UpdateQueryBuilderWithLeftJoin<DB, UT, TB, O, TE>
 
@@ -426,24 +428,24 @@ export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
    * non-nullable types.
    */
   rightJoin<
-    TE extends TableExpression<DB, TB>,
+    TE extends JoinTableExpression<DB, TB>,
     K1 extends JoinReferenceExpression<DB, TB, TE>,
     K2 extends JoinReferenceExpression<DB, TB, TE>,
     R,
   >(
     this: Compilable<R>,
-    table: ValidTableExpression<DB, TE>,
+    table: ValidJoinTableExpression<DB, TE>,
     k1: K1,
     k2: K2,
   ): UpdateQueryBuilderWithRightJoin<DB, UT, TB, R, TE>
 
   rightJoin<
-    TE extends TableExpression<DB, TB>,
+    TE extends JoinTableExpression<DB, TB>,
     const FN extends JoinCallbackExpression<DB, TB, TE>,
     R,
   >(
     this: Compilable<R>,
-    table: ValidTableExpression<DB, TE>,
+    table: ValidJoinTableExpression<DB, TE>,
     callback: FN,
   ): UpdateQueryBuilderWithRightJoin<DB, UT, TB, R, TE>
 
@@ -458,24 +460,24 @@ export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
    * nullable, including values that can't be `null`.
    */
   fullJoin<
-    TE extends TableExpression<DB, TB>,
+    TE extends JoinTableExpression<DB, TB>,
     K1 extends JoinReferenceExpression<DB, TB, TE>,
     K2 extends JoinReferenceExpression<DB, TB, TE>,
     R,
   >(
     this: Compilable<R>,
-    table: ValidTableExpression<DB, TE>,
+    table: ValidJoinTableExpression<DB, TE>,
     k1: K1,
     k2: K2,
   ): UpdateQueryBuilderWithFullJoin<DB, UT, TB, R, TE>
 
   fullJoin<
-    TE extends TableExpression<DB, TB>,
+    TE extends JoinTableExpression<DB, TB>,
     const FN extends JoinCallbackExpression<DB, TB, TE>,
     R,
   >(
     this: Compilable<R>,
-    table: ValidTableExpression<DB, TE>,
+    table: ValidJoinTableExpression<DB, TE>,
     callback: FN,
   ): UpdateQueryBuilderWithFullJoin<DB, UT, TB, R, TE>
 
@@ -1318,34 +1320,38 @@ export interface UpdateQueryBuilderProps {
   readonly executor: QueryExecutor
 }
 
+type UpdateJoinResultForUnknownTable<O> = UpdateQueryBuilder<any, any, any, O>
+
 export type UpdateQueryBuilderWithInnerJoin<
   DB,
   UT extends keyof DB,
   TB extends keyof DB,
   O,
-  TE extends TableExpression<DB, TB>,
+  TE extends JoinTableExpression<DB, TB>,
 > = TE extends `${infer T} as ${infer A}`
   ? T extends keyof DB
     ? UpdateQueryBuilder<ShadowTableWith<DB, A, DB[T]>, UT, TB | A, O>
-    : never
+    : UpdateJoinResultForUnknownTable<O>
   : TE extends keyof DB
     ? UpdateQueryBuilder<DB, UT, TB | TE, O>
     : TE extends AliasedExpression<infer QO, infer QA>
       ? UpdateQueryBuilder<ShadowTableWith<DB, QA, QO>, UT, TB | QA, O>
       : TE extends (qb: any) => AliasedExpression<infer QO, infer QA>
         ? UpdateQueryBuilder<ShadowTableWith<DB, QA, QO>, UT, TB | QA, O>
-        : never
+        : TE extends string
+          ? UpdateJoinResultForUnknownTable<O>
+          : never
 
 export type UpdateQueryBuilderWithLeftJoin<
   DB,
   UT extends keyof DB,
   TB extends keyof DB,
   O,
-  TE extends TableExpression<DB, TB>,
+  TE extends JoinTableExpression<DB, TB>,
 > = TE extends `${infer T} as ${infer A}`
   ? T extends keyof DB
     ? UpdateQueryBuilder<ShadowTableWith<DB, A, Nullable<DB[T]>>, UT, TB | A, O>
-    : never
+    : UpdateJoinResultForUnknownTable<O>
   : TE extends keyof DB
     ? UpdateQueryBuilder<
         ShadowTableWith<DB, TE, Nullable<DB[TE]>>,
@@ -1367,7 +1373,9 @@ export type UpdateQueryBuilderWithLeftJoin<
             TB | QA,
             O
           >
-        : never
+        : TE extends string
+          ? UpdateJoinResultForUnknownTable<O>
+          : never
 
 type UpdateOutputAfterRightOrFullJoin<UT, TB, O> = [Exclude<TB, UT>] extends [
   never,
@@ -1382,7 +1390,7 @@ export type UpdateQueryBuilderWithRightJoin<
   UT extends keyof DB,
   TB extends keyof DB,
   O,
-  TE extends TableExpression<DB, TB>,
+  TE extends JoinTableExpression<DB, TB>,
 > = TE extends `${infer T} as ${infer A}`
   ? T extends keyof DB
     ? UpdateQueryBuilder<
@@ -1391,7 +1399,9 @@ export type UpdateQueryBuilderWithRightJoin<
         TB | A,
         UpdateOutputAfterRightOrFullJoin<UT, TB, O>
       >
-    : never
+    : UpdateJoinResultForUnknownTable<
+        UpdateOutputAfterRightOrFullJoin<UT, TB, O>
+      >
   : TE extends keyof DB
     ? UpdateQueryBuilder<
         NullifyTablesAndShadowWith<DB, Exclude<TB, UT>, TE, DB[TE]>,
@@ -1413,14 +1423,18 @@ export type UpdateQueryBuilderWithRightJoin<
             TB | QA,
             UpdateOutputAfterRightOrFullJoin<UT, TB, O>
           >
-        : never
+        : TE extends string
+          ? UpdateJoinResultForUnknownTable<
+              UpdateOutputAfterRightOrFullJoin<UT, TB, O>
+            >
+          : never
 
 export type UpdateQueryBuilderWithFullJoin<
   DB,
   UT extends keyof DB,
   TB extends keyof DB,
   O,
-  TE extends TableExpression<DB, TB>,
+  TE extends JoinTableExpression<DB, TB>,
 > = TE extends `${infer T} as ${infer A}`
   ? T extends keyof DB
     ? UpdateQueryBuilder<
@@ -1429,7 +1443,9 @@ export type UpdateQueryBuilderWithFullJoin<
         TB | A,
         UpdateOutputAfterRightOrFullJoin<UT, TB, O>
       >
-    : never
+    : UpdateJoinResultForUnknownTable<
+        UpdateOutputAfterRightOrFullJoin<UT, TB, O>
+      >
   : TE extends keyof DB
     ? UpdateQueryBuilder<
         NullifyTablesAndShadowWith<DB, Exclude<TB, UT>, TE, Nullable<DB[TE]>>,
@@ -1451,4 +1467,8 @@ export type UpdateQueryBuilderWithFullJoin<
             TB | QA,
             UpdateOutputAfterRightOrFullJoin<UT, TB, O>
           >
-        : never
+        : TE extends string
+          ? UpdateJoinResultForUnknownTable<
+              UpdateOutputAfterRightOrFullJoin<UT, TB, O>
+            >
+          : never

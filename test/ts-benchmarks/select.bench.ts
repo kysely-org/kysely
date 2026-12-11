@@ -17,44 +17,44 @@ bench.baseline(() => {
 
 bench('kysely..select(column)', () =>
   query.select('col_164b7896ec8e770207febe0812c5f052'),
-).types([775, 'instantiations'])
+).types([835, 'instantiations'])
 
 bench('kysely..select(~column)', () =>
   // @ts-expect-error
   query.select('col_164b7896ec8e770207febe0812c5f052_'),
-).types([8712, 'instantiations'])
+).types([8772, 'instantiations'])
 
 bench('kysely..select(table.column)', () =>
   query.select('my_table.col_164b7896ec8e770207febe0812c5f052'),
-).types([745, 'instantiations'])
+).types([805, 'instantiations'])
 
 bench('kysely..select(~table.column)', () =>
   // @ts-expect-error
   query.select('my_table_.col_164b7896ec8e770207febe0812c5f052'),
-).types([8712, 'instantiations'])
+).types([8772, 'instantiations'])
 
 bench('kysely..select(table.column as alias)', () =>
   query.select('my_table.col_164b7896ec8e770207febe0812c5f052 as foo'),
-).types([700, 'instantiations'])
+).types([760, 'instantiations'])
 
 bench('kysely..select(column as alias)', () =>
   query.select('col_164b7896ec8e770207febe0812c5f052 as foo'),
-).types([742, 'instantiations'])
+).types([802, 'instantiations'])
 
 bench('kysely..selectAll()', () => query.selectAll()).types([
-  568,
+  628,
   'instantiations',
 ])
 
 bench('kysely..selectAll(table)', () => query.selectAll('my_table')).types([
-  526,
+  599,
   'instantiations',
 ])
 
 bench('kysely..selectAll(~table)', () =>
   // @ts-expect-error
   query.selectAll('NO_SUCH_TABLE'),
-).types([616, 'instantiations'])
+).types([676, 'instantiations'])
 
 bench('kyselyAny..select(column)', () =>
   queryAny.select('col_164b7896ec8e770207febe0812c5f052'),
@@ -75,7 +75,7 @@ bench('kyselyAny..selectAll()', () => queryAny.selectAll()).types([
 
 bench('kyselyAny..selectAll(table)', () =>
   queryAny.selectAll('my_table'),
-).types([75, 'instantiations'])
+).types([88, 'instantiations'])
 
 bench('kyselyAny..selectAll(~table)', () =>
   // @ts-expect-error

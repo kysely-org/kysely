@@ -8,12 +8,30 @@ import type {
 } from '../util/type-utils.js'
 import { parseReferentialBinaryOperation } from './binary-operation-parser.js'
 import { createJoinBuilder } from './parse-utils.js'
+import type { AliasedExpressionOrFactory } from './expression-parser.js'
+import type { AliasedDynamicTableBuilder } from '../dynamic/dynamic-table-builder.js'
 import {
+  type AnyTable,
   type From,
   type FromTables,
+  type LooseAliasedTable,
   type TableExpression,
+  type ValidAliasedTables,
   parseTableExpression,
 } from './table-parser.js'
+
+export type JoinTableExpression<DB, TB extends keyof DB> =
+  | string
+  | AliasedExpressionOrFactory<DB, TB>
+  | AliasedDynamicTableBuilder<any, any>
+
+export type ValidJoinTableExpression<DB, TE> = [TE] extends [LooseAliasedTable]
+  ? ValidAliasedTables<DB, TE> | AnyTable<DB>
+  : [TE] extends [string]
+    ? AnyTable<DB>
+    : string extends TE
+      ? AnyTable<DB> | Exclude<TE, string>
+      : TE
 
 export type JoinReferenceExpression<
   DB,
