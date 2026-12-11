@@ -1,8 +1,14 @@
 import { attest } from '@ark/attest'
 import { describe, it } from 'vitest'
-import type { Kysely } from '../../dist/index.js'
+import type { ColumnType, Generated, Kysely } from '../../dist/index.js'
 
 interface Database {
+  account: {
+    id: Generated<number>
+    email: string
+    created_at: ColumnType<Date, never, never>
+    updated_at: ColumnType<Date, string | undefined, string>
+  }
   person: { id: number; first_name: string }
   pet: { id: number; owner_id: number; name: string }
   toy: { id: number; pet_id: number }
@@ -15,14 +21,14 @@ describe('InsertQueryBuilder', () => {
     attest(() =>
       // @ts-expect-error
       db.insertInto(''),
-    ).completions({ '': ['person', 'pet', 'toy'] })
+    ).completions({ '': ['account', 'person', 'pet', 'toy'] })
   })
 
   it('should complete table names in `replaceInto`', () => {
     attest(() =>
       // @ts-expect-error
       db.replaceInto(''),
-    ).completions({ '': ['person', 'pet', 'toy'] })
+    ).completions({ '': ['account', 'person', 'pet', 'toy'] })
   })
 
   it('should complete columns in the first array element of `columns`', () => {
@@ -46,7 +52,7 @@ describe('InsertQueryBuilder', () => {
         .insertInto('person')
         .columns(['id'])
         .expression((eb) => eb.selectFrom('')),
-    ).completions({ '': ['person', 'pet', 'toy'] })
+    ).completions({ '': ['account', 'person', 'pet', 'toy'] })
   })
 
   it('should complete table names in `values` subqueries', () => {
@@ -56,7 +62,7 @@ describe('InsertQueryBuilder', () => {
         id: 1,
         first_name: eb.selectFrom('').select('name'),
       })),
-    ).completions({ '': ['person', 'pet', 'toy'] })
+    ).completions({ '': ['account', 'person', 'pet', 'toy'] })
   })
 
   it('should complete references in `returning`', () => {
@@ -223,6 +229,102 @@ describe('InsertQueryBuilder', () => {
         'id',
         'person.first_name',
         'person.id',
+      ],
+    })
+  })
+
+  it('should complete updateable columns in `onConflict` `doUpdateSet` objects', () => {
+    attest(() =>
+      // @ts-expect-error
+      db
+        .insertInto('account')
+        .onConflict((oc) => oc.column('id').doUpdateSet({ '': 'x' })),
+    ).completions({ '': ['email', 'id', 'updated_at'] })
+  })
+
+  it('should complete updateable columns in `onConflict` `doUpdateSet` callback objects', () => {
+    attest(() =>
+      // @ts-expect-error
+      db
+        .insertInto('account')
+        .onConflict((oc) => oc.column('id').doUpdateSet(() => ({ '': 'x' }))),
+    ).completions({ '': ['email', 'id', 'updated_at'] })
+  })
+
+  it('should complete updateable references in `onConflict` `doUpdateSet` callbacks', () => {
+    attest(() =>
+      // @ts-expect-error
+      db
+        .insertInto('account')
+        .onConflict((oc) =>
+          oc.column('id').doUpdateSet((eb) => ({ email: eb.ref('') })),
+        ),
+    ).completions({
+      '': [
+        'account.email',
+        'account.id',
+        'account.updated_at',
+        'email',
+        'excluded.email',
+        'excluded.id',
+        'excluded.updated_at',
+        'id',
+        'updated_at',
+      ],
+    })
+  })
+
+  it('should complete all references in `onConflict` `doUpdateSet` `where`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db
+        .insertInto('account')
+        .onConflict((oc) =>
+          oc.column('id').doUpdateSet({ email: 'x' }).where('', '<>', 1),
+        ),
+    ).completions({
+      '': [
+        'account.created_at',
+        'account.email',
+        'account.id',
+        'account.updated_at',
+        'created_at',
+        'email',
+        'excluded.created_at',
+        'excluded.email',
+        'excluded.id',
+        'excluded.updated_at',
+        'id',
+        'updated_at',
+      ],
+    })
+  })
+
+  it('should complete all references in `onConflict` `doUpdateSet` `whereRef`', () => {
+    attest(() =>
+      // @ts-expect-error
+      db
+        .insertInto('account')
+        .onConflict((oc) =>
+          oc
+            .column('id')
+            .doUpdateSet({ email: 'x' })
+            .whereRef('email', '<>', ''),
+        ),
+    ).completions({
+      '': [
+        'account.created_at',
+        'account.email',
+        'account.id',
+        'account.updated_at',
+        'created_at',
+        'email',
+        'excluded.created_at',
+        'excluded.email',
+        'excluded.id',
+        'excluded.updated_at',
+        'id',
+        'updated_at',
       ],
     })
   })
