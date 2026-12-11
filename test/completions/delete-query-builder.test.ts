@@ -34,9 +34,9 @@ describe('DeleteQueryBuilder', () => {
 
   it('should complete common table expression names in `deleteFrom`', () => {
     attest(() =>
-      // @ts-expect-error
       db
         .with('cte', (qc) => qc.selectFrom('person').select('id'))
+        // @ts-expect-error
         .deleteFrom(''),
     ).completions({ '': ['cte', 'person', 'pet', 'toy'] })
   })
@@ -496,9 +496,9 @@ describe('DeleteQueryBuilder', () => {
 
   it('should complete columns of outer tables in `where` subqueries', () => {
     attest(() =>
-      // @ts-expect-error
       db
         .deleteFrom('person')
+        // @ts-expect-error
         .where((eb) => eb.exists(eb.selectFrom('pet').select(''))),
     ).completions({
       '': [

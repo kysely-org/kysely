@@ -34,9 +34,9 @@ describe('UpdateQueryBuilder', () => {
 
   it('should complete common table expression names in `updateTable`', () => {
     attest(() =>
-      // @ts-expect-error
       db
         .with('cte', (qc) => qc.selectFrom('person').select('id'))
+        // @ts-expect-error
         .updateTable(''),
     ).completions({ '': ['cte', 'person', 'pet', 'toy'] })
   })
@@ -115,8 +115,8 @@ describe('UpdateQueryBuilder', () => {
   })
 
   it('should complete references of an aliased table in `innerJoin`', () => {
-    // @ts-expect-error
     attest(() =>
+      // @ts-expect-error
       db.updateTable('person').innerJoin('pet as x', ''),
     ).completions({
       '': [
@@ -253,8 +253,8 @@ describe('UpdateQueryBuilder', () => {
   })
 
   it('should complete references of an aliased table in `rightJoin`', () => {
-    // @ts-expect-error
     attest(() =>
+      // @ts-expect-error
       db.updateTable('person').rightJoin('pet as x', ''),
     ).completions({
       '': [
@@ -465,9 +465,9 @@ describe('UpdateQueryBuilder', () => {
 
   it('should complete columns of outer tables in `set` subqueries', () => {
     attest(() =>
-      // @ts-expect-error
       db
         .updateTable('person')
+        // @ts-expect-error
         .set((eb) => ({ first_name: eb.selectFrom('pet').select('') })),
     ).completions({
       '': [
