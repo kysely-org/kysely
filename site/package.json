@@ -36,7 +36,7 @@
     "@docusaurus/utils": "3.10.2",
     "@hono/node-server": "2.1.9",
     "@shikijs/transformers": "4.6.0",
-    "@shikijs/twoslash": "4.6.0",
+    "@shikijs/twoslash": "4.6.1",
     "@signalwire/docusaurus-plugin-llms-txt": "1.2.2",
     "@types/pg-pool": "2.0.7",
     "@types/react": "19.3.3",
