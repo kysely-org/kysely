@@ -88,18 +88,17 @@ test('preserves explicit undefined and null in conflict column update types', ()
   )
 })
 
-test('keeps non-updatable columns out of conflict updates', () => {
+test('keeps non-updatable columns out of conflict update targets', () => {
   const db = null! as Kysely<{
     a: { id: number; locked: ColumnType<number, number, never> }
   }>
 
   db.insertInto('a').onConflict((oc) =>
     oc.doUpdateSet((eb) => {
-      // @ts-expect-error locked is not an updatable column
-      eb.ref('excluded.locked')
+      accept<Expression<number>>(eb.ref('a.locked'))
       // @ts-expect-error excluded contains columns of a, not arbitrary columns
       eb.ref('excluded.missing')
-      return { id: eb.ref('excluded.id') }
+      return { id: eb.ref('excluded.locked') }
     }),
   )
   db.insertInto('a').onConflict((oc) =>

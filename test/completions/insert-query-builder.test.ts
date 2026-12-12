@@ -225,25 +225,25 @@ describe('InsertQueryBuilder', () => {
     })
   })
 
-  it('should complete updateable columns in `onConflict` `doUpdateSet` objects', () => {
+  it('should complete columns in `onConflict` `doUpdateSet` objects', () => {
     attest(() =>
       db
         .insertInto('account')
         // @ts-expect-error
         .onConflict((oc) => oc.column('id').doUpdateSet({ '': 'x' })),
-    ).completions({ '': ['email', 'id', 'updated_at'] })
+    ).completions({ '': ['created_at', 'email', 'id', 'updated_at'] })
   })
 
-  it('should complete updateable columns in `onConflict` `doUpdateSet` callback objects', () => {
+  it('should complete columns in `onConflict` `doUpdateSet` callback objects', () => {
     attest(() =>
       db
         .insertInto('account')
         // @ts-expect-error
         .onConflict((oc) => oc.column('id').doUpdateSet(() => ({ '': 'x' }))),
-    ).completions({ '': ['email', 'id', 'updated_at'] })
+    ).completions({ '': ['created_at', 'email', 'id', 'updated_at'] })
   })
 
-  it('should complete updateable references in `onConflict` `doUpdateSet` callbacks', () => {
+  it('should complete all references in `onConflict` `doUpdateSet` callbacks', () => {
     attest(() =>
       db.insertInto('account').onConflict((oc) =>
         // @ts-expect-error
@@ -251,10 +251,13 @@ describe('InsertQueryBuilder', () => {
       ),
     ).completions({
       '': [
+        'account.created_at',
         'account.email',
         'account.id',
         'account.updated_at',
+        'created_at',
         'email',
+        'excluded.created_at',
         'excluded.email',
         'excluded.id',
         'excluded.updated_at',
