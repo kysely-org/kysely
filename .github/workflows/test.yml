@@ -258,6 +258,9 @@ jobs:
       - name: run completions tests
         run: pnpm run test:completions
 
+      - name: type-check completions tests
+        run: pnpm --filter kysely-completions-test exec tsc -p . --noEmit
+
   typescript-version:
     concurrency:
       cancel-in-progress: ${{ github.ref_name != 'master' }}

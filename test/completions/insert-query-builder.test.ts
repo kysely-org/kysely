@@ -1,8 +1,14 @@
 import { attest } from '@ark/attest'
 import { describe, it } from 'vitest'
-import type { Kysely } from '../../dist/index.js'
+import type { ColumnType, Generated, Kysely } from '../../dist/index.js'
 
 interface Database {
+  account: {
+    id: Generated<number>
+    email: string
+    created_at: ColumnType<Date, never, never>
+    updated_at: ColumnType<Date, string | undefined, string>
+  }
   person: { id: number; first_name: string }
   pet: { id: number; owner_id: number; name: string }
   toy: { id: number; pet_id: number }
@@ -15,14 +21,14 @@ describe('InsertQueryBuilder', () => {
     attest(() =>
       // @ts-expect-error
       db.insertInto(''),
-    ).completions({ '': ['person', 'pet', 'toy'] })
+    ).completions({ '': ['account', 'person', 'pet', 'toy'] })
   })
 
   it('should complete table names in `replaceInto`', () => {
     attest(() =>
       // @ts-expect-error
       db.replaceInto(''),
-    ).completions({ '': ['person', 'pet', 'toy'] })
+    ).completions({ '': ['account', 'person', 'pet', 'toy'] })
   })
 
   it('should complete columns in the first array element of `columns`', () => {
@@ -41,22 +47,22 @@ describe('InsertQueryBuilder', () => {
 
   it('should complete table names in `expression` subqueries', () => {
     attest(() =>
-      // @ts-expect-error
       db
         .insertInto('person')
         .columns(['id'])
+        // @ts-expect-error
         .expression((eb) => eb.selectFrom('')),
-    ).completions({ '': ['person', 'pet', 'toy'] })
+    ).completions({ '': ['account', 'person', 'pet', 'toy'] })
   })
 
   it('should complete table names in `values` subqueries', () => {
     attest(() =>
-      // @ts-expect-error
       db.insertInto('person').values((eb) => ({
         id: 1,
+        // @ts-expect-error
         first_name: eb.selectFrom('').select('name'),
       })),
-    ).completions({ '': ['person', 'pet', 'toy'] })
+    ).completions({ '': ['account', 'person', 'pet', 'toy'] })
   })
 
   it('should complete references in `returning`', () => {
@@ -132,9 +138,9 @@ describe('InsertQueryBuilder', () => {
 
   it('should complete the reference in `onConflict` `where`', () => {
     attest(() =>
-      // @ts-expect-error
       db
         .insertInto('person')
+        // @ts-expect-error
         .onConflict((oc) => oc.column('id').where('', '<>', 1).doNothing()),
     ).completions({
       '': ['first_name', 'id', 'person.first_name', 'person.id'],
@@ -143,12 +149,10 @@ describe('InsertQueryBuilder', () => {
 
   it('should complete the reference in `onConflict` `doUpdateSet` callbacks', () => {
     attest(() =>
-      // @ts-expect-error
-      db
-        .insertInto('person')
-        .onConflict((oc) =>
-          oc.column('id').doUpdateSet((eb) => ({ first_name: eb.ref('') })),
-        ),
+      db.insertInto('person').onConflict((oc) =>
+        // @ts-expect-error
+        oc.column('id').doUpdateSet((eb) => ({ first_name: eb.ref('') })),
+      ),
     ).completions({
       '': [
         'excluded.first_name',
@@ -163,12 +167,10 @@ describe('InsertQueryBuilder', () => {
 
   it('should complete the reference in `onConflict` `doUpdateSet` `where`', () => {
     attest(() =>
-      // @ts-expect-error
-      db
-        .insertInto('person')
-        .onConflict((oc) =>
-          oc.column('id').doUpdateSet({ first_name: 'x' }).where('', '<>', 1),
-        ),
+      db.insertInto('person').onConflict((oc) =>
+        // @ts-expect-error
+        oc.column('id').doUpdateSet({ first_name: 'x' }).where('', '<>', 1),
+      ),
     ).completions({
       '': [
         'excluded.first_name',
@@ -183,15 +185,13 @@ describe('InsertQueryBuilder', () => {
 
   it('should complete the first reference in `onConflict` `doUpdateSet` `whereRef`', () => {
     attest(() =>
-      // @ts-expect-error
-      db
-        .insertInto('person')
-        .onConflict((oc) =>
-          oc
-            .column('id')
-            .doUpdateSet({ first_name: 'x' })
-            .whereRef('', '<>', 'excluded.first_name'),
-        ),
+      db.insertInto('person').onConflict((oc) =>
+        oc
+          .column('id')
+          .doUpdateSet({ first_name: 'x' })
+          // @ts-expect-error
+          .whereRef('', '<>', 'excluded.first_name'),
+      ),
     ).completions({
       '': [
         'excluded.first_name',
@@ -206,15 +206,13 @@ describe('InsertQueryBuilder', () => {
 
   it('should complete the second reference in `onConflict` `doUpdateSet` `whereRef`', () => {
     attest(() =>
-      // @ts-expect-error
-      db
-        .insertInto('person')
-        .onConflict((oc) =>
-          oc
-            .column('id')
-            .doUpdateSet({ first_name: 'x' })
-            .whereRef('first_name', '<>', ''),
-        ),
+      db.insertInto('person').onConflict((oc) =>
+        oc
+          .column('id')
+          .doUpdateSet({ first_name: 'x' })
+          // @ts-expect-error
+          .whereRef('first_name', '<>', ''),
+      ),
     ).completions({
       '': [
         'excluded.first_name',
@@ -223,6 +221,99 @@ describe('InsertQueryBuilder', () => {
         'id',
         'person.first_name',
         'person.id',
+      ],
+    })
+  })
+
+  it('should complete columns in `onConflict` `doUpdateSet` objects', () => {
+    attest(() =>
+      db
+        .insertInto('account')
+        // @ts-expect-error
+        .onConflict((oc) => oc.column('id').doUpdateSet({ '': 'x' })),
+    ).completions({ '': ['created_at', 'email', 'id', 'updated_at'] })
+  })
+
+  it('should complete columns in `onConflict` `doUpdateSet` callback objects', () => {
+    attest(() =>
+      db
+        .insertInto('account')
+        // @ts-expect-error
+        .onConflict((oc) => oc.column('id').doUpdateSet(() => ({ '': 'x' }))),
+    ).completions({ '': ['created_at', 'email', 'id', 'updated_at'] })
+  })
+
+  it('should complete all references in `onConflict` `doUpdateSet` callbacks', () => {
+    attest(() =>
+      db.insertInto('account').onConflict((oc) =>
+        // @ts-expect-error
+        oc.column('id').doUpdateSet((eb) => ({ email: eb.ref('') })),
+      ),
+    ).completions({
+      '': [
+        'account.created_at',
+        'account.email',
+        'account.id',
+        'account.updated_at',
+        'created_at',
+        'email',
+        'excluded.created_at',
+        'excluded.email',
+        'excluded.id',
+        'excluded.updated_at',
+        'id',
+        'updated_at',
+      ],
+    })
+  })
+
+  it('should complete all references in `onConflict` `doUpdateSet` `where`', () => {
+    attest(() =>
+      db.insertInto('account').onConflict((oc) =>
+        // @ts-expect-error
+        oc.column('id').doUpdateSet({ email: 'x' }).where('', '<>', 1),
+      ),
+    ).completions({
+      '': [
+        'account.created_at',
+        'account.email',
+        'account.id',
+        'account.updated_at',
+        'created_at',
+        'email',
+        'excluded.created_at',
+        'excluded.email',
+        'excluded.id',
+        'excluded.updated_at',
+        'id',
+        'updated_at',
+      ],
+    })
+  })
+
+  it('should complete all references in `onConflict` `doUpdateSet` `whereRef`', () => {
+    attest(() =>
+      db.insertInto('account').onConflict((oc) =>
+        oc
+          .column('id')
+          .doUpdateSet({ email: 'x' })
+          // @ts-expect-error
+          .whereRef('email', '<>', ''),
+      ),
+    ).completions({
+      '': [
+        'account.created_at',
+        'account.email',
+        'account.id',
+        'account.updated_at',
+        'created_at',
+        'email',
+        'excluded.created_at',
+        'excluded.email',
+        'excluded.id',
+        'excluded.updated_at',
+        'id',
+        'updated_at',
       ],
     })
   })
