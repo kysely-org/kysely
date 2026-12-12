@@ -597,25 +597,12 @@ describe('DeleteQueryBuilder', () => {
     ).completions({ '': ['deleted.first_name', 'deleted.id'] })
   })
 
-  it('should complete references and directions in `orderBy`', () => {
+  it('should complete references in `orderBy`', () => {
     attest(() =>
       // @ts-expect-error
       db.deleteFrom('person').orderBy(''),
     ).completions({
-      '': [
-        'first_name',
-        'first_name asc',
-        'first_name desc',
-        'id',
-        'id asc',
-        'id desc',
-        'person.first_name',
-        'person.first_name asc',
-        'person.first_name desc',
-        'person.id',
-        'person.id asc',
-        'person.id desc',
-      ],
+      '': ['first_name', 'id', 'person.first_name', 'person.id'],
     })
   })
 

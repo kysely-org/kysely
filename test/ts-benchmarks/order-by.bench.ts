@@ -33,7 +33,7 @@ bench('kysely..orderBy(column)', () =>
 bench('kysely..orderBy(~column)', () =>
   // @ts-expect-error
   query.orderBy('col_164b7896ec8e770207febe0812c5f052_'),
-).types([213, 'instantiations'])
+).types([116, 'instantiations'])
 
 bench('kysely..orderBy(O)', () => query.orderBy('e862ca')).types([
   98,
@@ -47,12 +47,12 @@ bench('kysely..orderBy(column, asc)', () =>
 bench('kysely..orderBy(~column, asc)', () =>
   // @ts-expect-error
   query.orderBy('col_164b7896ec8e770207febe0812c5f052_', 'asc'),
-).types([147, 'instantiations'])
+).types([116, 'instantiations'])
 
 bench('kysely..orderBy(column, ~asc)', () =>
   // @ts-expect-error
   query.orderBy('col_164b7896ec8e770207febe0812c5f052', 'asc_'),
-).types([132, 'instantiations'])
+).types([101, 'instantiations'])
 
 bench('kysely..orderBy(column, desc)', () =>
   query.orderBy('col_164b7896ec8e770207febe0812c5f052', 'desc'),
@@ -90,26 +90,11 @@ bench('kysely..orderBy(eb => select)', () =>
   ),
 ).types([581, 'instantiations'])
 
-bench('deprecated - kysely..orderBy(column desc)', () =>
-  query.orderBy('col_164b7896ec8e770207febe0812c5f052 desc'),
-).types([210, 'instantiations'])
-
-bench('deprecated - kysely..orderBy([column])', () =>
-  query.orderBy(['col_164b7896ec8e770207febe0812c5f052']),
-).types([189, 'instantiations'])
-
 bench('kysely..orderBy(column).orderBy(column)', () =>
   query
     .orderBy('col_164b7896ec8e770207febe0812c5f052')
     .orderBy('col_1d726898491fbca9a8dac855d2be1be8'),
 ).types([106, 'instantiations'])
-
-bench('deprecated - kysely..orderBy([column, column])', () =>
-  query.orderBy([
-    'col_164b7896ec8e770207febe0812c5f052',
-    'col_6f7a0a5f582c69dd4c6be0a819e862cb',
-  ]),
-).types([189, 'instantiations'])
 
 bench('kysely..orderBy(column).orderBy(column, desc)', () =>
   query
@@ -117,27 +102,12 @@ bench('kysely..orderBy(column).orderBy(column, desc)', () =>
     .orderBy('col_164b7896ec8e770207febe0812c5f052', 'desc'),
 ).types([106, 'instantiations'])
 
-bench('deprecated - kysely..orderBy([column, column desc])', () =>
-  query.orderBy([
-    'col_6f7a0a5f582c69dd4c6be0a819e862cb',
-    'col_164b7896ec8e770207febe0812c5f052 desc',
-  ]),
-).types([189, 'instantiations'])
-
 bench('kysely..orderBy(column).orderBy(column).orderBy(column)', () =>
   query
     .orderBy('col_164b7896ec8e770207febe0812c5f052')
     .orderBy('col_1d726898491fbca9a8dac855d2be1be8')
     .orderBy('col_af4e225b70a9bbd83cc3bc0e7ef24cfa'),
 ).types([114, 'instantiations'])
-
-bench('deprecated - kysely..orderBy([column, column, column])', () =>
-  query.orderBy([
-    'col_164b7896ec8e770207febe0812c5f052',
-    'col_6f7a0a5f582c69dd4c6be0a819e862cb',
-    'col_af4e225b70a9bbd83cc3bc0e7ef24cfa',
-  ]),
-).types([189, 'instantiations'])
 
 //
 
@@ -165,7 +135,7 @@ bench('kyselyAny..orderBy(~column, asc)', () =>
 bench('kyselyAny..orderBy(column, ~asc)', () =>
   // @ts-expect-error
   queryAny.orderBy('col_164b7896ec8e770207febe0812c5f052', 'asc_'),
-).types([132, 'instantiations'])
+).types([101, 'instantiations'])
 
 bench('kyselyAny..orderBy(column, desc)', () =>
   queryAny.orderBy('col_164b7896ec8e770207febe0812c5f052', 'desc'),

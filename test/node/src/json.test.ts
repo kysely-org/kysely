@@ -112,7 +112,7 @@ for (const dialect of DIALECTS) {
           .execute()
       }
 
-      db = ctx.db.withTables<{ json_table: JsonTable }>()
+      db = ctx.db.$extendTables<{ json_table: JsonTable }>()
 
       if (sqlSpec === 'mssql' || sqlSpec === 'sqlite') {
         db = db.withPlugin(new ParseJSONResultsPlugin())

@@ -157,7 +157,6 @@ test('rejects a controlled transaction that does not declare table b', () => {
 
 test('preserves transaction types when changing tables', () => {
   queryABInTransaction(transactionA.$extendTables<{ b: { id: number } }>())
-  queryABInTransaction(transactionA.withTables<{ b: { id: number } }>())
   queryAInTransaction(transactionAB.$pickTables<'a'>())
   queryAInTransaction(transactionAB.$omitTables<'b'>())
 
@@ -171,9 +170,6 @@ test('preserves controlled transaction types when changing tables', () => {
   queryABInControlledTransaction(
     controlledTransactionA.$extendTables<{ b: { id: number } }>(),
   )
-  queryABInControlledTransaction(
-    controlledTransactionA.withTables<{ b: { id: number } }>(),
-  )
   queryAInControlledTransaction(controlledTransactionAB.$pickTables<'a'>())
   queryAInControlledTransaction(controlledTransactionAB.$omitTables<'b'>())
 
@@ -186,7 +182,6 @@ test('preserves controlled transaction types when changing tables', () => {
 test('preserves savepoints when changing tables', () => {
   for (const trx of [
     controlledTransactionWithSavepoint.$extendTables<{ c: { id: number } }>(),
-    controlledTransactionWithSavepoint.withTables<{ c: { id: number } }>(),
     controlledTransactionWithSavepoint.$pickTables<'a'>(),
     controlledTransactionWithSavepoint.$omitTables<'b'>(),
   ]) {
@@ -197,8 +192,7 @@ test('preserves savepoints when changing tables', () => {
 })
 
 test('preserves transaction helper types in ReturnType', () => {
-  type TableHelpers =
-    '$extendTables' | 'withTables' | '$pickTables' | '$omitTables'
+  type TableHelpers = '$extendTables' | '$pickTables' | '$omitTables'
   type ReturnedTransaction = ReturnType<(typeof transactionA)[TableHelpers]>
   type ReturnedControlledTransaction = ReturnType<
     (typeof controlledTransactionWithSavepoint)[TableHelpers]

@@ -23,7 +23,7 @@ import type { SimpleReferenceExpressionNode } from '../operation-node/simple-ref
 import {
   type OrderByDirection,
   isOrderByDirection,
-  parseOrderBy,
+  parseOrderByItem,
 } from './order-by-parser.js'
 import {
   type JSONOperatorWith$,
@@ -209,7 +209,7 @@ export function parseOrderedColumnName(column: string): OperationNode {
       )
     }
 
-    return parseOrderBy([columnName, order])[0]
+    return parseOrderByItem(columnName, order)
   } else {
     return parseColumnName(column)
   }

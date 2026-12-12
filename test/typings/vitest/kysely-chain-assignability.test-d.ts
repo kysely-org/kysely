@@ -32,7 +32,7 @@ test('accepts cross-class assignment after plugin and table helper chains', () =
     .$pickTables<'a' | 'b'>()
     .withoutPlugins()
   const controlled = a.controlled
-    .withTables<DatabaseB>()
+    .$extendTables<DatabaseB>()
     .withPlugin(plugin)
     .withSchema('app')
     .$pickTables<'a' | 'b'>()

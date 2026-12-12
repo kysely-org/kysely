@@ -12,7 +12,7 @@ import type { ExplainNode } from './explain-node.js'
 import { UsingNode } from './using-node.js'
 import type { TopNode } from './top-node.js'
 import type { OutputNode } from './output-node.js'
-import { QueryNode } from './query-node.js'
+import type { QueryNode } from './query-node.js'
 
 export interface DeleteQueryNode extends OperationNode {
   readonly kind: 'DeleteQueryNode'
@@ -36,11 +36,6 @@ type DeleteQueryNodeFactory = Readonly<{
     fromItems: OperationNode[],
     withNode?: WithNode,
   ): Readonly<DeleteQueryNode>
-  cloneWithOrderByItems(
-    node: DeleteQueryNode,
-    items: ReadonlyArray<OrderByItemNode>,
-  ): Readonly<DeleteQueryNode>
-  cloneWithoutOrderBy(node: DeleteQueryNode): Readonly<DeleteQueryNode>
   cloneWithLimit(
     deleteNode: DeleteQueryNode,
     limit: LimitNode,
@@ -68,19 +63,6 @@ export const DeleteQueryNode: DeleteQueryNodeFactory =
         ...(withNode && { with: withNode }),
       })
     },
-
-    // TODO: remove in v0.29
-    /**
-     * @deprecated Use `QueryNode.cloneWithoutOrderBy` instead.
-     */
-    cloneWithOrderByItems: (node, items) =>
-      QueryNode.cloneWithOrderByItems(node, items),
-
-    // TODO: remove in v0.29
-    /**
-     * @deprecated Use `QueryNode.cloneWithoutOrderBy` instead.
-     */
-    cloneWithoutOrderBy: (node) => QueryNode.cloneWithoutOrderBy(node),
 
     cloneWithLimit(deleteNode, limit) {
       return freeze({

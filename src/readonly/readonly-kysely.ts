@@ -147,15 +147,6 @@ declare class ReadonlyKysely<DB> extends ReadonlyQueryCreator<DB> {
   withSchema(schema: string): ReadonlyKysely<DB>
 
   /**
-   * Similar to {@link Kysely.withTables} but read-only.
-   *
-   * @deprecated use {@link $extendTables} instead.
-   */
-  withTables<T extends Record<string, Record<string, any>>>(): ReadonlyKysely<
-    DB & T
-  >
-
-  /**
    * Similar to {@link Kysely.$extendTables} but read-only.
    */
   $extendTables<
@@ -255,23 +246,6 @@ declare class ReadonlyTransaction<DB> extends ReadonlyKysely<DB> {
    * Similar to {@link Transaction.withSchema} but read-only.
    */
   withSchema(schema: string): ReadonlyTransaction<DB>
-
-  /**
-   * Similar to {@link Transaction.withTables} but read-only.
-   *
-   * @deprecated use {@link $extendTables} instead.
-   */
-  withTables<
-    T extends Record<string, Record<string, any>>,
-  >(): ReadonlyTransaction<DB & T>
-
-  withTables<T extends Record<string, Record<string, any>>>(): ReadonlyKysely<
-    DB & T
-  >
-
-  withTables<
-    T extends Record<string, Record<string, any>>,
-  >(): ReadonlyTransaction<DB & T>
 
   /**
    * Similar to {@link Transaction.$extendTables} but read-only.
@@ -394,23 +368,6 @@ declare class ReadonlyControlledTransaction<
    * Similar to {@link ControlledTransaction.withSchema} but read-only.
    */
   withSchema(schema: string): ReadonlyControlledTransaction<DB, S>
-
-  /**
-   * Similar to {@link ControlledTransaction.withTables} but read-only.
-   *
-   * @deprecated use {@link $extendTables} instead.
-   */
-  withTables<
-    T extends Record<string, Record<string, any>>,
-  >(): ReadonlyControlledTransaction<DB & T, S>
-
-  withTables<T extends Record<string, Record<string, any>>>(): ReadonlyKysely<
-    DB & T
-  >
-
-  withTables<
-    T extends Record<string, Record<string, any>>,
-  >(): ReadonlyControlledTransaction<DB & T, S>
 
   /**
    * Similar to {@link ControlledTransaction.$extendTables} but read-only.

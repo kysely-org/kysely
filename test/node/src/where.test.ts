@@ -530,7 +530,7 @@ for (const dialect of DIALECTS) {
                 eb.tuple('Sylvester', 'Stallone'),
               ]),
             )
-            .orderBy('first_name asc')
+            .orderBy('first_name', 'asc')
 
           testSql(query, dialect, {
             postgres: {
@@ -579,7 +579,7 @@ for (const dialect of DIALECTS) {
                   .$asTuple('first_name', 'last_name'),
               ),
             )
-            .orderBy('first_name asc')
+            .orderBy('first_name', 'asc')
 
           testSql(query, dialect, {
             postgres: {

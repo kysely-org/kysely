@@ -1,7 +1,5 @@
-import type { Expression } from '../expression/expression.js'
 import type {
   OrderByExpression,
-  DirectedOrderByStringReference,
   OrderByModifiers,
 } from '../parser/order-by-parser.js'
 
@@ -15,12 +13,9 @@ export interface OrderByInterface<DB, TB extends keyof DB, O> {
    * `orderBy` is supported in select queries on all dialects. In MySQL, you can
    * also use `orderBy` in update and delete queries.
    *
-   * In a single call you can add a single column/expression or multiple columns/expressions.
-   *
-   * Single column/expression calls can have 1-2 arguments. The first argument is
-   * the expression to order by, while the second optional argument is the direction
-   * (`asc` or `desc`), a callback that accepts and returns an {@link OrderByItemBuilder}
-   * or an expression.
+   * The first argument is the column or expression to order by, while the second
+   * optional argument is the direction (`asc` or `desc`) or a callback that accepts
+   * and returns an {@link OrderByItemBuilder}.
    *
    * See {@link clearOrderBy} to remove the `order by` clause from a query.
    *
@@ -125,34 +120,6 @@ export interface OrderByInterface<DB, TB extends keyof DB, O> {
   orderBy<OE extends OrderByExpression<DB, TB, O>>(
     expr: OE,
     modifiers?: OrderByModifiers,
-  ): OrderByInterface<DB, TB, O>
-
-  // TODO: remove in v0.29
-  /**
-   * @deprecated It does ~2-2.6x more compile-time instantiations compared to multiple chained `orderBy(expr, modifiers?)` calls (in `order by` clauses with reasonable item counts), and has broken autocompletion.
-   */
-  orderBy<
-    OE extends
-      OrderByExpression<DB, TB, O> | DirectedOrderByStringReference<DB, TB, O>,
-  >(
-    exprs: ReadonlyArray<OE>,
-  ): OrderByInterface<DB, TB, O>
-
-  // TODO: remove in v0.29
-  /**
-   * @deprecated It does ~2.9x more compile-time instantiations compared to a `orderBy(expr, direction)` call.
-   */
-  orderBy<OE extends DirectedOrderByStringReference<DB, TB, O>>(
-    expr: OE,
-  ): OrderByInterface<DB, TB, O>
-
-  // TODO: remove in v0.29
-  /**
-   * @deprecated Use `orderBy(expr, (ob) => ...)` instead.
-   */
-  orderBy<OE extends OrderByExpression<DB, TB, O>>(
-    expr: OE,
-    modifiers: Expression<any>,
   ): OrderByInterface<DB, TB, O>
 
   /**
