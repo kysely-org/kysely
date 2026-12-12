@@ -579,6 +579,44 @@ interface FunctionModule<DB, TB extends keyof DB> {
   >
 
   /**
+   * Calls the `nullif` function for given arguments.
+   *
+   * The second argument's type must be assignable to the first argument's type.
+   * The type of the expression is the first argument's type, plus `null`.
+   *
+   * ### Examples
+   *
+   * ```ts
+   * await db.selectFrom('person')
+   *   .select((eb) => eb.fn.nullif('first_name', eb.val('')).as('first_name'))
+   *   .execute()
+   * ```
+   *
+   * The generated SQL (PostgreSQL):
+   *
+   * ```sql
+   * select nullif("first_name", $1) as "first_name" from "person"
+   * ```
+   */
+  nullif<
+    RE1 extends ReferenceExpression<DB, TB>,
+    RE2 extends ReferenceExpression<DB, TB>,
+  >(
+    expr1: RE1,
+    expr2: RE2 &
+      (Exclude<
+        ExtractTypeFromReferenceExpression<DB, TB, RE2>,
+        null
+      > extends ExtractTypeFromReferenceExpression<DB, TB, RE1>
+        ? unknown
+        : KyselyTypeError<'nullif(expr1, expr2) call failed: expr2 must be assignable to expr1'>),
+  ): ExpressionWrapper<
+    DB,
+    TB,
+    ExtractTypeFromReferenceExpression<DB, TB, RE1> | null
+  >
+
+  /**
    * Calls the `sum` function for the column or expression given as the argument.
    *
    * This sql function sums the values of a given column.
@@ -849,6 +887,10 @@ export function createFunctionModule<DB, TB extends keyof DB>(): FunctionModule<
 
     min(column: any): any {
       return agg('min', [column])
+    },
+
+    nullif(expr1: any, expr2: any): any {
+      return fn('nullif', [expr1, expr2])
     },
 
     sum<

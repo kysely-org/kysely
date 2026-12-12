@@ -92,6 +92,28 @@ describe('SelectQueryBuilder', () => {
     })
   })
 
+  it('should complete columns in the first argument of `fn.nullif`', () => {
+    attest(() =>
+      db
+        .selectFrom('person')
+        // @ts-expect-error
+        .select((eb) => eb.fn.nullif('', eb.lit(0)).as('x')),
+    ).completions({
+      '': ['first_name', 'id', 'person.first_name', 'person.id'],
+    })
+  })
+
+  it('should complete columns in the second argument of `fn.nullif`', () => {
+    attest(() =>
+      db
+        .selectFrom('person')
+        // @ts-expect-error
+        .select((eb) => eb.fn.nullif('first_name', '').as('x')),
+    ).completions({
+      '': ['first_name', 'id', 'person.first_name', 'person.id'],
+    })
+  })
+
   it('should complete table names in `select` subqueries', () => {
     attest(() =>
       db
