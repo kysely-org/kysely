@@ -37,6 +37,30 @@ export interface ParseJSONResultsPluginOptions {
    * See {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/parse#the_reviver_parameter | The reviver parameter}.
    */
   reviver?: (key: string, value: unknown, context?: any) => unknown
+  /**
+   * A function that is called when a string detected as JSON by the built-in
+   * heuristic fails to parse. The string is kept as-is in the result.
+   *
+   * Not called when `shouldParse` is provided, as parsing errors are thrown in
+   * that case.
+   *
+   * Defaults to a function that logs the error with `console.error`.
+   *
+   * To silence these errors:
+   *
+   * ```ts
+   * import { ParseJSONResultsPlugin } from 'kysely'
+   *
+   * const plugin = new ParseJSONResultsPlugin({
+   *   onParseError: () => {},
+   * })
+   * ```
+   *
+   * @param error - The error thrown while parsing.
+   * @param value - The string that failed to parse.
+   * @param jsonPath - The JSON path leading to this value. e.g. `$[0]."users"[0]."profile"`
+   */
+  onParseError?: (error: unknown, value: string, jsonPath: string) => void
 }
 
 type ObjectStrategy = 'in-place' | 'create'
@@ -99,6 +123,7 @@ export class ParseJSONResultsPlugin implements KyselyPlugin {
 
     this.#options = freeze({
       objectStrategy: options.objectStrategy || 'in-place',
+      onParseError: options.onParseError || ((error) => console.error(error)),
       reviver: options.reviver || ((_, value) => value),
       shouldParse: shouldParse
         ? (value: string, jsonPath: string) =>
@@ -197,7 +222,7 @@ function parseString(
     }
 
     // built-in naive heuristic should keep going despite errors given there might be false positives in detection.
-    console.error(error)
+    options.onParseError(error, str, jsonPath)
 
     return str
   }
