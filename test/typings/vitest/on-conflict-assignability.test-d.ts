@@ -133,6 +133,38 @@ test('reads non-updatable columns with their insert type, then their select type
   )
 })
 
+test('reads subquery tables like the conflict row', () => {
+  const db = null! as Kysely<{
+    a: {
+      id: number
+      born_at: ColumnType<Date, string, string>
+      created_at: ColumnType<Date, string, never>
+    }
+    b: {
+      id: number
+      born_at: ColumnType<Date, string, string>
+      created_at: ColumnType<Date, string, never>
+    }
+  }>
+
+  db.insertInto('a').onConflict((oc) =>
+    oc.column('id').doUpdateSet((eb) => {
+      expectTypeOf(
+        eb.selectFrom('b').select(['born_at', 'created_at']).execute(),
+      ).toEqualTypeOf<Promise<{ born_at: string; created_at: string }[]>>()
+
+      return {
+        born_at: eb.selectFrom('b').select('b.born_at').limit(1),
+      }
+    }),
+  )
+  db.insertInto('a').onConflict((oc) =>
+    oc.column('id').doUpdateSet((eb) => ({
+      born_at: eb.selectFrom('b').select('b.created_at').limit(1),
+    })),
+  )
+})
+
 test('rejects incompatible conflict expression helpers', () => {
   const db = null! as Kysely<DatabaseA>
   const id = (eb: ExpressionBuilder<{ a: { id: string } }, 'a'>) => eb.lit(1)
