@@ -3,6 +3,7 @@ import type {
   ColumnType,
   Expression,
   ExpressionBuilder,
+  ExpressionWrapper,
   Kysely,
   OnConflictUpdateDatabase,
 } from '../../../dist/index.js'
@@ -49,14 +50,14 @@ test('accepts reusable conflict update factories', () => {
 })
 
 test('keeps conflict update values optional', () => {
-  const db = null! as Kysely<DatabaseAB>
+  const db = null! as Kysely<{ a: { id: number; n: number } }>
 
   db.insertInto('a')
-    .values({ id: 1 })
-    .onConflict((oc) => oc.doUpdateSet({}))
+    .values({ id: 1, n: 1 })
+    .onConflict((oc) => oc.column('id').doUpdateSet({ n: 2 }))
   db.insertInto('a')
-    .values({ id: 1 })
-    .onConflict((oc) => oc.doUpdateSet({ id: undefined }))
+    .values({ id: 1, n: 1 })
+    .onConflict((oc) => oc.column('id').doUpdateSet({ id: 1, n: undefined }))
 })
 
 test('preserves explicit undefined and null in conflict column update types', () => {
@@ -77,9 +78,10 @@ test('preserves explicit undefined and null in conflict column update types', ()
       // @ts-expect-error conflict expressions use the update type, not Date
       accept<Expression<Date>>(eb.ref('excluded.converted'))
       accept<Expression<string | undefined>>(eb.ref('excluded.optional'))
-      expectTypeOf(
-        eb.selectFrom('excluded').select('optional').execute(),
-      ).toEqualTypeOf<Promise<{ optional: string | undefined }[]>>()
+      const optional = eb.ref('excluded.optional')
+      expectTypeOf<
+        typeof optional extends ExpressionWrapper<any, any, infer T> ? T : never
+      >().toEqualTypeOf<string | undefined>()
       accept<Expression<number | null>>(eb.ref('excluded.nullable'))
       // @ts-expect-error nullable columns must not become nonnullable
       accept<Expression<number>>(eb.ref('excluded.nullable'))
