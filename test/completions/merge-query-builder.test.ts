@@ -34,10 +34,10 @@ describe('MergeQueryBuilder', () => {
 
   it('should complete common table expression names in `using`', () => {
     attest(() =>
-      // @ts-expect-error
       db
         .with('cte', (qc) => qc.selectFrom('pet').select('owner_id'))
         .mergeInto('person')
+        // @ts-expect-error
         .using(''),
     ).completions({ '': ['cte', 'person', 'pet', 'toy'] })
   })
@@ -101,9 +101,9 @@ describe('MergeQueryBuilder', () => {
 
   it('should complete references of a subquery in `using`', () => {
     attest(() =>
-      // @ts-expect-error
       db
         .mergeInto('person')
+        // @ts-expect-error
         .using(db.selectFrom('pet').select(['owner_id', 'name']).as('s'), ''),
     ).completions({
       '': [
@@ -142,10 +142,10 @@ describe('MergeQueryBuilder', () => {
 
   it('should complete the reference in `whenMatchedAnd`', () => {
     attest(() =>
-      // @ts-expect-error
       db
         .mergeInto('person')
         .using('pet', 'pet.owner_id', 'person.id')
+        // @ts-expect-error
         .whenMatchedAnd('', '<>', 1),
     ).completions({
       '': [
@@ -164,10 +164,10 @@ describe('MergeQueryBuilder', () => {
 
   it('should complete the reference in `whenMatchedAnd` callbacks', () => {
     attest(() =>
-      // @ts-expect-error
       db
         .mergeInto('person')
         .using('pet', 'pet.owner_id', 'person.id')
+        // @ts-expect-error
         .whenMatchedAnd((eb) => eb('', '<>', 1)),
     ).completions({
       '': [
@@ -208,10 +208,10 @@ describe('MergeQueryBuilder', () => {
 
   it('should complete the first reference in `whenMatchedAndRef`', () => {
     attest(() =>
-      // @ts-expect-error
       db
         .mergeInto('person')
         .using('pet', 'pet.owner_id', 'person.id')
+        // @ts-expect-error
         .whenMatchedAndRef('', '<>', 'id'),
     ).completions({
       '': [
@@ -230,10 +230,10 @@ describe('MergeQueryBuilder', () => {
 
   it('should complete the second reference in `whenMatchedAndRef`', () => {
     attest(() =>
-      // @ts-expect-error
       db
         .mergeInto('person')
         .using('pet', 'pet.owner_id', 'person.id')
+        // @ts-expect-error
         .whenMatchedAndRef('id', '<>', ''),
     ).completions({
       '': [
@@ -252,10 +252,10 @@ describe('MergeQueryBuilder', () => {
 
   it('should complete the reference in `whenNotMatchedAnd`', () => {
     attest(() =>
-      // @ts-expect-error
       db
         .mergeInto('person')
         .using('pet', 'pet.owner_id', 'person.id')
+        // @ts-expect-error
         .whenNotMatchedAnd('', '<>', 1),
     ).completions({
       '': ['id', 'name', 'owner_id', 'pet.id', 'pet.name', 'pet.owner_id'],
@@ -276,10 +276,10 @@ describe('MergeQueryBuilder', () => {
 
   it('should complete the first reference in `whenNotMatchedAndRef`', () => {
     attest(() =>
-      // @ts-expect-error
       db
         .mergeInto('person')
         .using('pet', 'pet.owner_id', 'person.id')
+        // @ts-expect-error
         .whenNotMatchedAndRef('', '<>', 'id'),
     ).completions({
       '': ['id', 'name', 'owner_id', 'pet.id', 'pet.name', 'pet.owner_id'],
@@ -288,10 +288,10 @@ describe('MergeQueryBuilder', () => {
 
   it('should complete the second reference in `whenNotMatchedAndRef`', () => {
     attest(() =>
-      // @ts-expect-error
       db
         .mergeInto('person')
         .using('pet', 'pet.owner_id', 'person.id')
+        // @ts-expect-error
         .whenNotMatchedAndRef('id', '<>', ''),
     ).completions({
       '': ['id', 'name', 'owner_id', 'pet.id', 'pet.name', 'pet.owner_id'],
@@ -300,10 +300,10 @@ describe('MergeQueryBuilder', () => {
 
   it('should complete the reference in `whenNotMatchedBySourceAnd`', () => {
     attest(() =>
-      // @ts-expect-error
       db
         .mergeInto('person')
         .using('pet', 'pet.owner_id', 'person.id')
+        // @ts-expect-error
         .whenNotMatchedBySourceAnd('', '<>', 1),
     ).completions({
       '': ['first_name', 'id', 'person.first_name', 'person.id'],
@@ -315,6 +315,7 @@ describe('MergeQueryBuilder', () => {
       db
         .mergeInto('person')
         .using('pet', 'pet.owner_id', 'person.id')
+        // @ts-expect-error
         .whenNotMatchedBySourceAnd('person.first_name', '<>', (eb) =>
           // @ts-expect-error
           eb.ref(''),
@@ -326,10 +327,10 @@ describe('MergeQueryBuilder', () => {
 
   it('should complete the first reference in `whenNotMatchedBySourceAndRef`', () => {
     attest(() =>
-      // @ts-expect-error
       db
         .mergeInto('person')
         .using('pet', 'pet.owner_id', 'person.id')
+        // @ts-expect-error
         .whenNotMatchedBySourceAndRef('', '<>', 'id'),
     ).completions({
       '': ['first_name', 'id', 'person.first_name', 'person.id'],
@@ -338,10 +339,10 @@ describe('MergeQueryBuilder', () => {
 
   it('should complete the second reference in `whenNotMatchedBySourceAndRef`', () => {
     attest(() =>
-      // @ts-expect-error
       db
         .mergeInto('person')
         .using('pet', 'pet.owner_id', 'person.id')
+        // @ts-expect-error
         .whenNotMatchedBySourceAndRef('id', '<>', ''),
     ).completions({
       '': ['first_name', 'id', 'person.first_name', 'person.id'],
@@ -350,11 +351,11 @@ describe('MergeQueryBuilder', () => {
 
   it('should complete columns in `thenUpdateSet`', () => {
     attest(() =>
-      // @ts-expect-error
       db
         .mergeInto('person')
         .using('pet', 'pet.owner_id', 'person.id')
         .whenMatched()
+        // @ts-expect-error
         .thenUpdateSet('', 'x'),
     ).completions({
       '': ['first_name', 'id', 'person.first_name', 'person.id'],
@@ -363,11 +364,11 @@ describe('MergeQueryBuilder', () => {
 
   it('should complete references in `thenUpdateSet` callbacks', () => {
     attest(() =>
-      // @ts-expect-error
       db
         .mergeInto('person')
         .using('pet', 'pet.owner_id', 'person.id')
         .whenMatched()
+        // @ts-expect-error
         .thenUpdateSet((eb) => ({ first_name: eb.ref('') })),
     ).completions({
       '': [
@@ -386,11 +387,11 @@ describe('MergeQueryBuilder', () => {
 
   it('should complete the reference in `thenUpdate` `where`', () => {
     attest(() =>
-      // @ts-expect-error
       db
         .mergeInto('person')
         .using('pet', 'pet.owner_id', 'person.id')
         .whenMatched()
+        // @ts-expect-error
         .thenUpdate((ub) => ub.set({ first_name: 'x' }).where('', '<>', 1)),
     ).completions({
       '': [
@@ -409,10 +410,10 @@ describe('MergeQueryBuilder', () => {
 
   it('should complete references in `returning`', () => {
     attest(() =>
-      // @ts-expect-error
       db
         .mergeInto('person')
         .using('pet', 'pet.owner_id', 'person.id')
+        // @ts-expect-error
         .returning(''),
     ).completions({
       '': [
@@ -431,10 +432,10 @@ describe('MergeQueryBuilder', () => {
 
   it('should complete references after the first array element of `returning`', () => {
     attest(() =>
-      // @ts-expect-error
       db
         .mergeInto('person')
         .using('pet', 'pet.owner_id', 'person.id')
+        // @ts-expect-error
         .returning(['pet.name', '']),
     ).completions({
       '': [
@@ -453,20 +454,20 @@ describe('MergeQueryBuilder', () => {
 
   it('should complete table names in `returningAll`', () => {
     attest(() =>
-      // @ts-expect-error
       db
         .mergeInto('person')
         .using('pet', 'pet.owner_id', 'person.id')
+        // @ts-expect-error
         .returningAll(''),
     ).completions({ '': ['person', 'pet'] })
   })
 
   it('should complete references in `output`', () => {
     attest(() =>
-      // @ts-expect-error
       db
         .mergeInto('person')
         .using('pet', 'pet.owner_id', 'person.id')
+        // @ts-expect-error
         .output(''),
     ).completions({
       '': [
@@ -480,10 +481,10 @@ describe('MergeQueryBuilder', () => {
 
   it('should complete references after the first array element of `output`', () => {
     attest(() =>
-      // @ts-expect-error
       db
         .mergeInto('person')
         .using('pet', 'pet.owner_id', 'person.id')
+        // @ts-expect-error
         .output(['inserted.id', '']),
     ).completions({
       '': [
