@@ -23,7 +23,7 @@ bench('kysely.insertInto(table).onConflict(doUpdateSet(object))', () => {
       col_2e66a5c7e24d1d066230f368ce8b094e: 'foo',
     }),
   )
-}).types([399, 'instantiations'])
+}).types([413, 'instantiations'])
 
 bench('kysely.insertInto(table).onConflict(doUpdateSet(:excluded))', () => {
   return kysely.insertInto('my_table').onConflict((oc) =>
@@ -33,7 +33,7 @@ bench('kysely.insertInto(table).onConflict(doUpdateSet(:excluded))', () => {
       ),
     })),
   )
-}).types([2088, 'instantiations'])
+}).types([1918, 'instantiations'])
 
 bench('kysely.insertInto(table).onConflict(doUpdateSet(~column))', () => {
   return kysely.insertInto('my_table').onConflict((oc) =>
@@ -56,7 +56,7 @@ bench(
           .where('excluded.col_4d742b2f247bec99b41a60acbebc149a', '>', 1),
       )
   },
-).types([3662, 'instantiations'])
+).types([3676, 'instantiations'])
 
 bench('kyselyAny.insertInto(table).onConflict(doUpdateSet(:excluded))', () => {
   return kyselyAny.insertInto('my_table').onConflict((oc) =>
@@ -66,4 +66,4 @@ bench('kyselyAny.insertInto(table).onConflict(doUpdateSet(:excluded))', () => {
       ),
     })),
   )
-}).types([673, 'instantiations'])
+}).types([693, 'instantiations'])

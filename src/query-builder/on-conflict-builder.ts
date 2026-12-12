@@ -17,7 +17,7 @@ import {
   type UpdateObjectExpression,
   parseUpdateObjectExpression,
 } from '../parser/update-set-parser.js'
-import type { ColumnType, SelectType, UpdateType } from '../util/column-type.js'
+import type { ColumnType } from '../util/column-type.js'
 import { freeze } from '../util/object-utils.js'
 import type { AnyColumn, SqlBool } from '../util/type-utils.js'
 import type { WhereInterface } from './where-interface.js'
@@ -352,10 +352,19 @@ export type OnConflictUpdateDatabase<DB, TB extends keyof DB> = {
 }
 
 type OnConflictTable<T> = {
-  [C in keyof T]: [UpdateType<T[C]>] extends [never]
-    ? ColumnType<SelectType<T[C]>, never, never>
-    : UpdateType<T[C]>
+  [C in keyof T]: OnConflictColumn<T[C]>
 }
+
+type OnConflictColumn<T> =
+  T extends ColumnType<infer S, infer I, infer U>
+    ? [U] extends [never]
+      ? ColumnType<
+          [Exclude<I, undefined>] extends [never] ? S : Exclude<I, undefined>,
+          never,
+          never
+        >
+      : U
+    : T
 
 // Predicates read rows, including columns that cannot be updated. Preserve
 // their original column types so reference expressions use the select types.

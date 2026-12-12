@@ -109,6 +109,28 @@ test('keeps non-updatable columns out of conflict update targets', () => {
   )
 })
 
+test('reads non-updatable columns with their insert type, then their select type', () => {
+  const db = null! as Kysely<{
+    a: {
+      id: number
+      updated_at: ColumnType<Date, string | undefined, string>
+      created_at: ColumnType<Date, string | undefined, never>
+      generated: ColumnType<number, never, never>
+    }
+  }>
+
+  db.insertInto('a').onConflict((oc) =>
+    oc.column('id').doUpdateSet((eb) => {
+      accept<Expression<string>>(eb.ref('excluded.created_at'))
+      accept<Expression<string>>(eb.ref('a.created_at'))
+      // @ts-expect-error insert types without undefined come first
+      accept<Expression<Date>>(eb.ref('excluded.created_at'))
+      accept<Expression<number>>(eb.ref('excluded.generated'))
+      return { updated_at: eb.ref('excluded.created_at') }
+    }),
+  )
+})
+
 test('rejects incompatible conflict expression helpers', () => {
   const db = null! as Kysely<DatabaseA>
   const id = (eb: ExpressionBuilder<{ a: { id: string } }, 'a'>) => eb.lit(1)
