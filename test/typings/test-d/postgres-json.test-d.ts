@@ -221,7 +221,7 @@ async function testPostgresJsonAgg(db: Kysely<Database>) {
     }[]
   >(r3)
 
-  const db2 = db.withTables<{
+  const db2 = db.$extendTables<{
     acquisition: {
       id: number
     }

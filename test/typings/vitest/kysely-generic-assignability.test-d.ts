@@ -85,10 +85,6 @@ test('preserves generic table extensions when assigning to parent classes', () =
     accept<Transaction<DB & DatabaseB>>(
       source.controlled.$extendTables<DatabaseB>(),
     )
-    accept<Kysely<DB & DatabaseB>>(source.transaction.withTables<DatabaseB>())
-    accept<Transaction<DB & DatabaseB>>(
-      source.controlled.withTables<DatabaseB>(),
-    )
   }
 })
 
@@ -159,12 +155,6 @@ test('readonly: preserves generic table extensions when assigning to parent clas
     )
     accept<ReadonlyTransaction<DB & DatabaseB>>(
       source.controlled.$extendTables<DatabaseB>(),
-    )
-    accept<ReadonlyKysely<DB & DatabaseB>>(
-      source.transaction.withTables<DatabaseB>(),
-    )
-    accept<ReadonlyTransaction<DB & DatabaseB>>(
-      source.controlled.withTables<DatabaseB>(),
     )
   }
 })

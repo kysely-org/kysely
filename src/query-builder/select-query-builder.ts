@@ -42,10 +42,9 @@ import type {
   SqlBool,
 } from '../util/type-utils.js'
 import {
-  type DirectedOrderByStringReference,
   type OrderByExpression,
   type OrderByModifiers,
-  parseOrderBy,
+  parseOrderByItem,
 } from '../parser/order-by-parser.js'
 import { LimitNode } from '../operation-node/limit-node.js'
 import { OffsetNode } from '../operation-node/offset-node.js'
@@ -1125,34 +1124,6 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
     modifiers?: OrderByModifiers,
   ): SelectQueryBuilder<DB, TB, O>
 
-  // TODO: remove in v0.29
-  /**
-   * @deprecated It does ~2-2.5x more compile-time instantiations than multiple `orderBy(expr, modifiers?)` calls, and has broken autocompletion.
-   */
-  orderBy<
-    OE extends
-      OrderByExpression<DB, TB, O> | DirectedOrderByStringReference<DB, TB, O>,
-  >(
-    exprs: ReadonlyArray<OE>,
-  ): SelectQueryBuilder<DB, TB, O>
-
-  // TODO: remove in v0.29
-  /**
-   * @deprecated Use orderBy(expr, direction) instead.
-   */
-  orderBy<OE extends DirectedOrderByStringReference<DB, TB, O>>(
-    expr: OE,
-  ): SelectQueryBuilder<DB, TB, O>
-
-  // TODO: remove in v0.29
-  /**
-   * @deprecated Use `orderBy(expr, (ob) => ...)` instead.
-   */
-  orderBy<OE extends OrderByExpression<DB, TB, O>>(
-    expr: OE,
-    modifiers: Expression<any>,
-  ): SelectQueryBuilder<DB, TB, O>
-
   /**
    * Adds a limit clause to the query.
    *
@@ -1270,7 +1241,7 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
    *   .selectFrom('person')
    *   .select('age')
    *   .top(10)
-   *   .orderBy('age desc')
+   *   .orderBy('age', 'desc')
    *   .execute()
    * ```
    *
@@ -2477,13 +2448,15 @@ class SelectQueryBuilderImpl<
     })
   }
 
-  orderBy(...args: any[]): SelectQueryBuilder<DB, TB, O> {
+  orderBy(
+    expr: OrderByExpression<DB, TB, O>,
+    modifiers?: OrderByModifiers,
+  ): SelectQueryBuilder<DB, TB, O> {
     return new SelectQueryBuilderImpl({
       ...this.#props,
-      queryNode: QueryNode.cloneWithOrderByItems(
-        this.#props.queryNode,
-        parseOrderBy(args),
-      ),
+      queryNode: QueryNode.cloneWithOrderByItems(this.#props.queryNode, [
+        parseOrderByItem(expr, modifiers),
+      ]),
     })
   }
 

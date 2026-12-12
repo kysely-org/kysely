@@ -19,10 +19,9 @@ import {
 import type { SqlBool } from '../util/type-utils.js'
 import type { ExpressionOrFactory } from '../parser/expression-parser.js'
 import {
-  type DirectedOrderByStringReference,
   type OrderByExpression,
   type OrderByModifiers,
-  parseOrderBy,
+  parseOrderByItem,
 } from '../parser/order-by-parser.js'
 import type { OrderByInterface } from './order-by-interface.js'
 import { QueryNode } from '../operation-node/query-node.js'
@@ -128,41 +127,12 @@ export class AggregateFunctionBuilder<DB, TB extends keyof DB, O = unknown>
   orderBy<OE extends OrderByExpression<DB, TB, {}>>(
     expr: OE,
     modifiers?: OrderByModifiers,
-  ): AggregateFunctionBuilder<DB, TB, O>
-
-  // TODO: remove in v0.29
-  /**
-   * @deprecated It does ~2-2.6x more compile-time instantiations compared to multiple chained `orderBy(expr, modifiers?)` calls (in `order by` clauses with reasonable item counts), and has broken autocompletion.
-   */
-  orderBy<
-    OE extends
-      | OrderByExpression<DB, TB, {}>
-      | DirectedOrderByStringReference<DB, TB, {}>,
-  >(exprs: ReadonlyArray<OE>): AggregateFunctionBuilder<DB, TB, O>
-
-  // TODO: remove in v0.29
-  /**
-   * @deprecated It does ~2.9x more compile-time instantiations compared to a `orderBy(expr, direction)` call.
-   */
-  orderBy<OE extends DirectedOrderByStringReference<DB, TB, {}>>(
-    expr: OE,
-  ): AggregateFunctionBuilder<DB, TB, O>
-
-  // TODO: remove in v0.29
-  /**
-   * @deprecated Use `orderBy(expr, (ob) => ...)` instead.
-   */
-  orderBy<OE extends OrderByExpression<DB, TB, {}>>(
-    expr: OE,
-    modifiers: Expression<any>,
-  ): AggregateFunctionBuilder<DB, TB, O>
-
-  orderBy(...args: any[]): any {
+  ): AggregateFunctionBuilder<DB, TB, O> {
     return new AggregateFunctionBuilder({
       ...this.#props,
       aggregateFunctionNode: QueryNode.cloneWithOrderByItems(
         this.#props.aggregateFunctionNode,
-        parseOrderBy(args),
+        [parseOrderByItem(expr, modifiers)],
       ),
     })
   }
@@ -207,41 +177,12 @@ export class AggregateFunctionBuilder<DB, TB extends keyof DB, O = unknown>
   withinGroupOrderBy<OE extends OrderByExpression<DB, TB, {}>>(
     expr: OE,
     modifiers?: OrderByModifiers,
-  ): AggregateFunctionBuilder<DB, TB, O>
-
-  // TODO: remove in v0.29
-  /**
-   * @deprecated It does ~2-2.6x more compile-time instantiations compared to multiple chained `withinGroupOrderBy(expr, modifiers?)` calls (in `order by` clauses with reasonable item counts), and has broken autocompletion.
-   */
-  withinGroupOrderBy<
-    OE extends
-      | OrderByExpression<DB, TB, {}>
-      | DirectedOrderByStringReference<DB, TB, {}>,
-  >(exprs: ReadonlyArray<OE>): AggregateFunctionBuilder<DB, TB, O>
-
-  // TODO: remove in v0.29
-  /**
-   * @deprecated It does ~2.9x more compile-time instantiations compared to a `withinGroupOrderBy(expr, direction)` call.
-   */
-  withinGroupOrderBy<OE extends DirectedOrderByStringReference<DB, TB, {}>>(
-    expr: OE,
-  ): AggregateFunctionBuilder<DB, TB, O>
-
-  // TODO: remove in v0.29
-  /**
-   * @deprecated Use `withinGroupOrderBy(expr, (ob) => ...)` instead.
-   */
-  withinGroupOrderBy<OE extends OrderByExpression<DB, TB, {}>>(
-    expr: OE,
-    modifiers: Expression<any>,
-  ): AggregateFunctionBuilder<DB, TB, O>
-
-  withinGroupOrderBy(...args: any[]): any {
+  ): AggregateFunctionBuilder<DB, TB, O> {
     return new AggregateFunctionBuilder({
       ...this.#props,
       aggregateFunctionNode: AggregateFunctionNode.cloneWithOrderBy(
         this.#props.aggregateFunctionNode,
-        parseOrderBy(args),
+        [parseOrderByItem(expr, modifiers)],
         true,
       ),
     })

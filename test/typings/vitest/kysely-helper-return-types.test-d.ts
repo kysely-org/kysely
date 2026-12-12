@@ -38,12 +38,6 @@ test('Kysely.$extendTables retains the exact schema in ReturnType', () => {
   expectTypeOf<SchemaOf<Result>>().toEqualTypeOf<Extended>()
 })
 
-test('Kysely.withTables retains the exact schema in ReturnType', () => {
-  const source = null! as Kysely<DatabaseAB>
-  type Result = ReturnType<typeof source.withTables<Extra>>
-  expectTypeOf<SchemaOf<Result>>().toEqualTypeOf<Extended>()
-})
-
 test('Kysely.$pickTables retains the exact schema in ReturnType', () => {
   const source = null! as Kysely<DatabaseAB>
   type Result = ReturnType<typeof source.$pickTables<'a'>>
@@ -59,12 +53,6 @@ test('Kysely.$omitTables retains the exact schema in ReturnType', () => {
 test('Transaction.$extendTables retains the exact schema in ReturnType', () => {
   const source = null! as Transaction<DatabaseAB>
   type Result = ReturnType<typeof source.$extendTables<Extra>>
-  expectTypeOf<SchemaOf<Result>>().toEqualTypeOf<Extended>()
-})
-
-test('Transaction.withTables retains the exact schema in ReturnType', () => {
-  const source = null! as Transaction<DatabaseAB>
-  type Result = ReturnType<typeof source.withTables<Extra>>
   expectTypeOf<SchemaOf<Result>>().toEqualTypeOf<Extended>()
 })
 
@@ -86,12 +74,6 @@ test('ControlledTransaction.$extendTables retains the exact schema in ReturnType
   expectTypeOf<SchemaOf<Result>>().toEqualTypeOf<Extended>()
 })
 
-test('ControlledTransaction.withTables retains the exact schema in ReturnType', () => {
-  const source = null! as ControlledTransaction<DatabaseAB>
-  type Result = ReturnType<typeof source.withTables<Extra>>
-  expectTypeOf<SchemaOf<Result>>().toEqualTypeOf<Extended>()
-})
-
 test('ControlledTransaction.$pickTables retains the exact schema in ReturnType', () => {
   const source = null! as ControlledTransaction<DatabaseAB>
   type Result = ReturnType<typeof source.$pickTables<'a'>>
@@ -107,12 +89,6 @@ test('ControlledTransaction.$omitTables retains the exact schema in ReturnType',
 test('ReadonlyKysely.$extendTables retains the exact schema in ReturnType', () => {
   const source = null! as ReadonlyKysely<DatabaseAB>
   type Result = ReturnType<typeof source.$extendTables<Extra>>
-  expectTypeOf<SchemaOf<Result>>().toEqualTypeOf<Extended>()
-})
-
-test('ReadonlyKysely.withTables retains the exact schema in ReturnType', () => {
-  const source = null! as ReadonlyKysely<DatabaseAB>
-  type Result = ReturnType<typeof source.withTables<Extra>>
   expectTypeOf<SchemaOf<Result>>().toEqualTypeOf<Extended>()
 })
 
@@ -134,12 +110,6 @@ test('ReadonlyTransaction.$extendTables retains the exact schema in ReturnType',
   expectTypeOf<SchemaOf<Result>>().toEqualTypeOf<Extended>()
 })
 
-test('ReadonlyTransaction.withTables retains the exact schema in ReturnType', () => {
-  const source = null! as ReadonlyTransaction<DatabaseAB>
-  type Result = ReturnType<typeof source.withTables<Extra>>
-  expectTypeOf<SchemaOf<Result>>().toEqualTypeOf<Extended>()
-})
-
 test('ReadonlyTransaction.$pickTables retains the exact schema in ReturnType', () => {
   const source = null! as ReadonlyTransaction<DatabaseAB>
   type Result = ReturnType<typeof source.$pickTables<'a'>>
@@ -155,12 +125,6 @@ test('ReadonlyTransaction.$omitTables retains the exact schema in ReturnType', (
 test('ReadonlyControlledTransaction.$extendTables retains the exact schema in ReturnType', () => {
   const source = null! as ReadonlyControlledTransaction<DatabaseAB>
   type Result = ReturnType<typeof source.$extendTables<Extra>>
-  expectTypeOf<SchemaOf<Result>>().toEqualTypeOf<Extended>()
-})
-
-test('ReadonlyControlledTransaction.withTables retains the exact schema in ReturnType', () => {
-  const source = null! as ReadonlyControlledTransaction<DatabaseAB>
-  type Result = ReturnType<typeof source.withTables<Extra>>
   expectTypeOf<SchemaOf<Result>>().toEqualTypeOf<Extended>()
 })
 
@@ -229,7 +193,6 @@ test('readonly transaction table helper calls retain transaction results', () =>
   expectTypeOf(
     source.$extendTables<Extra>().isTransaction,
   ).toEqualTypeOf<true>()
-  expectTypeOf(source.withTables<Extra>().isTransaction).toEqualTypeOf<true>()
   expectTypeOf(source.$pickTables<'a'>().isTransaction).toEqualTypeOf<true>()
   expectTypeOf(source.$omitTables<'b'>().isTransaction).toEqualTypeOf<true>()
 })
@@ -240,9 +203,6 @@ test('readonly controlled table helper calls retain controlled operations', () =
     ['one', 'two']
   >
   expectTypeOf(source.$extendTables<Extra>().commit().execute()).toEqualTypeOf<
-    Promise<void>
-  >()
-  expectTypeOf(source.withTables<Extra>().commit().execute()).toEqualTypeOf<
     Promise<void>
   >()
   expectTypeOf(source.$pickTables<'a'>().commit().execute()).toEqualTypeOf<
@@ -259,14 +219,10 @@ test('readonly controlled table helper ReturnType retains savepoints', () => {
     ['one', 'two']
   >
   type ExtendedResult = ReturnType<typeof source.$extendTables<Extra>>
-  type WithTablesResult = ReturnType<typeof source.withTables<Extra>>
   type PickedResult = ReturnType<typeof source.$pickTables<'a'>>
   type OmittedResult = ReturnType<typeof source.$omitTables<'b'>>
   expectTypeOf<
     Parameters<ExtendedResult['rollbackToSavepoint']>[0]
-  >().toEqualTypeOf<'one' | 'two'>()
-  expectTypeOf<
-    Parameters<WithTablesResult['rollbackToSavepoint']>[0]
   >().toEqualTypeOf<'one' | 'two'>()
   expectTypeOf<
     Parameters<PickedResult['rollbackToSavepoint']>[0]

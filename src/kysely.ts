@@ -611,14 +611,6 @@ export class Kysely<DB>
   }
 
   /**
-   * @deprecated use {@link $extendTables} instead.
-   */
-  // TODO: remove in 0.30
-  withTables<T extends Record<string, Record<string, any>>>(): Kysely<DB & T> {
-    return this.$extendTables()
-  }
-
-  /**
    * Releases all resources and disconnects from the database.
    *
    * Call this when you are done using the `Kysely` instance and Kysely is
@@ -818,33 +810,10 @@ export class Transaction<DB> extends Kysely<DB> {
   }
 
   /**
-   * Similar to {@link Kysely.withTables} but returns the transaction.
-   *
-   * @deprecated use {@link $extendTables} instead.
+   * Similar to {@link Kysely.$extendTables} but returns the transaction.
    */
   // Base return overloads allow assignment to parent classes with fewer tables.
   // Keep the transaction overload first for calls and last for ReturnType.
-  override withTables<
-    T extends Record<string, Record<string, any>>,
-  >(): Transaction<DB & T>
-
-  override withTables<T extends Record<string, Record<string, any>>>(): Kysely<
-    DB & T
-  >
-
-  override withTables<
-    T extends Record<string, Record<string, any>>,
-  >(): Transaction<DB & T>
-
-  override withTables<
-    T extends Record<string, Record<string, any>>,
-  >(): Transaction<DB & T> {
-    return new Transaction({ ...this.#props })
-  }
-
-  /**
-   * Similar to {@link Kysely.$extendTables} but returns the transaction.
-   */
   override $extendTables<
     T extends Record<string, Record<string, any>>,
   >(): Transaction<DB & T>
@@ -1463,24 +1432,6 @@ export class ControlledTransaction<
 
   // Base return overloads allow assignment to Kysely with fewer tables.
   // Keep the controlled transaction overload first for calls and last for ReturnType.
-  override withTables<
-    T extends Record<string, Record<string, any>>,
-  >(): ControlledTransaction<DB & T, S>
-
-  override withTables<T extends Record<string, Record<string, any>>>(): Kysely<
-    DB & T
-  >
-
-  override withTables<
-    T extends Record<string, Record<string, any>>,
-  >(): ControlledTransaction<DB & T, S>
-
-  override withTables<
-    T extends Record<string, Record<string, any>>,
-  >(): ControlledTransaction<DB & T, S> {
-    return new ControlledTransaction({ ...this.#props })
-  }
-
   override $extendTables<
     T extends Record<string, Record<string, any>>,
   >(): ControlledTransaction<DB & T, S>

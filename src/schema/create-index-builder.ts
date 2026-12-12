@@ -188,41 +188,6 @@ export class CreateIndexBuilder<C = never>
   }
 
   /**
-   * Adds an arbitrary expression as a column to the index.
-   *
-   * ### Examples
-   *
-   * ```ts
-   * import { sql } from 'kysely'
-   *
-   * await db.schema
-   *   .createIndex('person_first_name_index')
-   *   .on('person')
-   *   .expression(sql`first_name COLLATE "fi_FI"`)
-   *   .column('gender')
-   *   .execute()
-   * ```
-   *
-   * The generated SQL (PostgreSQL):
-   *
-   * ```sql
-   * create index "person_first_name_index"
-   * on "person" (first_name COLLATE "fi_FI", "gender")
-   * ```
-   *
-   * @deprecated Use {@link column} or {@link columns} with an {@link Expression} instead.
-   */
-  // TODO: remove in v0.30
-  expression(expression: Expression<any>): CreateIndexBuilder<C> {
-    return new CreateIndexBuilder({
-      ...this.#props,
-      node: CreateIndexNode.cloneWithColumns(this.#props.node, [
-        expression.toOperationNode(),
-      ]),
-    })
-  }
-
-  /**
    * Specifies the index type.
    *
    * ### Examples

@@ -616,7 +616,7 @@ export async function initJSONTest<D extends DialectDescriptor>(
 ) {
   const testContext = await initTest(ctx, dialect)
 
-  let db = testContext.db.withTables<{
+  let db = testContext.db.$extendTables<{
     person_metadata: {
       person_id: number
       website: JSONColumnType<{ url: string }>

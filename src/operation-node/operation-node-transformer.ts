@@ -1274,7 +1274,6 @@ export class OperationNodeTransformer {
       columns: this.transformNodeList(node.columns, queryId),
       unique: node.unique,
       using: this.transformNode(node.using, queryId),
-      ifNotExists: node.ifNotExists,
     } satisfies AllProps<AddIndexNode>
   }
 

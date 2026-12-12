@@ -1,6 +1,4 @@
-import { logOnce } from '../util/log-once.js'
-import { freeze, isString } from '../util/object-utils.js'
-import { ColumnNode } from './column-node.js'
+import { freeze } from '../util/object-utils.js'
 import { IdentifierNode } from './identifier-node.js'
 import type { OperationNode } from './operation-node.js'
 
@@ -18,23 +16,10 @@ export type UniqueConstraintNodeProps = Omit<
   'kind'
 >
 
-/**
- * TODO: remove this interface once support for `string[]` is removed.
- *
- * @internal
- */
 type UniqueConstraintNodeFactory = Readonly<{
   is(node: OperationNode): node is UniqueConstraintNode
   create(
     columns: OperationNode[],
-    constraintName?: string,
-    nullsNotDistinct?: boolean,
-  ): UniqueConstraintNode
-  /**
-   * @deprecated pass `ColumnNode[]` instead of strings.
-   */
-  create(
-    columns: string[],
     constraintName?: string,
     nullsNotDistinct?: boolean,
   ): UniqueConstraintNode
@@ -53,22 +38,13 @@ export const UniqueConstraintNode: UniqueConstraintNodeFactory = freeze({
   },
 
   create(
-    columns: string[] | OperationNode[],
+    columns: OperationNode[],
     constraintName?: string,
     nullsNotDistinct?: boolean,
   ): UniqueConstraintNode {
-    // TODO: remove this block when support for `string[]` is removed.
-    if (isString(columns.at(0))) {
-      logOnce(
-        '`UniqueConstraintNode.create(columns: string[], ...)` is deprecated - pass `ColumnNode[]` instead.',
-      )
-
-      columns = (columns as string[]).map(ColumnNode.create)
-    }
-
     return freeze({
       kind: 'UniqueConstraintNode',
-      columns: freeze(columns) as OperationNode[],
+      columns: freeze(columns),
       name: constraintName ? IdentifierNode.create(constraintName) : undefined,
       nullsNotDistinct,
     })

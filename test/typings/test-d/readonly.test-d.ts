@@ -306,9 +306,6 @@ async function testReadonlyKysely(
 
   expectType<typeof rdb>(rdb.withoutPlugins())
   expectNotDeprecated(rdb.withoutPlugins)
-
-  expectType<typeof rdb.$extendTables>(rdb.withTables)
-  expectDeprecated(rdb.withTables)
 }
 
 async function testReadonlyTransaction(
@@ -411,9 +408,6 @@ async function testReadonlyTransaction(
 
   expectType<typeof rtx>(rtx.withSchema('rivka'))
   expectNotDeprecated(rtx.withSchema)
-
-  expectType<typeof rtx.$extendTables>(rtx.withTables)
-  expectDeprecated(rtx.withTables)
 
   expectType<typeof rtx>(rtx.withoutPlugins())
   expectNotDeprecated(rtx.withoutPlugins)
@@ -591,9 +585,6 @@ async function testReadonlyControlledTransaction(
 
   expectType<typeof rtx>(rtx.withSchema('rivka'))
   expectNotDeprecated(rtx.withSchema)
-
-  expectType<typeof rtx.$extendTables>(rtx.withTables)
-  expectDeprecated(rtx.withTables)
 
   expectType<typeof rtx>(rtx.withoutPlugins())
   expectNotDeprecated(rtx.withoutPlugins)

@@ -17,7 +17,7 @@ import type { ExplainNode } from './explain-node.js'
 import type { SetOperationNode } from './set-operation-node.js'
 import type { FetchNode } from './fetch-node.js'
 import type { TopNode } from './top-node.js'
-import { QueryNode } from './query-node.js'
+import type { QueryNode } from './query-node.js'
 
 export interface SelectQueryNode extends OperationNode {
   readonly kind: 'SelectQueryNode'
@@ -59,10 +59,6 @@ type SelectQueryNodeFactory = Readonly<{
     select: SelectQueryNode,
     modifier: SelectModifierNode,
   ): Readonly<SelectQueryNode>
-  cloneWithOrderByItems(
-    node: SelectQueryNode,
-    items: ReadonlyArray<OrderByItemNode>,
-  ): Readonly<SelectQueryNode>
   cloneWithGroupByItems(
     selectNode: SelectQueryNode,
     items: ReadonlyArray<GroupByItemNode>,
@@ -90,7 +86,6 @@ type SelectQueryNodeFactory = Readonly<{
   cloneWithoutSelections(select: SelectQueryNode): Readonly<SelectQueryNode>
   cloneWithoutLimit(select: SelectQueryNode): Readonly<SelectQueryNode>
   cloneWithoutOffset(select: SelectQueryNode): Readonly<SelectQueryNode>
-  cloneWithoutOrderBy(node: SelectQueryNode): Readonly<SelectQueryNode>
   cloneWithoutGroupBy(select: SelectQueryNode): Readonly<SelectQueryNode>
 }>
 
@@ -144,13 +139,6 @@ export const SelectQueryNode: SelectQueryNodeFactory =
           : freeze([modifier]),
       })
     },
-
-    // TODO: remove in v0.29
-    /**
-     * @deprecated Use `QueryNode.cloneWithoutOrderBy` instead.
-     */
-    cloneWithOrderByItems: (node, items) =>
-      QueryNode.cloneWithOrderByItems(node, items),
 
     cloneWithGroupByItems(selectNode, items) {
       return freeze({
@@ -220,12 +208,6 @@ export const SelectQueryNode: SelectQueryNodeFactory =
         offset: undefined,
       })
     },
-
-    // TODO: remove in v0.29
-    /**
-     * @deprecated Use `QueryNode.cloneWithoutOrderBy` instead.
-     */
-    cloneWithoutOrderBy: (node) => QueryNode.cloneWithoutOrderBy(node),
 
     cloneWithoutGroupBy(select) {
       return freeze({

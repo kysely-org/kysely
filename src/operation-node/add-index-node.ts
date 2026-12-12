@@ -9,27 +9,14 @@ export interface AddIndexNode extends OperationNode {
   readonly columns?: OperationNode[]
   readonly unique?: boolean
   readonly using?: RawNode
-  /**
-   * @deprecated added by accident.
-   */
-  // TODO: remove in 0.30
-  readonly ifNotExists?: boolean
 }
 
 type AddIndexNodeFactory = Readonly<{
   is(node: OperationNode): node is AddIndexNode
   create(name: string): Readonly<AddIndexNode>
-  /**
-   * @deprecated `ifNotExists` was added by accident.
-   */
-  // TODO: remove in 0.30
   cloneWith(
     node: AddIndexNode,
-    props: Required<Pick<AddIndexNode, 'ifNotExists'>>,
-  ): Readonly<AddIndexNode>
-  cloneWith(
-    node: AddIndexNode,
-    props: Omit<AddIndexNode, 'kind' | 'name' | 'ifNotExists'>,
+    props: Omit<AddIndexNode, 'kind' | 'name'>,
   ): Readonly<AddIndexNode>
   cloneWithColumns(
     node: AddIndexNode,

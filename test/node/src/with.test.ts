@@ -251,7 +251,7 @@ for (const dialect of DIALECTS) {
             .execute()
 
           // Extend the database type with the temporary table.
-          const nodeTrx = trx.withTables<{
+          const nodeTrx = trx.$extendTables<{
             node: {
               name: string
               parent: string | null

@@ -219,7 +219,7 @@ export type Updateable<R> = DrainOuterGeneric<{
  * import { jsonArrayFrom } from 'kysely/helpers/postgres'
  *
  * const result = await db
- *   .withTables<{
+ *   .$extendTables<{
  *     my_table: {
  *       a_column: '1' | '2' | '3',
  *       another_column: NonDehydrateable<'1' | '2' | '3'>,

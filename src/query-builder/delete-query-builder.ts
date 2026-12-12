@@ -52,9 +52,8 @@ import { DeleteQueryNode } from '../operation-node/delete-query-node.js'
 import { LimitNode } from '../operation-node/limit-node.js'
 import {
   type OrderByExpression,
-  parseOrderBy,
+  parseOrderByItem,
   type OrderByModifiers,
-  type DirectedOrderByStringReference,
 } from '../parser/order-by-parser.js'
 import type { Explainable, ExplainFormat } from '../util/explainable.js'
 import type { AliasedExpression, Expression } from '../expression/expression.js'
@@ -776,45 +775,12 @@ export class DeleteQueryBuilder<DB, TB extends keyof DB, O>
   orderBy<OE extends OrderByExpression<DB, TB, {}>>(
     expr: OE,
     modifiers?: OrderByModifiers,
-  ): DeleteQueryBuilder<DB, TB, O>
-
-  // TODO: remove in v0.29
-  /**
-   * @remarks This is only supported by some dialects like MySQL or SQLite with `SQLITE_ENABLE_UPDATE_DELETE_LIMIT`.
-   * @deprecated It does ~2-2.6x more compile-time instantiations compared to multiple chained `orderBy(expr, modifiers?)` calls (in `order by` clauses with reasonable item counts), and has broken autocompletion.
-   */
-  orderBy<
-    OE extends
-      | OrderByExpression<DB, TB, {}>
-      | DirectedOrderByStringReference<DB, TB, {}>,
-  >(exprs: ReadonlyArray<OE>): DeleteQueryBuilder<DB, TB, O>
-
-  // TODO: remove in v0.29
-  /**
-   * @remarks This is only supported by some dialects like MySQL or SQLite with `SQLITE_ENABLE_UPDATE_DELETE_LIMIT`.
-   * @deprecated It does ~2.9x more compile-time instantiations compared to a `orderBy(expr, direction)` call.
-   */
-  orderBy<OE extends DirectedOrderByStringReference<DB, TB, {}>>(
-    expr: OE,
-  ): DeleteQueryBuilder<DB, TB, O>
-
-  // TODO: remove in v0.29
-  /**
-   * @remarks This is only supported by some dialects like MySQL or SQLite with `SQLITE_ENABLE_UPDATE_DELETE_LIMIT`.
-   * @deprecated Use `orderBy(expr, (ob) => ...)` instead.
-   */
-  orderBy<OE extends OrderByExpression<DB, TB, {}>>(
-    expr: OE,
-    modifiers: Expression<any>,
-  ): DeleteQueryBuilder<DB, TB, O>
-
-  orderBy(...args: any[]): any {
+  ): DeleteQueryBuilder<DB, TB, O> {
     return new DeleteQueryBuilder({
       ...this.#props,
-      queryNode: QueryNode.cloneWithOrderByItems(
-        this.#props.queryNode,
-        parseOrderBy(args),
-      ),
+      queryNode: QueryNode.cloneWithOrderByItems(this.#props.queryNode, [
+        parseOrderByItem(expr, modifiers),
+      ]),
     })
   }
 

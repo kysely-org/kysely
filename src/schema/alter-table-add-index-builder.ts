@@ -58,8 +58,7 @@ export class AlterTableAddIndexBuilder
   /**
    * Adds a column to the index.
    *
-   * Also see {@link columns} for adding multiple columns at once or {@link expression}
-   * for specifying an arbitrary expression.
+   * Also see {@link columns} for adding multiple columns at once.
    *
    * ### Examples
    *
@@ -106,8 +105,7 @@ export class AlterTableAddIndexBuilder
   /**
    * Specifies a list of columns for the index.
    *
-   * Also see {@link column} for adding a single column or {@link expression} for
-   * specifying an arbitrary expression.
+   * Also see {@link column} for adding a single column.
    *
    * ### Examples
    *
@@ -146,41 +144,6 @@ export class AlterTableAddIndexBuilder
               : item.toOperationNode(),
           ),
         ),
-      }),
-    })
-  }
-
-  /**
-   * Specifies an arbitrary expression for the index.
-   *
-   * ### Examples
-   *
-   * ```ts
-   * import { sql } from 'kysely'
-   *
-   * await db.schema
-   *   .alterTable('person')
-   *   .addIndex('person_first_name_index')
-   *   .expression(sql<boolean>`(first_name < 'Sami')`)
-   *   .execute()
-   * ```
-   *
-   * The generated SQL (MySQL):
-   *
-   * ```sql
-   * alter table `person` add index `person_first_name_index` ((first_name < 'Sami'))
-   * ```
-   *
-   * @deprecated Use {@link column} or {@link columns} with an {@link Expression} instead.
-   */
-  // TODO: remove in v0.30
-  expression(expression: Expression<any>): AlterTableAddIndexBuilder {
-    return new AlterTableAddIndexBuilder({
-      ...this.#props,
-      node: AlterTableNode.cloneWithTableProps(this.#props.node, {
-        addIndex: AddIndexNode.cloneWithColumns(this.#props.node.addIndex!, [
-          expression.toOperationNode(),
-        ]),
       }),
     })
   }
