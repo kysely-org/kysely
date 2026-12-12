@@ -4,12 +4,6 @@ import type { TableNode } from './table-node.js'
 
 export type DropTableNodeParams = Omit<Partial<DropTableNode>, 'kind' | 'table'>
 
-// TODO: remove in 0.30
-/**
- * @deprecated use {@link DropTableNodeParams} instead.
- */
-export type DropTablexNodeParams = DropTableNodeParams
-
 export interface DropTableNode extends OperationNode {
   readonly kind: 'DropTableNode'
   readonly table: TableNode
