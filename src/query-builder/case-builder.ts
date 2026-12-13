@@ -5,6 +5,8 @@ import {
   parseReferenceExpression,
   type ExtractTypeFromReferenceExpression,
   type ReferenceExpression,
+  type LooseReferenceExpression,
+  type ValidReferenceExpression,
 } from '../parser/reference-parser.js'
 import { CaseNode } from '../operation-node/case-node.js'
 import { WhenNode } from '../operation-node/when-node.js'
@@ -35,11 +37,11 @@ export class CaseBuilder<
   }
 
   when<
-    RE extends ReferenceExpression<DB, TB>,
+    RE extends LooseReferenceExpression<DB, TB>,
     VE extends OperandValueExpressionOrList<DB, TB, RE>,
   >(
     lhs: unknown extends W
-      ? RE
+      ? ValidReferenceExpression<DB, TB, RE>
       : KyselyTypeError<'when(lhs, op, rhs) is not supported when using case(value)'>,
     op: ComparisonOperatorExpression,
     rhs: VE,
@@ -163,11 +165,11 @@ export class CaseWhenBuilder<DB, TB extends keyof DB, W, O>
   }
 
   when<
-    RE extends ReferenceExpression<DB, TB>,
+    RE extends LooseReferenceExpression<DB, TB>,
     VE extends OperandValueExpressionOrList<DB, TB, RE>,
   >(
     lhs: unknown extends W
-      ? RE
+      ? ValidReferenceExpression<DB, TB, RE>
       : KyselyTypeError<'when(lhs, op, rhs) is not supported when using case(value)'>,
     op: ComparisonOperatorExpression,
     rhs: VE,
@@ -307,11 +309,11 @@ interface Whenable<DB, TB extends keyof DB, W, O> {
    * A `when` call must be followed by either a {@link CaseThenBuilder.then} or {@link CaseThenBuilder.thenRef} call.
    */
   when<
-    RE extends ReferenceExpression<DB, TB>,
+    RE extends LooseReferenceExpression<DB, TB>,
     VE extends OperandValueExpressionOrList<DB, TB, RE>,
   >(
     lhs: unknown extends W
-      ? RE
+      ? ValidReferenceExpression<DB, TB, RE>
       : KyselyTypeError<'when(lhs, op, rhs) is not supported when using case(value)'>,
     op: ComparisonOperatorExpression,
     rhs: VE,

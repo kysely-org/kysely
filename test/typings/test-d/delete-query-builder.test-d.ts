@@ -417,3 +417,27 @@ async function testDeleteJoinSubqueryWithReferences(db: Kysely<Database>) {
 
   expectType<{ first_name: string; name: string | null }>(r2)
 }
+
+async function testDeleteValueTypes(db: Kysely<Database>) {
+  db.deleteFrom('pet').where('species', '=', 'cat')
+
+  // Invalid type for column
+  expectError(db.deleteFrom('pet').where('species', '=', 'not_a_species'))
+
+  // Invalid type for column
+  expectError(db.deleteFrom('person').where('age', 'in', [1, '2']))
+
+  // Invalid type for column of a table in `using`
+  expectError(
+    db
+      .deleteFrom('pet')
+      .using('person')
+      .whereRef('pet.owner_id', '=', 'person.id')
+      .where('person.age', '=', '30'),
+  )
+
+  // Invalid type for column in a callback
+  expectError(
+    db.deleteFrom('pet').where((eb) => eb('species', '=', 'not_a_species')),
+  )
+}

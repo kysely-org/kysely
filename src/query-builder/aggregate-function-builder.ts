@@ -9,7 +9,11 @@ import type {
   AliasedExpression,
   Expression,
 } from '../expression/expression.js'
-import type { ReferenceExpression } from '../parser/reference-parser.js'
+import type {
+  ReferenceExpression,
+  LooseReferenceExpression,
+  ValidReferenceExpression,
+} from '../parser/reference-parser.js'
 import {
   type ComparisonOperatorExpression,
   type OperandValueExpressionOrList,
@@ -289,10 +293,10 @@ export class AggregateFunctionBuilder<DB, TB extends keyof DB, O = unknown>
    * ```
    */
   filterWhere<
-    RE extends ReferenceExpression<DB, TB>,
+    RE extends LooseReferenceExpression<DB, TB>,
     VE extends OperandValueExpressionOrList<DB, TB, RE>,
   >(
-    lhs: RE,
+    lhs: ValidReferenceExpression<DB, TB, RE>,
     op: ComparisonOperatorExpression,
     rhs: VE,
   ): AggregateFunctionBuilder<DB, TB, O>

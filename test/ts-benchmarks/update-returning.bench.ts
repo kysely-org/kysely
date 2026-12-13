@@ -17,29 +17,29 @@ bench.baseline(() => {
 
 bench('kysely.updateTable(table).returning(column)', () =>
   updateQuery.returning('col_164b7896ec8e770207febe0812c5f052'),
-).types([850, 'instantiations'])
+).types([838, 'instantiations'])
 
 bench('kysely.updateTable(table)..returning(~column)', () =>
   // @ts-expect-error
   updateQuery.returning('col_164b7896ec8e770207febe0812c5f052_'),
-).types([8788, 'instantiations'])
+).types([8776, 'instantiations'])
 
 bench('kysely.updateTable(table)..returning(table.column)', () =>
   updateQuery.returning('my_table.col_164b7896ec8e770207febe0812c5f052'),
-).types([820, 'instantiations'])
+).types([808, 'instantiations'])
 
 bench('kysely.updateTable(table)..returning(~table.column)', () =>
   // @ts-expect-error
   updateQuery.returning('my_table_.col_164b7896ec8e770207febe0812c5f052'),
-).types([8788, 'instantiations'])
+).types([8776, 'instantiations'])
 
 bench('kysely.updateTable(table)..returning(table.column as alias)', () =>
   updateQuery.returning('my_table.col_164b7896ec8e770207febe0812c5f052 as foo'),
-).types([775, 'instantiations'])
+).types([763, 'instantiations'])
 
 bench('kysely.updateTable(table)..returning(column as alias)', () =>
   updateQuery.returning('col_164b7896ec8e770207febe0812c5f052 as foo'),
-).types([817, 'instantiations'])
+).types([805, 'instantiations'])
 
 bench('kysely.updateTable(table)..returningAll()', () =>
   updateQuery.returningAll(),
@@ -47,17 +47,17 @@ bench('kysely.updateTable(table)..returningAll()', () =>
 
 bench('kyselyAny.updateTable(table)..returning(column)', () =>
   updateQueryAny.returning('col_164b7896ec8e770207febe0812c5f052'),
-).types([759, 'instantiations'])
+).types([747, 'instantiations'])
 
 bench('kyselyAny.updateTable(table)..returning(table.column)', () =>
   updateQueryAny.returning('my_table.col_164b7896ec8e770207febe0812c5f052'),
-).types([729, 'instantiations'])
+).types([717, 'instantiations'])
 
 bench('kyselyAny.updateTable(table)..returning(table.column as alias)', () =>
   updateQueryAny.returning(
     'my_table.col_164b7896ec8e770207febe0812c5f052 as foo',
   ),
-).types([684, 'instantiations'])
+).types([672, 'instantiations'])
 
 bench('kyselyAny.updateTable(table)..returningAll()', () =>
   updateQueryAny.returningAll(),

@@ -323,3 +323,26 @@ function testTablelessExpressionBuilder(
   expectError(eb.and(eb.or([])))
   expectError(eb.or(eb.and([])))
 }
+
+function testExpressionBuilderValueTypes(
+  eb: ExpressionBuilder<Database, 'person'>,
+) {
+  eb('age', '>', 1).and('gender', '=', 'female')
+  eb('age', '>', 1).or('first_name', '=', 'Jen')
+  eb.parens('age', '>', 1)
+
+  // Invalid type for column in a chained `and`
+  expectError(eb('age', '>', 1).and('gender', '=', 'not_a_gender'))
+
+  // Invalid type for column in a chained `or`
+  expectError(eb('age', '>', 1).or('age', '=', '30'))
+
+  // Invalid type for column in `parens`
+  expectError(eb.parens('age', '>', '1'))
+
+  // Invalid type for column in an `and` object
+  expectError(eb.and({ age: '30' }))
+
+  // Invalid type for column in an `or` object
+  expectError(eb.or({ gender: 'not_a_gender' }))
+}

@@ -1,4 +1,12 @@
-import { type Expression, type Kysely, type SqlBool, sql } from '../index.js'
+import {
+  type Expression,
+  type ExpressionBuilder,
+  type Kysely,
+  type RawBuilder,
+  type SqlBool,
+  type StringReference,
+  sql,
+} from '../index.js'
 import type { Database } from '../shared.js'
 import { expectError } from 'tsd'
 
@@ -172,5 +180,49 @@ function testWhere(db: Kysely<Database>) {
       .selectFrom('person')
       .selectAll()
       .where((eb) => eb.selectFrom('pet').select('name')),
+  )
+}
+
+function testWhereWithColumnOrExpression(
+  db: Kysely<Database>,
+  reference: 'first_name' | RawBuilder<number>,
+  value: string | number,
+) {
+  db.selectFrom('person').where(reference, '=', value)
+
+  db.selectFrom('person').where((eb) => eb(reference, '=', value))
+
+  // Invalid type for both
+  expectError(db.selectFrom('person').where(reference, '=', new Date()))
+}
+
+function testGenericReferences<DB, TB extends keyof DB>(
+  eb: ExpressionBuilder<DB, TB>,
+  left: StringReference<DB, TB>,
+  right: StringReference<DB, TB>,
+) {
+  eb(left, '-', eb.ref(right))
+}
+
+async function testHaving(db: Kysely<Database>) {
+  db.selectFrom('person').groupBy('gender').having('gender', '=', 'female')
+
+  // Invalid type for column
+  expectError(db.selectFrom('person').groupBy('age').having('age', '=', '25'))
+
+  // Invalid type for column
+  expectError(
+    db
+      .selectFrom('person')
+      .groupBy('gender')
+      .having('gender', 'in', ['female', 'not_a_gender']),
+  )
+
+  // Invalid type for column in a callback
+  expectError(
+    db
+      .selectFrom('person')
+      .groupBy('age')
+      .having((eb) => eb('age', '>', '25')),
   )
 }

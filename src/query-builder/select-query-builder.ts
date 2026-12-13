@@ -30,6 +30,8 @@ import {
   parseReferenceExpressionOrList,
   type ReferenceExpression,
   type ReferenceExpressionOrList,
+  type LooseReferenceExpression,
+  type ValidReferenceExpression,
 } from '../parser/reference-parser.js'
 import { SelectQueryNode } from '../operation-node/select-query-node.js'
 import { QueryNode } from '../operation-node/query-node.js'
@@ -112,10 +114,10 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
     Explainable,
     Streamable<O> {
   where<
-    RE extends ReferenceExpression<DB, TB>,
+    RE extends LooseReferenceExpression<DB, TB>,
     VE extends OperandValueExpressionOrList<DB, TB, RE>,
   >(
-    lhs: RE,
+    lhs: ValidReferenceExpression<DB, TB, RE>,
     op: ComparisonOperatorExpression,
     rhs: VE,
   ): SelectQueryBuilder<DB, TB, O>
@@ -134,10 +136,10 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
   ): SelectQueryBuilder<DB, TB, O>
 
   having<
-    RE extends ReferenceExpression<DB, TB>,
+    RE extends LooseReferenceExpression<DB, TB>,
     VE extends OperandValueExpressionOrList<DB, TB, RE>,
   >(
-    lhs: RE,
+    lhs: ValidReferenceExpression<DB, TB, RE>,
     op: ComparisonOperatorExpression,
     rhs: VE,
   ): SelectQueryBuilder<DB, TB, O>

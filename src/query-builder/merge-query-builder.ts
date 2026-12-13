@@ -22,7 +22,11 @@ import {
   parseJoin,
 } from '../parser/join-parser.js'
 import { parseMergeThen, parseMergeWhen } from '../parser/merge-parser.js'
-import type { ReferenceExpression } from '../parser/reference-parser.js'
+import type {
+  ReferenceExpression,
+  LooseReferenceExpression,
+  ValidReferenceExpression,
+} from '../parser/reference-parser.js'
 import type {
   ReturningAllRow,
   ReturningCallbackRow,
@@ -483,10 +487,10 @@ export class WheneableMergeQueryBuilder<
    * ```
    */
   whenMatchedAnd<
-    RE extends ReferenceExpression<DB, TT | ST>,
+    RE extends LooseReferenceExpression<DB, TT | ST>,
     VE extends OperandValueExpressionOrList<DB, TT | ST, RE>,
   >(
-    lhs: RE,
+    lhs: ValidReferenceExpression<DB, TT | ST, RE>,
     op: ComparisonOperatorExpression,
     rhs: VE,
   ): MatchedThenableMergeQueryBuilder<DB, TT, ST, TT | ST, O>
@@ -600,10 +604,10 @@ export class WheneableMergeQueryBuilder<
    * ```
    */
   whenNotMatchedAnd<
-    RE extends ReferenceExpression<DB, ST>,
+    RE extends LooseReferenceExpression<DB, ST>,
     VE extends OperandValueExpressionOrList<DB, ST, RE>,
   >(
-    lhs: RE,
+    lhs: ValidReferenceExpression<DB, ST, RE>,
     op: ComparisonOperatorExpression,
     rhs: VE,
   ): NotMatchedThenableMergeQueryBuilder<DB, TT, ST, O>
@@ -663,10 +667,10 @@ export class WheneableMergeQueryBuilder<
    * Similar to {@link whenNotMatchedAnd}, but returns a {@link MatchedThenableMergeQueryBuilder}.
    */
   whenNotMatchedBySourceAnd<
-    RE extends ReferenceExpression<DB, TT>,
+    RE extends LooseReferenceExpression<DB, TT>,
     VE extends OperandValueExpressionOrList<DB, TT, RE>,
   >(
-    lhs: RE,
+    lhs: ValidReferenceExpression<DB, TT, RE>,
     op: ComparisonOperatorExpression,
     rhs: VE,
   ): MatchedThenableMergeQueryBuilder<DB, TT, ST, TT, O>
@@ -1167,13 +1171,16 @@ export class MatchedThenableMergeQueryBuilder<
   ): WheneableMergeQueryBuilder<DB, TT, ST, O>
 
   thenUpdateSet<
-    RE extends ReferenceExpression<DB, TT>,
+    RE extends LooseReferenceExpression<DB, TT>,
     VE extends ValueExpression<
       DB,
       UT,
       ExtractUpdateTypeFromReferenceExpression<DB, TT, RE>
     >,
-  >(key: RE, value: VE): WheneableMergeQueryBuilder<DB, TT, ST, O>
+  >(
+    key: ValidReferenceExpression<DB, TT, RE>,
+    value: VE,
+  ): WheneableMergeQueryBuilder<DB, TT, ST, O>
 
   thenUpdateSet(...args: any[]): any {
     // @ts-ignore not sure how to type this so it won't complain about set(...args).
