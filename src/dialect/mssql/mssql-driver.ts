@@ -152,22 +152,8 @@ class MssqlConnection implements DatabaseConnection {
       : (this.#connection.config?.options?.isolationLevel ??
         this.#tedious.ISOLATION_LEVEL.READ_COMMITTED)
 
-    const {
-      rows: [{ level: sessionIsolationLevel }],
-    } = await this.#execute(
-      CompiledQuery.raw(
-        'select transaction_isolation_level as level from sys.dm_exec_sessions where session_id = @@spid',
-      ),
-    )
-
-    const [sessionIsolationLevelName] =
-      Object.entries(this.#isolationLevels).find(
-        ([, level]) => level === sessionIsolationLevel,
-      ) ?? []
-
-    if (!sessionIsolationLevelName) {
-      throw new Error(`Unknown isolation level: ${sessionIsolationLevel}`)
-    }
+    const [sessionIsolationLevelName, sessionIsolationLevel] =
+      await this.#getSessionIsolationLevel()
 
     await new Promise((resolve, reject) =>
       this.#connection.beginTransaction(
@@ -347,6 +333,26 @@ class MssqlConnection implements DatabaseConnection {
     } finally {
       this.#inflightRequest = undefined
     }
+  }
+
+  async #getSessionIsolationLevel(): Promise<[string, number]> {
+    const {
+      rows: [{ level }],
+    } = await this.#execute(
+      CompiledQuery.raw(
+        'select transaction_isolation_level as level from sys.dm_exec_sessions where session_id = @@spid',
+      ),
+    )
+
+    const isolationLevel = Object.entries(this.#isolationLevels).find(
+      ([, value]) => value === level,
+    )
+
+    if (!isolationLevel) {
+      throw new Error(`Unknown isolation level: ${level}`)
+    }
+
+    return isolationLevel
   }
 
   #getTediousIsolationLevel(isolationLevel: IsolationLevel) {
