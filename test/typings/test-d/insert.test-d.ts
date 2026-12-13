@@ -309,3 +309,32 @@ function testInsertable() {
   expectError(foo(3))
   expectError(foo(Symbol.for('thing')))
 }
+
+async function testOnConflictWhereValueTypes(db: Kysely<Database>) {
+  db.insertInto('person')
+    .values({ first_name: 'Jennifer', age: 30, gender: 'female' })
+    .onConflict((oc) =>
+      oc.column('id').where('gender', '=', 'female').doNothing(),
+    )
+
+  // Invalid type for column in `onConflict` `where`
+  expectError(
+    db
+      .insertInto('person')
+      .values({ first_name: 'Jennifer', age: 30, gender: 'female' })
+      .onConflict((oc) => oc.column('id').where('age', '=', '30').doNothing()),
+  )
+
+  // Invalid type for column in an `onConflict` `where` callback
+  expectError(
+    db
+      .insertInto('person')
+      .values({ first_name: 'Jennifer', age: 30, gender: 'female' })
+      .onConflict((oc) =>
+        oc
+          .column('id')
+          .where((eb) => eb('gender', '=', 'not_a_gender'))
+          .doNothing(),
+      ),
+  )
+}

@@ -203,3 +203,26 @@ function testGenericReferences<DB, TB extends keyof DB>(
 ) {
   eb(left, '-', eb.ref(right))
 }
+
+async function testHaving(db: Kysely<Database>) {
+  db.selectFrom('person').groupBy('gender').having('gender', '=', 'female')
+
+  // Invalid type for column
+  expectError(db.selectFrom('person').groupBy('age').having('age', '=', '25'))
+
+  // Invalid type for column
+  expectError(
+    db
+      .selectFrom('person')
+      .groupBy('gender')
+      .having('gender', 'in', ['female', 'not_a_gender']),
+  )
+
+  // Invalid type for column in a callback
+  expectError(
+    db
+      .selectFrom('person')
+      .groupBy('age')
+      .having((eb) => eb('age', '>', '25')),
+  )
+}
