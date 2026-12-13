@@ -231,17 +231,7 @@ class MssqlConnection implements DatabaseConnection {
 
   async executeQuery<O>(compiledQuery: CompiledQuery): Promise<QueryResult<O>> {
     try {
-      const deferred = new Deferred<OnDone<O>>()
-
-      this.#inflightRequest = new MssqlRequest<O>({
-        compiledQuery,
-        tedious: this.#tedious,
-        onDone: deferred,
-      })
-
-      this.#connection.execSql(this.#inflightRequest.request)
-
-      const { rowCount, rows } = await deferred.promise
+      const { rowCount, rows } = await this.#execute<O>(compiledQuery)
 
       return {
         numAffectedRows: rowCount !== undefined ? BigInt(rowCount) : undefined,
@@ -249,8 +239,6 @@ class MssqlConnection implements DatabaseConnection {
       }
     } catch (err) {
       throw extendStackTrace(err, new Error())
-    } finally {
-      this.#inflightRequest = undefined
     }
   }
 
@@ -308,6 +296,27 @@ class MssqlConnection implements DatabaseConnection {
     }
   }
 
+  async #execute<O>(
+    compiledQuery: CompiledQuery,
+    method: 'execSql' | 'execSqlBatch' = 'execSql',
+  ): Promise<OnDone<O>> {
+    try {
+      const deferred = new Deferred<OnDone<O>>()
+
+      this.#inflightRequest = new MssqlRequest<O>({
+        compiledQuery,
+        onDone: deferred,
+        tedious: this.#tedious,
+      })
+
+      this.#connection[method](this.#inflightRequest.request)
+
+      return await deferred.promise
+    } finally {
+      this.#inflightRequest = undefined
+    }
+  }
+
   #getIsolationLevelMapper(): Record<IsolationLevel, number> {
     const { ISOLATION_LEVEL } = this.#tedious
 
@@ -346,19 +355,10 @@ class MssqlConnection implements DatabaseConnection {
     }
 
     try {
-      const deferred = new Deferred<OnDone<unknown>>()
-
-      const request = new MssqlRequest<unknown>({
-        compiledQuery: CompiledQuery.raw(
-          `set transaction isolation level ${isolationLevel}`,
-        ),
-        onDone: deferred,
-        tedious: this.#tedious,
-      })
-
-      this.#connection.execSqlBatch(request.request)
-
-      await deferred.promise
+      await this.#execute(
+        CompiledQuery.raw(`set transaction isolation level ${isolationLevel}`),
+        'execSqlBatch',
+      )
 
       this.#isolationLevel = this.#defaultIsolationLevel
     } catch {}
@@ -408,17 +408,7 @@ class MssqlConnection implements DatabaseConnection {
     }
 
     try {
-      const deferred = new Deferred<OnDone<unknown>>()
-
-      const request = new MssqlRequest<unknown>({
-        compiledQuery: CompiledQuery.raw('select 1'),
-        onDone: deferred,
-        tedious: this.#tedious,
-      })
-
-      this.#connection.execSql(request.request)
-
-      await deferred.promise
+      await this.#execute(CompiledQuery.raw('select 1'))
 
       return true
     } catch {
