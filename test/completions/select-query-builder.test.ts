@@ -1153,4 +1153,40 @@ describe('SelectQueryBuilder', () => {
       ],
     })
   })
+
+  it('should complete the value in `where`', () => {
+    attest(() =>
+      db
+        .$extendTables<{ car: { id: number; color: 'blue' | 'red' } }>()
+        .selectFrom('car')
+        // @ts-expect-error
+        .where('color', '<>', ''),
+    ).completions({
+      '': ['blue', 'red'],
+    })
+  })
+
+  it('should complete the value in `having`', () => {
+    attest(() =>
+      db
+        .$extendTables<{ car: { id: number; color: 'blue' | 'red' } }>()
+        .selectFrom('car')
+        // @ts-expect-error
+        .having('color', '<>', ''),
+    ).completions({
+      '': ['blue', 'red'],
+    })
+  })
+
+  it('should complete the value in `on` in `innerJoin` callbacks', () => {
+    attest(() =>
+      db
+        .$extendTables<{ car: { id: number; color: 'blue' | 'red' } }>()
+        .selectFrom('person')
+        // @ts-expect-error
+        .innerJoin('car', (join) => join.on('color', '<>', '')),
+    ).completions({
+      '': ['blue', 'red'],
+    })
+  })
 })

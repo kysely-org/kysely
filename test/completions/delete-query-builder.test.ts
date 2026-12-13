@@ -627,4 +627,16 @@ describe('DeleteQueryBuilder', () => {
       '': ['first_name', 'id', 'person.first_name', 'person.id'],
     })
   })
+
+  it('should complete the value in `where`', () => {
+    attest(() =>
+      db
+        .$extendTables<{ car: { id: number; color: 'blue' | 'red' } }>()
+        .deleteFrom('car')
+        // @ts-expect-error
+        .where('color', '<>', ''),
+    ).completions({
+      '': ['blue', 'red'],
+    })
+  })
 })

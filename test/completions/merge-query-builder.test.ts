@@ -495,4 +495,57 @@ describe('MergeQueryBuilder', () => {
       ],
     })
   })
+
+  it('should complete the value in `whenMatchedAnd`', () => {
+    attest(() =>
+      db
+        .$extendTables<{ car: { id: number; color: 'blue' | 'red' } }>()
+        .mergeInto('car')
+        .using('pet', 'pet.id', 'car.id')
+        // @ts-expect-error
+        .whenMatchedAnd('color', '<>', ''),
+    ).completions({
+      '': ['blue', 'red'],
+    })
+  })
+
+  it('should complete the value in `whenNotMatchedAnd`', () => {
+    attest(() =>
+      db
+        .$extendTables<{ car: { id: number; color: 'blue' | 'red' } }>()
+        .mergeInto('person')
+        .using('car', 'car.id', 'person.id')
+        // @ts-expect-error
+        .whenNotMatchedAnd('color', '<>', ''),
+    ).completions({
+      '': ['blue', 'red'],
+    })
+  })
+
+  it('should complete the value in `whenNotMatchedBySourceAnd`', () => {
+    attest(() =>
+      db
+        .$extendTables<{ car: { id: number; color: 'blue' | 'red' } }>()
+        .mergeInto('car')
+        .using('pet', 'pet.id', 'car.id')
+        // @ts-expect-error
+        .whenNotMatchedBySourceAnd('color', '<>', ''),
+    ).completions({
+      '': ['blue', 'red'],
+    })
+  })
+
+  it('should complete the value in `thenUpdateSet`', () => {
+    attest(() =>
+      db
+        .$extendTables<{ car: { id: number; color: 'blue' | 'red' } }>()
+        .mergeInto('car')
+        .using('pet', 'pet.id', 'car.id')
+        .whenMatched()
+        // @ts-expect-error
+        .thenUpdateSet('color', ''),
+    ).completions({
+      '': ['blue', 'red'],
+    })
+  })
 })
