@@ -511,6 +511,32 @@ for (const dialect of DIALECTS) {
         }
       })
 
+      it('should not begin a transaction when the session isolation level is unknown', async () => {
+        const { execSql } = Connection.prototype
+
+        sandbox.stub(Connection.prototype, 'execSql').callsFake(function (
+          this: Connection,
+          request,
+        ) {
+          if (
+            request.sqlTextOrProcedure?.includes('transaction_isolation_level')
+          ) {
+            request.sqlTextOrProcedure = 'select 0 as level'
+          }
+
+          return execSql.call(this, request)
+        })
+
+        await expect(
+          ctx.db
+            .transaction()
+            .setIsolationLevel('serializable')
+            .execute(async () => {}),
+        ).to.be.rejectedWith('Unknown isolation level: 0')
+
+        expect(tediousBeginTransactionSpy.notCalled).to.be.true
+      })
+
       it('should close a connection when restoring its isolation level fails', async () => {
         const { execSqlBatch } = Connection.prototype
 

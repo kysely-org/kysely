@@ -160,6 +160,15 @@ class MssqlConnection implements DatabaseConnection {
       ),
     )
 
+    const [sessionIsolationLevelName] =
+      Object.entries(this.#isolationLevels).find(
+        ([, level]) => level === sessionIsolationLevel,
+      ) ?? []
+
+    if (!sessionIsolationLevelName) {
+      throw new Error(`Unknown isolation level: ${sessionIsolationLevel}`)
+    }
+
     await new Promise((resolve, reject) =>
       this.#connection.beginTransaction(
         (error) => {
@@ -175,12 +184,7 @@ class MssqlConnection implements DatabaseConnection {
       tediousIsolationLevel !== this.#tedious.ISOLATION_LEVEL.NO_CHANGE &&
       tediousIsolationLevel !== sessionIsolationLevel
     ) {
-      const [isolationLevelToRestore] =
-        Object.entries(this.#isolationLevels).find(
-          ([, level]) => level === sessionIsolationLevel,
-        ) ?? []
-
-      this.#isolationLevelToRestore = isolationLevelToRestore
+      this.#isolationLevelToRestore = sessionIsolationLevelName
     }
   }
 
