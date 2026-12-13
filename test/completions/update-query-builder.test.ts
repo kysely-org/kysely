@@ -665,4 +665,28 @@ describe('UpdateQueryBuilder', () => {
       '': ['first_name', 'id', 'person.first_name', 'person.id'],
     })
   })
+
+  it('should complete the value in `set`', () => {
+    attest(() =>
+      db
+        .$extendTables<{ car: { id: number; color: 'blue' | 'red' } }>()
+        .updateTable('car')
+        // @ts-expect-error
+        .set('color', ''),
+    ).completions({
+      '': ['blue', 'red'],
+    })
+  })
+
+  it('should complete the value in `where`', () => {
+    attest(() =>
+      db
+        .$extendTables<{ car: { id: number; color: 'blue' | 'red' } }>()
+        .updateTable('car')
+        // @ts-expect-error
+        .where('color', '<>', ''),
+    ).completions({
+      '': ['blue', 'red'],
+    })
+  })
 })

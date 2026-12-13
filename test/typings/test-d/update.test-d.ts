@@ -290,3 +290,32 @@ async function testUpdateJoinSubqueryWithReferences(db: Kysely<Database>) {
 
   expectType<{ first_name: string; name: string | null }>(r2)
 }
+
+async function testUpdateValueTypes(db: Kysely<Database>) {
+  db.updateTable('person').set('age', 31).where('gender', '=', 'female')
+
+  // Invalid type for column in `set`
+  expectError(db.updateTable('person').set('age', '31'))
+
+  // Invalid type for column in `set`
+  expectError(db.updateTable('person').set('gender', 'not_a_gender'))
+
+  // Invalid type for column in `where`
+  expectError(db.updateTable('person').set('age', 31).where('age', '=', '30'))
+
+  // Invalid type for column in `where`
+  expectError(
+    db
+      .updateTable('person')
+      .set('age', 31)
+      .where('gender', 'in', ['female', 'not_a_gender']),
+  )
+
+  // Invalid type for column in a `where` callback
+  expectError(
+    db
+      .updateTable('person')
+      .set('age', 31)
+      .where((eb) => eb('age', '>', '30')),
+  )
+}

@@ -291,10 +291,12 @@ export type {
   CallbackSelection,
 } from './parser/select-parser.js'
 export type {
+  LooseReferenceExpression,
   ReferenceExpression,
   ReferenceExpressionOrList,
   SimpleReferenceExpression,
   StringReference,
+  ValidReferenceExpression,
   ExtractTypeFromStringReference,
   ExtractTypeFromReferenceExpression,
 } from './parser/reference-parser.js'

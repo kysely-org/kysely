@@ -12,7 +12,11 @@ import {
   parseReferentialBinaryOperation,
 } from '../parser/binary-operation-parser.js'
 import type { ExpressionOrFactory } from '../parser/expression-parser.js'
-import type { ReferenceExpression } from '../parser/reference-parser.js'
+import type {
+  ReferenceExpression,
+  LooseReferenceExpression,
+  ValidReferenceExpression,
+} from '../parser/reference-parser.js'
 import {
   type UpdateObjectExpression,
   parseUpdateObjectExpression,
@@ -105,10 +109,10 @@ export class OnConflictBuilder<
   }
 
   where<
-    RE extends ReferenceExpression<DB, TB>,
+    RE extends LooseReferenceExpression<DB, TB>,
     VE extends OperandValueExpressionOrList<DB, TB, RE>,
   >(
-    lhs: RE,
+    lhs: ValidReferenceExpression<DB, TB, RE>,
     op: ComparisonOperatorExpression,
     rhs: VE,
   ): OnConflictBuilder<DB, TB>
@@ -404,10 +408,10 @@ export class OnConflictUpdateBuilder<DB, TB extends keyof DB>
    * See {@link WhereInterface.where} for more info.
    */
   where<
-    RE extends ReferenceExpression<DB, TB>,
+    RE extends LooseReferenceExpression<DB, TB>,
     VE extends OperandValueExpressionOrList<DB, TB, RE>,
   >(
-    lhs: RE,
+    lhs: ValidReferenceExpression<DB, TB, RE>,
     op: ComparisonOperatorExpression,
     rhs: VE,
   ): OnConflictUpdateBuilder<DB, TB>
@@ -480,10 +484,10 @@ export class OnConflictDoSelectBuilder<DB, TB extends keyof DB>
   }
 
   where<
-    RE extends ReferenceExpression<DB, TB>,
+    RE extends LooseReferenceExpression<DB, TB>,
     VE extends OperandValueExpressionOrList<DB, TB, RE>,
   >(
-    lhs: RE,
+    lhs: ValidReferenceExpression<DB, TB, RE>,
     op: ComparisonOperatorExpression,
     rhs: VE,
   ): OnConflictDoSelectBuilder<DB, TB>

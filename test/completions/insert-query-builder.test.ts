@@ -317,4 +317,30 @@ describe('InsertQueryBuilder', () => {
       ],
     })
   })
+
+  it('should complete the value in `onConflict` `where`', () => {
+    attest(() =>
+      db
+        .$extendTables<{ car: { id: number; color: 'blue' | 'red' } }>()
+        .insertInto('car')
+        // @ts-expect-error
+        .onConflict((oc) => oc.column('id').where('color', '<>', '')),
+    ).completions({
+      '': ['blue', 'red'],
+    })
+  })
+
+  it('should complete the value in `onConflict` `doUpdateSet` `where`', () => {
+    attest(() =>
+      db
+        .$extendTables<{ car: { id: number; color: 'blue' | 'red' } }>()
+        .insertInto('car')
+        .onConflict((oc) =>
+          // @ts-expect-error
+          oc.column('id').doUpdateSet({}).where('car.color', '<>', ''),
+        ),
+    ).completions({
+      '': ['blue', 'red'],
+    })
+  })
 })

@@ -638,3 +638,38 @@ async function testSelectionsBeforeOuterJoins(db: Kysely<Database>) {
 
   expectType<{ first_name: string | null; name: string | null }>(r2)
 }
+
+async function testJoinOnValueTypes(db: Kysely<Database>) {
+  db.selectFrom('person').innerJoin('pet', (join) =>
+    join.onRef('pet.owner_id', '=', 'person.id').on('pet.species', '=', 'cat'),
+  )
+
+  // Invalid type for column
+  expectError(
+    db
+      .selectFrom('person')
+      .innerJoin('pet', (join) =>
+        join
+          .onRef('pet.owner_id', '=', 'person.id')
+          .on('pet.species', '=', 'not_a_species'),
+      ),
+  )
+
+  // Invalid type for column of the table selected from
+  expectError(
+    db
+      .selectFrom('person')
+      .leftJoin('pet', (join) =>
+        join.onRef('pet.owner_id', '=', 'person.id').on('person.age', '=', '1'),
+      ),
+  )
+
+  // Invalid type for column in a callback
+  expectError(
+    db
+      .selectFrom('person')
+      .innerJoin('pet', (join) =>
+        join.on((eb) => eb('pet.owner_id', '=', 'person.id')),
+      ),
+  )
+}
