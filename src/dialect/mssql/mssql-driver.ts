@@ -33,7 +33,6 @@ import { Deferred } from '../../util/deferred.js'
 
 const PRIVATE_RESET_METHOD: unique symbol = Symbol()
 const PRIVATE_DESTROY_METHOD: unique symbol = Symbol()
-const PRIVATE_HAS_DEFAULT_ISOLATION_LEVEL_METHOD: unique symbol = Symbol()
 const PRIVATE_VALIDATE_METHOD: unique symbol = Symbol()
 
 export class MssqlDriver implements Driver {
@@ -114,9 +113,7 @@ export class MssqlDriver implements Driver {
   }
 
   async releaseConnection(connection: MssqlConnection): Promise<void> {
-    if (!connection[PRIVATE_HAS_DEFAULT_ISOLATION_LEVEL_METHOD]()) {
-      await connection[PRIVATE_DESTROY_METHOD]()
-    } else if (this.#config.resetConnectionsOnRelease) {
+    if (this.#config.resetConnectionsOnRelease) {
       await connection[PRIVATE_RESET_METHOD]()
     }
 
@@ -198,14 +195,16 @@ class MssqlConnection implements DatabaseConnection {
   }
 
   async commitTransaction(): Promise<void> {
-    await new Promise((resolve, reject) =>
-      this.#connection.commitTransaction((error) => {
-        if (error) reject(error)
-        else resolve(undefined)
-      }),
-    )
-
-    await this.#restoreDefaultIsolationLevel()
+    try {
+      await new Promise((resolve, reject) =>
+        this.#connection.commitTransaction((error) => {
+          if (error) reject(error)
+          else resolve(undefined)
+        }),
+      )
+    } finally {
+      await this.#restoreDefaultIsolationLevel()
+    }
   }
 
   async connect(): Promise<this> {
@@ -263,15 +262,17 @@ class MssqlConnection implements DatabaseConnection {
   }
 
   async rollbackTransaction(savepointName?: string): Promise<void> {
-    await new Promise((resolve, reject) =>
-      this.#connection.rollbackTransaction((error) => {
-        if (error) reject(error)
-        else resolve(undefined)
-      }, savepointName),
-    )
-
-    if (!savepointName) {
-      await this.#restoreDefaultIsolationLevel()
+    try {
+      await new Promise((resolve, reject) =>
+        this.#connection.rollbackTransaction((error) => {
+          if (error) reject(error)
+          else resolve(undefined)
+        }, savepointName),
+      )
+    } finally {
+      if (!savepointName) {
+        await this.#restoreDefaultIsolationLevel()
+      }
     }
   }
 
@@ -373,10 +374,6 @@ class MssqlConnection implements DatabaseConnection {
     }
   }
 
-  [PRIVATE_HAS_DEFAULT_ISOLATION_LEVEL_METHOD](): boolean {
-    return this.#isolationLevel === this.#defaultIsolationLevel
-  }
-
   [PRIVATE_DESTROY_METHOD](): Promise<void> {
     if ('closed' in this.#connection && this.#connection.closed) {
       return Promise.resolve()
@@ -404,11 +401,7 @@ class MssqlConnection implements DatabaseConnection {
   }
 
   async [PRIVATE_VALIDATE_METHOD](query: boolean): Promise<boolean> {
-    if (
-      this.#hasSocketError ||
-      this.#isConnectionClosed() ||
-      !this[PRIVATE_HAS_DEFAULT_ISOLATION_LEVEL_METHOD]()
-    ) {
+    if (this.#hasSocketError || this.#isConnectionClosed()) {
       return false
     }
 

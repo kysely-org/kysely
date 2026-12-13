@@ -1044,6 +1044,35 @@ for (const dialect of DIALECTS) {
         })
       })
 
+      it('should restore the default isolation level after a failed rollback', async () => {
+        const error = new Error('rollback failed')
+
+        tediousRollbackTransactionSpy.restore()
+
+        const { rollbackTransaction } = Connection.prototype
+
+        sandbox
+          .stub(Connection.prototype, 'rollbackTransaction')
+          .callsFake(function (this: Connection, callback, name) {
+            return rollbackTransaction.call(this, () => callback(error), name)
+          })
+
+        await ctx.db.connection().execute(async (conn) => {
+          const trx = await conn
+            .startTransaction()
+            .setIsolationLevel('serializable')
+            .execute()
+
+          await insertSomething(trx)
+
+          await expect(trx.rollback().execute()).to.be.rejectedWith(error)
+
+          expect(await getIsolationLevel(conn)).to.equal(
+            ISOLATION_LEVEL.READ_COMMITTED,
+          )
+        })
+      })
+
       it('should keep the isolation level after a rollback to a savepoint', async () => {
         const trx = await ctx.db
           .startTransaction()
