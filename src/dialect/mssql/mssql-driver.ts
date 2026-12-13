@@ -323,7 +323,7 @@ class MssqlConnection implements DatabaseConnection {
 
   async #execute(
     compiledQuery: CompiledQuery,
-    method: 'execSql' | 'execSqlBatch' = 'execSql',
+    executeMethod: 'execSql' | 'execSqlBatch' = 'execSql',
   ): Promise<OnDone<any>> {
     try {
       const deferred = new Deferred<OnDone<any>>()
@@ -334,7 +334,7 @@ class MssqlConnection implements DatabaseConnection {
         tedious: this.#tedious,
       })
 
-      this.#connection[method](this.#inflightRequest.request)
+      this.#connection[executeMethod](this.#inflightRequest.request)
 
       return await deferred.promise
     } finally {
