@@ -127,9 +127,8 @@ export class MssqlDriver implements Driver {
 
 class MssqlConnection implements DatabaseConnection {
   readonly #connection: TediousConnection
-  readonly #defaultIsolationLevel: number
   #hasSocketError: boolean
-  #isolationLevel: number
+  #isolationLevelToRestore: string | undefined
   readonly #isolationLevels: Record<IsolationLevel, number>
   readonly #tedious: Tedious
   #inflightRequest: MssqlRequest<any> | undefined
@@ -140,15 +139,7 @@ class MssqlConnection implements DatabaseConnection {
     isolationLevels: Record<IsolationLevel, number>,
   ) {
     this.#connection = connection
-    const connectionIsolationLevel =
-      connection.config?.options?.connectionIsolationLevel
-    this.#defaultIsolationLevel =
-      connectionIsolationLevel == null ||
-      connectionIsolationLevel === tedious.ISOLATION_LEVEL.NO_CHANGE
-        ? tedious.ISOLATION_LEVEL.READ_COMMITTED
-        : connectionIsolationLevel
     this.#hasSocketError = false
-    this.#isolationLevel = this.#defaultIsolationLevel
     this.#isolationLevels = isolationLevels
     this.#tedious = tedious
   }
@@ -161,6 +152,14 @@ class MssqlConnection implements DatabaseConnection {
       : (this.#connection.config?.options?.isolationLevel ??
         this.#tedious.ISOLATION_LEVEL.READ_COMMITTED)
 
+    const {
+      rows: [{ level: sessionIsolationLevel }],
+    } = await this.#execute(
+      CompiledQuery.raw(
+        'select transaction_isolation_level as level from sys.dm_exec_sessions where session_id = @@spid',
+      ),
+    )
+
     await new Promise((resolve, reject) =>
       this.#connection.beginTransaction(
         (error) => {
@@ -172,8 +171,16 @@ class MssqlConnection implements DatabaseConnection {
       ),
     )
 
-    if (tediousIsolationLevel !== this.#tedious.ISOLATION_LEVEL.NO_CHANGE) {
-      this.#isolationLevel = tediousIsolationLevel
+    if (
+      tediousIsolationLevel !== this.#tedious.ISOLATION_LEVEL.NO_CHANGE &&
+      tediousIsolationLevel !== sessionIsolationLevel
+    ) {
+      const [isolationLevelToRestore] =
+        Object.entries(this.#isolationLevels).find(
+          ([, level]) => level === sessionIsolationLevel,
+        ) ?? []
+
+      this.#isolationLevelToRestore = isolationLevelToRestore
     }
   }
 
@@ -203,7 +210,7 @@ class MssqlConnection implements DatabaseConnection {
         }),
       )
     } finally {
-      await this.#restoreDefaultIsolationLevel()
+      await this.#restoreIsolationLevel()
     }
   }
 
@@ -271,7 +278,7 @@ class MssqlConnection implements DatabaseConnection {
       )
     } finally {
       if (!savepointName) {
-        await this.#restoreDefaultIsolationLevel()
+        await this.#restoreIsolationLevel()
       }
     }
   }
@@ -348,27 +355,20 @@ class MssqlConnection implements DatabaseConnection {
     return tediousIsolationLevel
   }
 
-  async #restoreDefaultIsolationLevel(): Promise<void> {
-    if (this.#isolationLevel === this.#defaultIsolationLevel) {
-      return
-    }
-
-    const [isolationLevel] =
-      Object.entries(this.#isolationLevels).find(
-        ([, level]) => level === this.#defaultIsolationLevel,
-      ) ?? []
+  async #restoreIsolationLevel(): Promise<void> {
+    const isolationLevel = this.#isolationLevelToRestore
 
     if (!isolationLevel) {
       return
     }
+
+    this.#isolationLevelToRestore = undefined
 
     try {
       await this.#execute(
         CompiledQuery.raw(`set transaction isolation level ${isolationLevel}`),
         'execSqlBatch',
       )
-
-      this.#isolationLevel = this.#defaultIsolationLevel
     } catch {
       await this[PRIVATE_DESTROY_METHOD]()
     }
@@ -396,8 +396,6 @@ class MssqlConnection implements DatabaseConnection {
         resolve()
       })
     })
-
-    this.#isolationLevel = this.#defaultIsolationLevel
   }
 
   async [PRIVATE_VALIDATE_METHOD](query: boolean): Promise<boolean> {

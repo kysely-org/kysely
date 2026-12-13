@@ -491,7 +491,7 @@ for (const dialect of DIALECTS) {
         })
       })
 
-      it('should restore the configured connection isolation level before releasing a connection', async () => {
+      it('should restore the isolation level the connection had before the transaction', async () => {
         const db = createSingleConnectionDb({
           connectionIsolationLevel: ISOLATION_LEVEL.SERIALIZABLE,
         })

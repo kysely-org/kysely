@@ -97,7 +97,6 @@ export interface TediousConnection {
   ): void
   config?: {
     options?: {
-      connectionIsolationLevel?: number | null | undefined
       isolationLevel?: number | undefined
     }
   }
