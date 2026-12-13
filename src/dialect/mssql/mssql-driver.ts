@@ -174,13 +174,12 @@ class MssqlConnection implements DatabaseConnection {
       ),
     )
 
-    if (
+    this.#isolationLevelToRestore =
       tediousIsolationLevel !== this.#tedious.ISOLATION_LEVEL.NO_CHANGE &&
       tediousIsolationLevel !==
         this.#isolationLevels.byName[sessionIsolationLevel]
-    ) {
-      this.#isolationLevelToRestore = sessionIsolationLevel
-    }
+        ? sessionIsolationLevel
+        : undefined
   }
 
   async cancelQuery(): Promise<void> {
