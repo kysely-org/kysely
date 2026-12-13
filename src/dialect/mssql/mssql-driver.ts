@@ -33,6 +33,7 @@ import { Deferred } from '../../util/deferred.js'
 
 const PRIVATE_RESET_METHOD: unique symbol = Symbol()
 const PRIVATE_DESTROY_METHOD: unique symbol = Symbol()
+const PRIVATE_HAS_DEFAULT_ISOLATION_LEVEL_METHOD: unique symbol = Symbol()
 const PRIVATE_VALIDATE_METHOD: unique symbol = Symbol()
 
 export class MssqlDriver implements Driver {
@@ -56,10 +57,8 @@ export class MssqlDriver implements Driver {
       },
       // @ts-ignore `tarn` accepts a function that returns a promise here, but
       // the types are not aligned and it type errors.
-      validate:
-        validateConnections === false
-          ? undefined
-          : (connection) => connection[PRIVATE_VALIDATE_METHOD](),
+      validate: (connection) =>
+        connection[PRIVATE_VALIDATE_METHOD](validateConnections !== false),
     })
   }
 
@@ -101,7 +100,9 @@ export class MssqlDriver implements Driver {
   }
 
   async releaseConnection(connection: MssqlConnection): Promise<void> {
-    if (this.#config.resetConnectionsOnRelease) {
+    if (!connection[PRIVATE_HAS_DEFAULT_ISOLATION_LEVEL_METHOD]()) {
+      await connection[PRIVATE_DESTROY_METHOD]()
+    } else if (this.#config.resetConnectionsOnRelease) {
       await connection[PRIVATE_RESET_METHOD]()
     }
 
@@ -115,18 +116,33 @@ export class MssqlDriver implements Driver {
 
 class MssqlConnection implements DatabaseConnection {
   readonly #connection: TediousConnection
+  readonly #defaultIsolationLevel: number
   #hasSocketError: boolean
+  #isolationLevel: number
   readonly #tedious: Tedious
   #inflightRequest: MssqlRequest<any> | undefined
 
   constructor(connection: TediousConnection, tedious: Tedious) {
     this.#connection = connection
+    const connectionIsolationLevel =
+      connection.config?.options?.connectionIsolationLevel
+    this.#defaultIsolationLevel =
+      connectionIsolationLevel == null ||
+      connectionIsolationLevel === tedious.ISOLATION_LEVEL.NO_CHANGE
+        ? tedious.ISOLATION_LEVEL.READ_COMMITTED
+        : connectionIsolationLevel
     this.#hasSocketError = false
+    this.#isolationLevel = this.#defaultIsolationLevel
     this.#tedious = tedious
   }
 
   async beginTransaction(settings: TransactionSettings): Promise<void> {
     const { isolationLevel } = settings
+
+    const tediousIsolationLevel = isolationLevel
+      ? this.#getTediousIsolationLevel(isolationLevel)
+      : (this.#connection.config?.options?.isolationLevel ??
+        this.#tedious.ISOLATION_LEVEL.READ_COMMITTED)
 
     await new Promise((resolve, reject) =>
       this.#connection.beginTransaction(
@@ -135,11 +151,13 @@ class MssqlConnection implements DatabaseConnection {
           else resolve(undefined)
         },
         isolationLevel ? randomString(8) : undefined,
-        isolationLevel
-          ? this.#getTediousIsolationLevel(isolationLevel)
-          : undefined,
+        isolationLevel ? tediousIsolationLevel : undefined,
       ),
     )
+
+    if (tediousIsolationLevel !== this.#tedious.ISOLATION_LEVEL.NO_CHANGE) {
+      this.#isolationLevel = tediousIsolationLevel
+    }
   }
 
   async cancelQuery(): Promise<void> {
@@ -166,6 +184,8 @@ class MssqlConnection implements DatabaseConnection {
         else resolve(undefined)
       }),
     )
+
+    await this.#restoreDefaultIsolationLevel()
   }
 
   async connect(): Promise<this> {
@@ -241,6 +261,10 @@ class MssqlConnection implements DatabaseConnection {
         else resolve(undefined)
       }, savepointName),
     )
+
+    if (!savepointName) {
+      await this.#restoreDefaultIsolationLevel()
+    }
   }
 
   async savepoint(savepointName: string): Promise<void> {
@@ -284,27 +308,63 @@ class MssqlConnection implements DatabaseConnection {
     }
   }
 
-  #getTediousIsolationLevel(isolationLevel: IsolationLevel) {
+  #getIsolationLevelMapper(): Record<IsolationLevel, number> {
     const { ISOLATION_LEVEL } = this.#tedious
 
-    const mapper: Record<
-      IsolationLevel,
-      (typeof ISOLATION_LEVEL)[keyof typeof ISOLATION_LEVEL]
-    > = {
+    return {
       'read committed': ISOLATION_LEVEL.READ_COMMITTED,
       'read uncommitted': ISOLATION_LEVEL.READ_UNCOMMITTED,
       'repeatable read': ISOLATION_LEVEL.REPEATABLE_READ,
       serializable: ISOLATION_LEVEL.SERIALIZABLE,
       snapshot: ISOLATION_LEVEL.SNAPSHOT,
     }
+  }
 
-    const tediousIsolationLevel = mapper[isolationLevel]
+  #getTediousIsolationLevel(isolationLevel: IsolationLevel) {
+    const tediousIsolationLevel =
+      this.#getIsolationLevelMapper()[isolationLevel]
 
     if (tediousIsolationLevel === undefined) {
       throw new Error(`Unknown isolation level: ${isolationLevel}`)
     }
 
     return tediousIsolationLevel
+  }
+
+  async #restoreDefaultIsolationLevel(): Promise<void> {
+    if (this.#isolationLevel === this.#defaultIsolationLevel) {
+      return
+    }
+
+    const isolationLevel = Object.entries(this.#getIsolationLevelMapper()).find(
+      ([, level]) => level === this.#defaultIsolationLevel,
+    )?.[0]
+
+    if (!isolationLevel) {
+      return
+    }
+
+    try {
+      const deferred = new Deferred<OnDone<unknown>>()
+
+      const request = new MssqlRequest<unknown>({
+        compiledQuery: CompiledQuery.raw(
+          `set transaction isolation level ${isolationLevel}`,
+        ),
+        onDone: deferred,
+        tedious: this.#tedious,
+      })
+
+      this.#connection.execSqlBatch(request.request)
+
+      await deferred.promise
+
+      this.#isolationLevel = this.#defaultIsolationLevel
+    } catch {}
+  }
+
+  [PRIVATE_HAS_DEFAULT_ISOLATION_LEVEL_METHOD](): boolean {
+    return this.#isolationLevel === this.#defaultIsolationLevel
   }
 
   [PRIVATE_DESTROY_METHOD](): Promise<void> {
@@ -329,11 +389,21 @@ class MssqlConnection implements DatabaseConnection {
         resolve()
       })
     })
+
+    this.#isolationLevel = this.#defaultIsolationLevel
   }
 
-  async [PRIVATE_VALIDATE_METHOD](): Promise<boolean> {
-    if (this.#hasSocketError || this.#isConnectionClosed()) {
+  async [PRIVATE_VALIDATE_METHOD](query: boolean): Promise<boolean> {
+    if (
+      this.#hasSocketError ||
+      this.#isConnectionClosed() ||
+      !this[PRIVATE_HAS_DEFAULT_ISOLATION_LEVEL_METHOD]()
+    ) {
       return false
+    }
+
+    if (!query) {
+      return true
     }
 
     try {
