@@ -60,11 +60,7 @@ export type LooseReferenceExpression<DB, TB extends keyof DB> =
 // keeps column name completions. `StringReference` does too, but creates an
 // intersection for every column when `RE` is not a string.
 /**
- * Accepts `RE` when it references a column in `TB`, or is an expression, expression
- * factory or dynamic reference, and rejects it otherwise.
- *
- * Use it as the type of an argument whose type parameter is constrained with
- * {@link LooseReferenceExpression}.
+ * Validates `RE`, a type parameter constrained with {@link LooseReferenceExpression}.
  */
 export type ValidReferenceExpression<DB, TB extends keyof DB, RE> = RE &
   (RE extends string
