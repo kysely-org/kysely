@@ -23,12 +23,12 @@ bench.baseline(() => {
 
 bench('eb(column, op, value)', () =>
   eb('col_1d726898491fbca9a8dac855d2be1be8', '=', 123),
-).types([849, 'instantiations'])
+).types([848, 'instantiations'])
 
 bench('eb(~column, op, value)', () =>
   // @ts-expect-error
   eb('col_1d726898491fbca9a8dac855d2be1be8_', '=', 123),
-).types([839, 'instantiations'])
+).types([838, 'instantiations'])
 
 bench('eb(column, op, value).or(column, op, value)', () =>
   eb('col_1d726898491fbca9a8dac855d2be1be8', '=', 123).or(
@@ -36,11 +36,11 @@ bench('eb(column, op, value).or(column, op, value)', () =>
     '=',
     456,
   ),
-).types([1206, 'instantiations'])
+).types([1205, 'instantiations'])
 
 bench('eb.between(column, value, value)', () =>
   eb.between('col_1d726898491fbca9a8dac855d2be1be8', 123, 456),
-).types([838, 'instantiations'])
+).types([837, 'instantiations'])
 
 bench('eb.case().when(column, op, value)', () =>
   eb
@@ -48,24 +48,24 @@ bench('eb.case().when(column, op, value)', () =>
     .when('col_1d726898491fbca9a8dac855d2be1be8', '=', 123)
     .then('foo')
     .end(),
-).types([899, 'instantiations'])
+).types([898, 'instantiations'])
 
 bench('eb.fn.countAll().filterWhere(column, op, value)', () =>
   eb.fn
     .countAll()
     .filterWhere('col_1d726898491fbca9a8dac855d2be1be8', '=', 123),
-).types([821, 'instantiations'])
+).types([833, 'instantiations'])
 
 bench('kysely..innerJoin(table, join => join.on(column, op, value))', () =>
   query.innerJoin('table_000a8a0cb7f265a624c851d3e7f8b946', (join) =>
     join.on('my_table.col_1d726898491fbca9a8dac855d2be1be8', '=', 123),
   ),
-).types([2190, 'instantiations'])
+).types([2249, 'instantiations'])
 
 bench('kysely..updateTable(table).set(column, value)', () =>
   update.set('col_1d726898491fbca9a8dac855d2be1be8', 123),
-).types([710, 'instantiations'])
+).types([722, 'instantiations'])
 
 bench('kysely..updateTable(table).where(column, op, value)', () =>
   update.where('col_1d726898491fbca9a8dac855d2be1be8', '=', 123),
-).types([808, 'instantiations'])
+).types([820, 'instantiations'])

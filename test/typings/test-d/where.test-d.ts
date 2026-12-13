@@ -1,4 +1,12 @@
-import { type Expression, type Kysely, type SqlBool, sql } from '../index.js'
+import {
+  type Expression,
+  type ExpressionBuilder,
+  type Kysely,
+  type RawBuilder,
+  type SqlBool,
+  type StringReference,
+  sql,
+} from '../index.js'
 import type { Database } from '../shared.js'
 import { expectError } from 'tsd'
 
@@ -173,4 +181,25 @@ function testWhere(db: Kysely<Database>) {
       .selectAll()
       .where((eb) => eb.selectFrom('pet').select('name')),
   )
+}
+
+function testWhereWithColumnOrExpression(
+  db: Kysely<Database>,
+  reference: 'first_name' | RawBuilder<number>,
+  value: string | number,
+) {
+  db.selectFrom('person').where(reference, '=', value)
+
+  db.selectFrom('person').where((eb) => eb(reference, '=', value))
+
+  // Invalid type for both
+  expectError(db.selectFrom('person').where(reference, '=', new Date()))
+}
+
+function testGenericReferences<DB, TB extends keyof DB>(
+  eb: ExpressionBuilder<DB, TB>,
+  left: StringReference<DB, TB>,
+  right: StringReference<DB, TB>,
+) {
+  eb(left, '-', eb.ref(right))
 }

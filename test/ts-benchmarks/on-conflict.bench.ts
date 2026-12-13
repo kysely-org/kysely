@@ -56,7 +56,7 @@ bench(
           .where('excluded.col_4d742b2f247bec99b41a60acbebc149a', '>', 1),
       )
   },
-).types([1498, 'instantiations'])
+).types([1505, 'instantiations'])
 
 bench('kyselyAny.insertInto(table).onConflict(doUpdateSet(:excluded))', () => {
   return kyselyAny.insertInto('my_table').onConflict((oc) =>

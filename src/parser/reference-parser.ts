@@ -51,8 +51,10 @@ export type ReferenceExpression<DB, TB extends keyof DB> =
 export type LooseReferenceExpression<DB, TB extends keyof DB> =
   string | DynamicReferenceBuilder<any> | ExpressionOrFactory<DB, TB, any>
 
-export type ValidReferenceExpression<DB, TB extends keyof DB, RE> =
-  ReferenceExpression<DB, TB> | (RE extends string ? never : RE)
+export type ValidReferenceExpression<DB, TB extends keyof DB, RE> = RE &
+  (RE extends string
+    ? ReferenceExpression<DB, TB>
+    : StringReference<DB, TB> | object)
 
 export type ReferenceExpressionOrList<DB, TB extends keyof DB> =
   ReferenceExpression<DB, TB> | ReadonlyArray<ReferenceExpression<DB, TB>>
