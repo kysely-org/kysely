@@ -51,10 +51,15 @@ export type ReferenceExpression<DB, TB extends keyof DB> =
 export type LooseReferenceExpression<DB, TB extends keyof DB> =
   string | DynamicReferenceBuilder<any> | ExpressionOrFactory<DB, TB, any>
 
+/**
+ * `{ length: number }` accepts generic strings and, unlike `unknown` or `{}`,
+ * keeps column name completions. `StringReference` does too, but creates an
+ * intersection for every column when `RE` is not a string.
+ */
 export type ValidReferenceExpression<DB, TB extends keyof DB, RE> = RE &
   (RE extends string
     ? ReferenceExpression<DB, TB>
-    : StringReference<DB, TB> | object)
+    : { length: number } | object)
 
 export type ReferenceExpressionOrList<DB, TB extends keyof DB> =
   ReferenceExpression<DB, TB> | ReadonlyArray<ReferenceExpression<DB, TB>>
