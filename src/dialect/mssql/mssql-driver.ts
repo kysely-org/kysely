@@ -297,7 +297,7 @@ class MssqlConnection implements DatabaseConnection {
   }
 
   async #execute<O>(
-    compiledQuery: CompiledQuery,
+    compiledQuery: CompiledQuery<O>,
     method: 'execSql' | 'execSqlBatch' = 'execSql',
   ): Promise<OnDone<O>> {
     try {
