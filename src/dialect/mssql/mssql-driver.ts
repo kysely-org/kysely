@@ -201,16 +201,14 @@ class MssqlConnection implements DatabaseConnection {
   }
 
   async commitTransaction(): Promise<void> {
-    try {
-      await new Promise((resolve, reject) =>
-        this.#connection.commitTransaction((error) => {
-          if (error) reject(error)
-          else resolve(undefined)
-        }),
-      )
-    } finally {
-      await this.#restoreIsolationLevel()
-    }
+    await new Promise((resolve, reject) =>
+      this.#connection.commitTransaction((error) => {
+        if (error) reject(error)
+        else resolve(undefined)
+      }),
+    )
+
+    await this.#restoreIsolationLevel()
   }
 
   async connect(): Promise<this> {
