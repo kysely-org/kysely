@@ -161,8 +161,7 @@ class MssqlConnection implements DatabaseConnection {
       : (this.#connection.config?.options?.isolationLevel ??
         this.#tedious.ISOLATION_LEVEL.READ_COMMITTED)
 
-    const [sessionIsolationLevelName, sessionIsolationLevel] =
-      await this.#getSessionIsolationLevel()
+    const sessionIsolationLevel = await this.#getSessionIsolationLevel()
 
     await new Promise((resolve, reject) =>
       this.#connection.beginTransaction(
@@ -177,9 +176,10 @@ class MssqlConnection implements DatabaseConnection {
 
     if (
       tediousIsolationLevel !== this.#tedious.ISOLATION_LEVEL.NO_CHANGE &&
-      tediousIsolationLevel !== sessionIsolationLevel
+      tediousIsolationLevel !==
+        this.#isolationLevels.byName[sessionIsolationLevel]
     ) {
-      this.#isolationLevelToRestore = sessionIsolationLevelName
+      this.#isolationLevelToRestore = sessionIsolationLevel
     }
   }
 
@@ -342,7 +342,7 @@ class MssqlConnection implements DatabaseConnection {
     }
   }
 
-  async #getSessionIsolationLevel(): Promise<[IsolationLevel, number]> {
+  async #getSessionIsolationLevel(): Promise<IsolationLevel> {
     const {
       rows: [{ level }],
     } = await this.#execute(
@@ -351,13 +351,13 @@ class MssqlConnection implements DatabaseConnection {
       ),
     )
 
-    const name = this.#isolationLevels.byLevel[level]
+    const isolationLevel = this.#isolationLevels.byLevel[level]
 
-    if (!name) {
+    if (!isolationLevel) {
       throw new Error(`Unknown isolation level: ${level}`)
     }
 
-    return [name, level]
+    return isolationLevel
   }
 
   #getTediousIsolationLevel(isolationLevel: IsolationLevel) {
