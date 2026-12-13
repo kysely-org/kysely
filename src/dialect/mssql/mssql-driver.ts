@@ -60,7 +60,7 @@ export class MssqlDriver implements Driver {
         Object.fromEntries(
           Object.entries(byName).map(([name, level]) => [level, name]),
         ),
-      ) as IsolationLevels['byLevel'],
+      ) as never,
     })
 
     this.#pool = new tarn.Pool({
