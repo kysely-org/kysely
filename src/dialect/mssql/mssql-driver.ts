@@ -231,7 +231,7 @@ class MssqlConnection implements DatabaseConnection {
 
   async executeQuery<O>(compiledQuery: CompiledQuery): Promise<QueryResult<O>> {
     try {
-      const { rowCount, rows } = await this.#execute<O>(compiledQuery)
+      const { rowCount, rows } = await this.#execute(compiledQuery)
 
       return {
         numAffectedRows: rowCount !== undefined ? BigInt(rowCount) : undefined,
@@ -296,14 +296,14 @@ class MssqlConnection implements DatabaseConnection {
     }
   }
 
-  async #execute<O>(
-    compiledQuery: CompiledQuery<O>,
+  async #execute(
+    compiledQuery: CompiledQuery,
     method: 'execSql' | 'execSqlBatch' = 'execSql',
-  ): Promise<OnDone<O>> {
+  ): Promise<OnDone<any>> {
     try {
-      const deferred = new Deferred<OnDone<O>>()
+      const deferred = new Deferred<OnDone<any>>()
 
-      this.#inflightRequest = new MssqlRequest<O>({
+      this.#inflightRequest = new MssqlRequest({
         compiledQuery,
         onDone: deferred,
         tedious: this.#tedious,
