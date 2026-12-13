@@ -54,6 +54,13 @@ export class MssqlDriver implements Driver {
       snapshot: ISOLATION_LEVEL.SNAPSHOT,
     })
 
+    const isolationLevelNames: ReadonlyMap<number, IsolationLevel> = new Map(
+      Object.entries(isolationLevels).map(([name, level]) => [
+        level,
+        name as IsolationLevel,
+      ]),
+    )
+
     this.#pool = new tarn.Pool({
       ...tarn.options,
       create: async () => {
@@ -63,6 +70,7 @@ export class MssqlDriver implements Driver {
           connection,
           tedious,
           isolationLevels,
+          isolationLevelNames,
         ).connect()
       },
       destroy: async (connection) => {
@@ -128,7 +136,8 @@ export class MssqlDriver implements Driver {
 class MssqlConnection implements DatabaseConnection {
   readonly #connection: TediousConnection
   #hasSocketError: boolean
-  #isolationLevelToRestore: string | undefined
+  #isolationLevelToRestore: IsolationLevel | undefined
+  readonly #isolationLevelNames: ReadonlyMap<number, IsolationLevel>
   readonly #isolationLevels: Record<IsolationLevel, number>
   readonly #tedious: Tedious
   #inflightRequest: MssqlRequest<any> | undefined
@@ -137,9 +146,11 @@ class MssqlConnection implements DatabaseConnection {
     connection: TediousConnection,
     tedious: Tedious,
     isolationLevels: Record<IsolationLevel, number>,
+    isolationLevelNames: ReadonlyMap<number, IsolationLevel>,
   ) {
     this.#connection = connection
     this.#hasSocketError = false
+    this.#isolationLevelNames = isolationLevelNames
     this.#isolationLevels = isolationLevels
     this.#tedious = tedious
   }
@@ -335,7 +346,7 @@ class MssqlConnection implements DatabaseConnection {
     }
   }
 
-  async #getSessionIsolationLevel(): Promise<[string, number]> {
+  async #getSessionIsolationLevel(): Promise<[IsolationLevel, number]> {
     const {
       rows: [{ level }],
     } = await this.#execute(
@@ -344,15 +355,13 @@ class MssqlConnection implements DatabaseConnection {
       ),
     )
 
-    const isolationLevel = Object.entries(this.#isolationLevels).find(
-      ([, value]) => value === level,
-    )
+    const name = this.#isolationLevelNames.get(level)
 
-    if (!isolationLevel) {
+    if (!name) {
       throw new Error(`Unknown isolation level: ${level}`)
     }
 
-    return isolationLevel
+    return [name, level]
   }
 
   #getTediousIsolationLevel(isolationLevel: IsolationLevel) {
