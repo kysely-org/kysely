@@ -655,7 +655,7 @@ async function testJoinOnValueTypes(db: Kysely<Database>) {
       ),
   )
 
-  // Invalid type for column of the joined table
+  // Invalid type for column of the table selected from
   expectError(
     db
       .selectFrom('person')
