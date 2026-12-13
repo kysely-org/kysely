@@ -56,12 +56,11 @@ export class MssqlDriver implements Driver {
 
     const isolationLevels: IsolationLevels = freeze({
       byName,
-      byLevel: new Map(
-        Object.entries(byName).map(([name, level]) => [
-          level,
-          name as IsolationLevel,
-        ]),
-      ),
+      byLevel: freeze(
+        Object.fromEntries(
+          Object.entries(byName).map(([name, level]) => [level, name]),
+        ),
+      ) as IsolationLevels['byLevel'],
     })
 
     this.#pool = new tarn.Pool({
@@ -354,7 +353,7 @@ class MssqlConnection implements DatabaseConnection {
       ),
     )
 
-    const name = this.#isolationLevels.byLevel.get(level)
+    const name = this.#isolationLevels.byLevel[level]
 
     if (!name) {
       throw new Error(`Unknown isolation level: ${level}`)
@@ -441,7 +440,7 @@ class MssqlConnection implements DatabaseConnection {
 
 interface IsolationLevels {
   byName: Readonly<Record<IsolationLevel, number>>
-  byLevel: ReadonlyMap<number, IsolationLevel>
+  byLevel: Readonly<Partial<Record<number, IsolationLevel>>>
 }
 
 interface OnDone<O> {
