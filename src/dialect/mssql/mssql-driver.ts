@@ -56,7 +56,7 @@ export class MssqlDriver implements Driver {
 
     const isolationLevels: IsolationLevels = freeze({
       byName,
-      byValue: new Map(
+      byLevel: new Map(
         Object.entries(byName).map(([name, level]) => [
           level,
           name as IsolationLevel,
@@ -354,7 +354,7 @@ class MssqlConnection implements DatabaseConnection {
       ),
     )
 
-    const name = this.#isolationLevels.byValue.get(level)
+    const name = this.#isolationLevels.byLevel.get(level)
 
     if (!name) {
       throw new Error(`Unknown isolation level: ${level}`)
@@ -441,7 +441,7 @@ class MssqlConnection implements DatabaseConnection {
 
 interface IsolationLevels {
   byName: Readonly<Record<IsolationLevel, number>>
-  byValue: ReadonlyMap<number, IsolationLevel>
+  byLevel: ReadonlyMap<number, IsolationLevel>
 }
 
 interface OnDone<O> {
