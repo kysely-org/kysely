@@ -336,9 +336,10 @@ class MssqlConnection implements DatabaseConnection {
       return
     }
 
-    const isolationLevel = Object.entries(this.#getIsolationLevelMapper()).find(
-      ([, level]) => level === this.#defaultIsolationLevel,
-    )?.[0]
+    const [isolationLevel] =
+      Object.entries(this.#getIsolationLevelMapper()).find(
+        ([, level]) => level === this.#defaultIsolationLevel,
+      ) ?? []
 
     if (!isolationLevel) {
       return
