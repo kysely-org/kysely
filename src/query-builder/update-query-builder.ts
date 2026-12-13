@@ -30,7 +30,11 @@ import type {
   ReturningCallbackRow,
   ReturningRow,
 } from '../parser/returning-parser.js'
-import type { ReferenceExpression } from '../parser/reference-parser.js'
+import type {
+  ReferenceExpression,
+  LooseReferenceExpression,
+  ValidReferenceExpression,
+} from '../parser/reference-parser.js'
 import { QueryNode } from '../operation-node/query-node.js'
 import type {
   NarrowPartial,
@@ -117,10 +121,10 @@ export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
   }
 
   where<
-    RE extends ReferenceExpression<DB, TB>,
+    RE extends LooseReferenceExpression<DB, TB>,
     VE extends OperandValueExpressionOrList<DB, TB, RE>,
   >(
-    lhs: RE,
+    lhs: ValidReferenceExpression<DB, TB, RE>,
     op: ComparisonOperatorExpression,
     rhs: VE,
   ): UpdateQueryBuilder<DB, UT, TB, O>
@@ -762,8 +766,8 @@ export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
     update: UpdateObjectExpression<DB, TB, UT>,
   ): UpdateQueryBuilder<DB, UT, TB, O>
 
-  set<RE extends ReferenceExpression<DB, UT>>(
-    key: RE,
+  set<RE extends LooseReferenceExpression<DB, UT>>(
+    key: ValidReferenceExpression<DB, UT, RE>,
     value: ValueExpression<
       DB,
       TB,

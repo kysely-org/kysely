@@ -22,6 +22,8 @@ import {
   type ReferenceExpression,
   type SimpleReferenceExpression,
   type StringReference,
+  type LooseReferenceExpression,
+  type ValidReferenceExpression,
 } from '../parser/reference-parser.js'
 import type { QueryExecutor } from '../query-executor/query-executor.js'
 import {
@@ -171,11 +173,11 @@ export interface ExpressionBuilder<DB, TB extends keyof DB> {
    * ```
    */
   <
-    RE extends ReferenceExpression<DB, TB>,
+    RE extends LooseReferenceExpression<DB, TB>,
     OP extends BinaryOperatorExpression,
     VE extends OperandValueExpressionOrList<DB, TB, RE>,
   >(
-    lhs: RE,
+    lhs: ValidReferenceExpression<DB, TB, RE>,
     op: OP,
     rhs: VE,
   ): ExpressionWrapper<
@@ -883,11 +885,11 @@ export interface ExpressionBuilder<DB, TB extends keyof DB> {
    * ```
    */
   between<
-    RE extends ReferenceExpression<DB, TB>,
+    RE extends LooseReferenceExpression<DB, TB>,
     SE extends OperandValueExpression<DB, TB, RE>,
     EE extends OperandValueExpression<DB, TB, RE>,
   >(
-    expr: RE,
+    expr: ValidReferenceExpression<DB, TB, RE>,
     start: SE,
     end: EE,
   ): ExpressionWrapper<DB, TB, SqlBool>
@@ -911,11 +913,11 @@ export interface ExpressionBuilder<DB, TB extends keyof DB> {
    * ```
    */
   betweenSymmetric<
-    RE extends ReferenceExpression<DB, TB>,
+    RE extends LooseReferenceExpression<DB, TB>,
     SE extends OperandValueExpression<DB, TB, RE>,
     EE extends OperandValueExpression<DB, TB, RE>,
   >(
-    expr: RE,
+    expr: ValidReferenceExpression<DB, TB, RE>,
     start: SE,
     end: EE,
   ): ExpressionWrapper<DB, TB, SqlBool>
@@ -1098,11 +1100,11 @@ export interface ExpressionBuilder<DB, TB extends keyof DB> {
    * ```
    */
   parens<
-    RE extends ReferenceExpression<DB, TB>,
+    RE extends LooseReferenceExpression<DB, TB>,
     OP extends BinaryOperatorExpression,
     VE extends OperandValueExpressionOrList<DB, TB, RE>,
   >(
-    lhs: RE,
+    lhs: ValidReferenceExpression<DB, TB, RE>,
     op: OP,
     rhs: VE,
   ): ExpressionWrapper<
@@ -1150,10 +1152,10 @@ export function createExpressionBuilder<DB, TB extends keyof DB>(
   executor: QueryExecutor = NOOP_QUERY_EXECUTOR,
 ): ExpressionBuilder<DB, TB> {
   function binary<
-    RE extends ReferenceExpression<DB, TB>,
+    RE extends LooseReferenceExpression<DB, TB>,
     OP extends BinaryOperatorExpression,
   >(
-    lhs: RE,
+    lhs: ValidReferenceExpression<DB, TB, RE>,
     op: OP,
     rhs: OperandValueExpressionOrList<DB, TB, RE>,
   ): ExpressionWrapper<
@@ -1282,8 +1284,8 @@ export function createExpressionBuilder<DB, TB extends keyof DB>(
       return unary('-', expr)
     },
 
-    between<RE extends ReferenceExpression<DB, TB>>(
-      expr: RE,
+    between<RE extends LooseReferenceExpression<DB, TB>>(
+      expr: ValidReferenceExpression<DB, TB, RE>,
       start: OperandValueExpression<DB, TB, RE>,
       end: OperandValueExpression<DB, TB, RE>,
     ): ExpressionWrapper<DB, TB, SqlBool> {
@@ -1299,8 +1301,8 @@ export function createExpressionBuilder<DB, TB extends keyof DB>(
       )
     },
 
-    betweenSymmetric<RE extends ReferenceExpression<DB, TB>>(
-      expr: RE,
+    betweenSymmetric<RE extends LooseReferenceExpression<DB, TB>>(
+      expr: ValidReferenceExpression<DB, TB, RE>,
       start: OperandValueExpression<DB, TB, RE>,
       end: OperandValueExpression<DB, TB, RE>,
     ): ExpressionWrapper<DB, TB, SqlBool> {

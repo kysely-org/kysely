@@ -43,6 +43,17 @@ export type SimpleReferenceExpression<DB, TB extends keyof DB> =
 export type ReferenceExpression<DB, TB extends keyof DB> =
   SimpleReferenceExpression<DB, TB> | ExpressionOrFactory<DB, TB, any>
 
+/**
+ * Kept loose so that types derived from a type parameter constrained with it are
+ * not resolved for every column in `TB`. {@link ValidReferenceExpression} validates
+ * the reference.
+ */
+export type LooseReferenceExpression<DB, TB extends keyof DB> =
+  string | DynamicReferenceBuilder<any> | ExpressionOrFactory<DB, TB, any>
+
+export type ValidReferenceExpression<DB, TB extends keyof DB, RE> =
+  ReferenceExpression<DB, TB> | (RE extends string ? never : RE)
+
 export type ReferenceExpressionOrList<DB, TB extends keyof DB> =
   ReferenceExpression<DB, TB> | ReadonlyArray<ReferenceExpression<DB, TB>>
 
