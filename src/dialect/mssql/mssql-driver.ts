@@ -46,7 +46,7 @@ export class MssqlDriver implements Driver {
 
     const { ISOLATION_LEVEL } = tedious
 
-    const isolationLevels: Record<IsolationLevel, number> = freeze({
+    const byName: Record<IsolationLevel, number> = freeze({
       'read committed': ISOLATION_LEVEL.READ_COMMITTED,
       'read uncommitted': ISOLATION_LEVEL.READ_UNCOMMITTED,
       'repeatable read': ISOLATION_LEVEL.REPEATABLE_READ,
@@ -54,12 +54,15 @@ export class MssqlDriver implements Driver {
       snapshot: ISOLATION_LEVEL.SNAPSHOT,
     })
 
-    const isolationLevelNames: ReadonlyMap<number, IsolationLevel> = new Map(
-      Object.entries(isolationLevels).map(([name, level]) => [
-        level,
-        name as IsolationLevel,
-      ]),
-    )
+    const isolationLevels: IsolationLevels = freeze({
+      byName,
+      byValue: new Map(
+        Object.entries(byName).map(([name, level]) => [
+          level,
+          name as IsolationLevel,
+        ]),
+      ),
+    })
 
     this.#pool = new tarn.Pool({
       ...tarn.options,
@@ -70,7 +73,6 @@ export class MssqlDriver implements Driver {
           connection,
           tedious,
           isolationLevels,
-          isolationLevelNames,
         ).connect()
       },
       destroy: async (connection) => {
@@ -137,20 +139,17 @@ class MssqlConnection implements DatabaseConnection {
   readonly #connection: TediousConnection
   #hasSocketError: boolean
   #isolationLevelToRestore: IsolationLevel | undefined
-  readonly #isolationLevelNames: ReadonlyMap<number, IsolationLevel>
-  readonly #isolationLevels: Record<IsolationLevel, number>
+  readonly #isolationLevels: IsolationLevels
   readonly #tedious: Tedious
   #inflightRequest: MssqlRequest<any> | undefined
 
   constructor(
     connection: TediousConnection,
     tedious: Tedious,
-    isolationLevels: Record<IsolationLevel, number>,
-    isolationLevelNames: ReadonlyMap<number, IsolationLevel>,
+    isolationLevels: IsolationLevels,
   ) {
     this.#connection = connection
     this.#hasSocketError = false
-    this.#isolationLevelNames = isolationLevelNames
     this.#isolationLevels = isolationLevels
     this.#tedious = tedious
   }
@@ -355,7 +354,7 @@ class MssqlConnection implements DatabaseConnection {
       ),
     )
 
-    const name = this.#isolationLevelNames.get(level)
+    const name = this.#isolationLevels.byValue.get(level)
 
     if (!name) {
       throw new Error(`Unknown isolation level: ${level}`)
@@ -365,7 +364,7 @@ class MssqlConnection implements DatabaseConnection {
   }
 
   #getTediousIsolationLevel(isolationLevel: IsolationLevel) {
-    const tediousIsolationLevel = this.#isolationLevels[isolationLevel]
+    const tediousIsolationLevel = this.#isolationLevels.byName[isolationLevel]
 
     if (tediousIsolationLevel === undefined) {
       throw new Error(`Unknown isolation level: ${isolationLevel}`)
@@ -438,6 +437,11 @@ class MssqlConnection implements DatabaseConnection {
   #isConnectionClosed(): boolean {
     return 'closed' in this.#connection && Boolean(this.#connection.closed)
   }
+}
+
+interface IsolationLevels {
+  byName: Readonly<Record<IsolationLevel, number>>
+  byValue: ReadonlyMap<number, IsolationLevel>
 }
 
 interface OnDone<O> {
