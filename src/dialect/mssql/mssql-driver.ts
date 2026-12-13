@@ -45,12 +45,26 @@ export class MssqlDriver implements Driver {
 
     const { tarn, tedious, validateConnections } = this.#config
 
+    const { ISOLATION_LEVEL } = tedious
+
+    const isolationLevels: Record<IsolationLevel, number> = freeze({
+      'read committed': ISOLATION_LEVEL.READ_COMMITTED,
+      'read uncommitted': ISOLATION_LEVEL.READ_UNCOMMITTED,
+      'repeatable read': ISOLATION_LEVEL.REPEATABLE_READ,
+      serializable: ISOLATION_LEVEL.SERIALIZABLE,
+      snapshot: ISOLATION_LEVEL.SNAPSHOT,
+    })
+
     this.#pool = new tarn.Pool({
       ...tarn.options,
       create: async () => {
         const connection = await tedious.connectionFactory()
 
-        return await new MssqlConnection(connection, tedious).connect()
+        return await new MssqlConnection(
+          connection,
+          tedious,
+          isolationLevels,
+        ).connect()
       },
       destroy: async (connection) => {
         await connection[PRIVATE_DESTROY_METHOD]()
@@ -119,10 +133,15 @@ class MssqlConnection implements DatabaseConnection {
   readonly #defaultIsolationLevel: number
   #hasSocketError: boolean
   #isolationLevel: number
+  readonly #isolationLevels: Record<IsolationLevel, number>
   readonly #tedious: Tedious
   #inflightRequest: MssqlRequest<any> | undefined
 
-  constructor(connection: TediousConnection, tedious: Tedious) {
+  constructor(
+    connection: TediousConnection,
+    tedious: Tedious,
+    isolationLevels: Record<IsolationLevel, number>,
+  ) {
     this.#connection = connection
     const connectionIsolationLevel =
       connection.config?.options?.connectionIsolationLevel
@@ -133,6 +152,7 @@ class MssqlConnection implements DatabaseConnection {
         : connectionIsolationLevel
     this.#hasSocketError = false
     this.#isolationLevel = this.#defaultIsolationLevel
+    this.#isolationLevels = isolationLevels
     this.#tedious = tedious
   }
 
@@ -317,21 +337,8 @@ class MssqlConnection implements DatabaseConnection {
     }
   }
 
-  #getIsolationLevelMapper(): Record<IsolationLevel, number> {
-    const { ISOLATION_LEVEL } = this.#tedious
-
-    return {
-      'read committed': ISOLATION_LEVEL.READ_COMMITTED,
-      'read uncommitted': ISOLATION_LEVEL.READ_UNCOMMITTED,
-      'repeatable read': ISOLATION_LEVEL.REPEATABLE_READ,
-      serializable: ISOLATION_LEVEL.SERIALIZABLE,
-      snapshot: ISOLATION_LEVEL.SNAPSHOT,
-    }
-  }
-
   #getTediousIsolationLevel(isolationLevel: IsolationLevel) {
-    const tediousIsolationLevel =
-      this.#getIsolationLevelMapper()[isolationLevel]
+    const tediousIsolationLevel = this.#isolationLevels[isolationLevel]
 
     if (tediousIsolationLevel === undefined) {
       throw new Error(`Unknown isolation level: ${isolationLevel}`)
@@ -346,7 +353,7 @@ class MssqlConnection implements DatabaseConnection {
     }
 
     const [isolationLevel] =
-      Object.entries(this.#getIsolationLevelMapper()).find(
+      Object.entries(this.#isolationLevels).find(
         ([, level]) => level === this.#defaultIsolationLevel,
       ) ?? []
 
