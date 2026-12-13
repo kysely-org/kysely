@@ -511,7 +511,7 @@ for (const dialect of DIALECTS) {
         }
       })
 
-      it('should destroy a connection when restoring its isolation level fails', async () => {
+      it('should close a connection when restoring its isolation level fails', async () => {
         const { execSqlBatch } = Connection.prototype
 
         sandbox.stub(Connection.prototype, 'execSqlBatch').callsFake(function (
@@ -533,12 +533,16 @@ for (const dialect of DIALECTS) {
         try {
           const connectionId = await getConnectionId(db)
 
-          await db
-            .transaction()
-            .setIsolationLevel('serializable')
-            .execute(async (trx) => {
-              await trx.selectFrom('person').selectAll().execute()
-            })
+          await db.connection().execute(async (conn) => {
+            await conn
+              .transaction()
+              .setIsolationLevel('serializable')
+              .execute(async (trx) => {
+                await trx.selectFrom('person').selectAll().execute()
+              })
+
+            await expect(getIsolationLevel(conn)).to.be.rejected
+          })
 
           expect(await getConnectionId(db)).to.not.equal(connectionId)
           expect(await getIsolationLevel(db)).to.equal(

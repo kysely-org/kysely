@@ -368,7 +368,9 @@ class MssqlConnection implements DatabaseConnection {
       )
 
       this.#isolationLevel = this.#defaultIsolationLevel
-    } catch {}
+    } catch {
+      await this[PRIVATE_DESTROY_METHOD]()
+    }
   }
 
   [PRIVATE_HAS_DEFAULT_ISOLATION_LEVEL_METHOD](): boolean {
