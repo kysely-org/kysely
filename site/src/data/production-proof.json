@@ -31,11 +31,11 @@
   {
     "name": "AWS CDK Blocks",
     "repo": "aws/cdk-blocks",
-    "path": "packages/data-common/src/kysely-adapter.ts",
-    "sha": "75b8418571f22d8c4a7758e1bcd11a6dcb3f0a23",
-    "href": "https://github.com/aws/cdk-blocks/blob/75b8418571f22d8c4a7758e1bcd11a6dcb3f0a23/packages/data-common/src/kysely-adapter.ts",
+    "path": "packages/bb-database/src/kysely.ts",
+    "sha": "1c7a274269bbe1822b2d453e55012caeece15ba6",
+    "href": "https://github.com/aws/cdk-blocks/blob/1c7a274269bbe1822b2d453e55012caeece15ba6/packages/bb-database/src/kysely.ts",
     "group": "built-into",
-    "provenAt": "2026-11-06"
+    "provenAt": "2026-12-14"
   },
   {
     "name": "Best Western",
