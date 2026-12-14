@@ -1049,6 +1049,58 @@ describe('custom dialect: transaction', () => {
     expect(releaseSpy.calledOnce).to.be.true
   })
 
+  it('should run queries queued before a callback transaction returns', async () => {
+    const queryFinished = new Deferred<void>()
+    const executeQueryStub = sandbox
+      .stub(connection, 'executeQuery')
+      .callsFake(async () => {
+        await queryFinished.promise
+        return { rows: [] }
+      })
+    const commitSpy = sandbox.spy(driver, 'commitTransaction')
+    let queuedQuery: Promise<unknown> | undefined
+
+    const transaction = db.transaction().execute(async (trx) => {
+      void trx.selectFrom('person').selectAll().execute()
+      queuedQuery = trx.selectFrom('pet').selectAll().execute()
+    })
+    await setImmediate()
+
+    queryFinished.resolve()
+    await transaction
+    expect(await queuedQuery).to.eql([])
+    expect(executeQueryStub.calledTwice).to.be.true
+    expect(commitSpy.calledOnce).to.be.true
+    expect(commitSpy.calledAfter(executeQueryStub)).to.be.true
+  })
+
+  it('should reject queries started after a callback transaction returns', async () => {
+    const queryFinished = new Deferred<void>()
+    const executeQueryStub = sandbox
+      .stub(connection, 'executeQuery')
+      .callsFake(async () => {
+        await queryFinished.promise
+        return { rows: [] }
+      })
+    const commitSpy = sandbox.spy(driver, 'commitTransaction')
+    let escapedTrx: Transaction<Database> | undefined
+
+    const transaction = db.transaction().execute(async (trx) => {
+      escapedTrx = trx
+      void trx.selectFrom('person').selectAll().execute()
+    })
+    await setImmediate()
+
+    await expect(
+      escapedTrx!.selectFrom('pet').selectAll().execute(),
+    ).to.be.rejectedWith('Transaction is already committing')
+
+    queryFinished.resolve()
+    await transaction
+    expect(executeQueryStub.calledOnce).to.be.true
+    expect(commitSpy.calledOnce).to.be.true
+  })
+
   it('should not run queued queries before rolling back a callback transaction', async () => {
     const queryError = new Error('query failed')
     const queryFinished = new Deferred<void>()

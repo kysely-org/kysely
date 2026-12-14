@@ -258,7 +258,8 @@ export class Kysely<DB>
    * Before committing or rolling back, waits for the transaction's ongoing
    * queries to finish. An open stream counts as an ongoing query, so a stream
    * that is neither exhausted nor closed when the callback returns keeps the
-   * transaction from finishing.
+   * transaction from finishing. Queries started after the callback returns are
+   * rejected.
    *
    * The callback function passed to the {@link TransactionBuilder.execute | execute}
    * method gets the transaction object as its only argument. The transaction is
@@ -1086,7 +1087,13 @@ export class TransactionBuilder<DB> {
           throw new CommittedTransactionError()
         }
 
-        await executor.provideConnection(async (connection) => {
+        transactionState.status = 'committing'
+
+        await connectionProvider.provideConnection(async (connection) => {
+          if (transactionState.status !== 'committing') {
+            assertNotCommittedOrRolledBack(transactionState)
+          }
+
           await this.#props.driver.commitTransaction(connection)
           transactionState.status = 'committed'
         })
@@ -1095,7 +1102,11 @@ export class TransactionBuilder<DB> {
       } catch (error) {
         endTransactionOnError(transactionState, error)
 
-        if (transactionBegun && transactionState.status === 'active') {
+        if (
+          transactionBegun &&
+          (transactionState.status === 'active' ||
+            transactionState.status === 'committing')
+        ) {
           transactionState.status = 'rolling back'
 
           await connectionProvider.provideConnection(async (connection) => {
@@ -1584,7 +1595,13 @@ export class ControlledTransaction<
 }
 
 interface ControlledTransactionState {
-  status: 'active' | 'committed' | 'rolling back' | 'rolled back' | 'aborted'
+  status:
+    | 'active'
+    | 'committing'
+    | 'committed'
+    | 'rolling back'
+    | 'rolled back'
+    | 'aborted'
   readonly release?: () => void
 }
 
@@ -1655,7 +1672,10 @@ class NotCommittedOrRolledBackAssertingExecutor implements QueryExecutor {
     assertNotCommittedOrRolledBack(this.#transactionState)
 
     return this.#executor.provideConnection(async (connection) => {
-      assertNotCommittedOrRolledBack(this.#transactionState)
+      if (this.#transactionState.status !== 'committing') {
+        assertNotCommittedOrRolledBack(this.#transactionState)
+      }
+
       try {
         return await consumer(connection)
       } catch (error) {
@@ -1750,6 +1770,10 @@ function assertNotCommittedOrRolledBack(
     throw new CommittedTransactionError()
   }
 
+  if (transactionState.status === 'committing') {
+    throw new Error('Transaction is already committing')
+  }
+
   if (transactionState.status !== 'active') {
     throw new Error('Transaction is already rolled back')
   }
@@ -1761,6 +1785,7 @@ function endTransactionOnError(
 ): void {
   if (
     transactionState.status !== 'active' &&
+    transactionState.status !== 'committing' &&
     transactionState.status !== 'rolling back'
   ) {
     return
