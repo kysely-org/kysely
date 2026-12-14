@@ -1095,6 +1095,57 @@ describe('custom dialect: transaction', () => {
     expect(releaseSpy.calledOnce).to.be.true
   })
 
+  it('should roll back a callback transaction when an ongoing query fails', async () => {
+    const queryError = new Error('query failed')
+    const queryFinished = new Deferred<void>()
+    sandbox.stub(connection, 'executeQuery').callsFake(async () => {
+      await queryFinished.promise
+      throw queryError
+    })
+    const commitSpy = sandbox.spy(driver, 'commitTransaction')
+    const rollbackSpy = sandbox.spy(driver, 'rollbackTransaction')
+    const releaseSpy = sandbox.spy(driver, 'releaseConnection')
+
+    const transaction = db.transaction().execute(async (trx) => {
+      void trx
+        .selectFrom('person')
+        .selectAll()
+        .execute()
+        .catch(() => {})
+    })
+    await setImmediate()
+
+    queryFinished.resolve()
+    await expect(transaction).to.be.rejectedWith(queryError)
+    expect(commitSpy.notCalled).to.be.true
+    expect(rollbackSpy.calledOnce).to.be.true
+    expect(releaseSpy.calledOnce).to.be.true
+  })
+
+  it('should roll back a callback transaction when an ongoing stream fails', async () => {
+    const streamError = new Error('stream failed')
+    const streamFinished = new Deferred<void>()
+    sandbox.stub(connection, 'streamQuery').callsFake(async function* () {
+      await streamFinished.promise
+      throw streamError
+    })
+    const commitSpy = sandbox.spy(driver, 'commitTransaction')
+    const rollbackSpy = sandbox.spy(driver, 'rollbackTransaction')
+    const releaseSpy = sandbox.spy(driver, 'releaseConnection')
+
+    const transaction = db.transaction().execute(async (trx) => {
+      const stream = trx.selectFrom('person').selectAll().stream()
+      void stream.next().catch(() => {})
+    })
+    await setImmediate()
+
+    streamFinished.resolve()
+    await expect(transaction).to.be.rejectedWith(streamError)
+    expect(commitSpy.notCalled).to.be.true
+    expect(rollbackSpy.calledOnce).to.be.true
+    expect(releaseSpy.calledOnce).to.be.true
+  })
+
   it('should run queries queued before a callback transaction returns', async () => {
     const queryFinished = new Deferred<void>()
     const executeQueryStub = sandbox
