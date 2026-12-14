@@ -327,6 +327,43 @@ for (const dialect of DIALECTS) {
 
         expect(result.exfiltrated).to.be.null
       })
+
+      it('should resolve backslashes in $.key JSON paths', async () => {
+        const json = sql.lit('{"a\\\\b": "c"}')
+
+        const query = ctx.db
+          .selectFrom('person_metadata')
+          .select((eb) =>
+            eb
+              .fn(
+                sqlSpec === 'postgres'
+                  ? 'jsonb_path_query_first'
+                  : 'json_value',
+                [
+                  sqlSpec === 'postgres' ? sql`cast(${json} as jsonb)` : json,
+                  eb.jsonPath<'profile'>().key('a\\b' as never),
+                ],
+              )
+              .as('resolved'),
+          )
+
+        testSql(query, dialect, {
+          postgres: {
+            sql: `select jsonb_path_query_first(cast('{"a\\\\b": "c"}' as jsonb), '$."a\\\\b"') as "resolved" from "person_metadata"`,
+            parameters: [],
+          },
+          mysql: NOT_SUPPORTED,
+          mssql: {
+            sql: `select json_value('{"a\\\\b": "c"}', '$."a\\\\b"') as "resolved" from "person_metadata"`,
+            parameters: [],
+          },
+          sqlite: NOT_SUPPORTED,
+        })
+
+        const result = await query.executeTakeFirstOrThrow()
+
+        expect(result.resolved).to.equal('c')
+      })
     }
   })
 }
