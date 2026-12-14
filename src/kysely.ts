@@ -255,11 +255,12 @@ export class Kysely<DB>
    * 3. the exception is thrown again.
    * Otherwise the transaction is committed.
    *
-   * Before committing or rolling back, waits for the transaction's ongoing
-   * queries to finish. An open stream counts as an ongoing query, so a stream
-   * that is neither exhausted nor closed when the callback returns keeps the
-   * transaction from finishing. Queries started after the callback returns are
-   * rejected.
+   * Before committing, waits for the transaction's ongoing and queued queries
+   * to finish. Before rolling back, waits only for the query that's already
+   * running, and rejects the queued ones. Once the transaction starts
+   * committing or rolling back, new queries are rejected. An open stream counts
+   * as an ongoing query, so a stream that is neither exhausted nor closed when
+   * the callback returns keeps the transaction from finishing.
    *
    * The callback function passed to the {@link TransactionBuilder.execute | execute}
    * method gets the transaction object as its only argument. The transaction is
