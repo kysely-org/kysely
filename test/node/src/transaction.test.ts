@@ -980,8 +980,8 @@ describe('custom dialect: transaction', () => {
     expect(releaseSpy.notCalled, 'connection is held').to.be.true
 
     queryFinished.resolve()
-    await transaction
     await query
+    await transaction
     expect(commitSpy.calledOnce).to.be.true
     expect(releaseSpy.calledOnce).to.be.true
   })
@@ -1115,8 +1115,8 @@ describe('custom dialect: transaction', () => {
     await setImmediate()
 
     queryFinished.resolve()
-    await transaction
     await queuedQuery
+    await transaction
     expect(executeQueryStub.calledTwice).to.be.true
     expect(commitSpy.calledOnce).to.be.true
     expect(commitSpy.calledAfter(executeQueryStub)).to.be.true
