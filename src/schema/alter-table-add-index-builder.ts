@@ -132,9 +132,9 @@ export class AlterTableAddIndexBuilder
    * )
    * ```
    */
-  columns<CL extends string>(
-    columns: ReadonlyArray<OrderedColumnName<CL> | Expression<any>>,
-  ): AlterTableAddIndexBuilder {
+  columns<const T extends ReadonlyArray<string | Expression<any>>>(columns: {
+    [K in keyof T]: T[K] extends string ? OrderedColumnName<T[K]> : T[K]
+  }): AlterTableAddIndexBuilder {
     return new AlterTableAddIndexBuilder({
       ...this.#props,
       node: AlterTableNode.cloneWithTableProps(this.#props.node, {
