@@ -59,6 +59,31 @@ describe('custom dialect: connection', () => {
     expect(releaseSpy.calledOnce).to.be.true
   })
 
+  it('should wait for a stream to close before releasing the connection', async () => {
+    let streamClosed = false
+    sandbox.stub(connection, 'streamQuery').callsFake(async function* () {
+      try {
+        yield { rows: [{ id: 1 }] }
+      } finally {
+        streamClosed = true
+      }
+    })
+    const releaseSpy = sandbox.spy(driver, 'releaseConnection')
+    let stream: AsyncIterableIterator<unknown> | undefined
+
+    const execution = db.connection().execute(async (conn) => {
+      stream = conn.selectFrom('person').selectAll().stream()
+      await stream.next()
+    })
+    await setImmediate()
+    expect(releaseSpy.notCalled, 'connection is held').to.be.true
+
+    await stream!.return!()
+    await execution
+    expect(streamClosed).to.be.true
+    expect(releaseSpy.calledOnce).to.be.true
+  })
+
   it('should wait for an ongoing query to finish before releasing the connection after the callback fails', async () => {
     const queryError = new Error('query failed')
     const queryFinished = new Deferred<void>()
