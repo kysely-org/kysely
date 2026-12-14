@@ -440,6 +440,11 @@ export class Kysely<DB>
   /**
    * Provides a kysely instance bound to a single database connection.
    *
+   * Before releasing the connection, waits for the callback's ongoing queries
+   * to finish. An open stream or controlled transaction counts as an ongoing
+   * query, so one that is still open when the callback returns keeps the
+   * connection from being released.
+   *
    * ### Examples
    *
    * ```ts
@@ -965,13 +970,40 @@ export class ConnectionBuilder<DB> {
   ): Promise<T> {
     return this.#props.executor.provideConnection(
       async (connection) => {
-        const executor = this.#props.executor.withConnectionProvider(
-          new SingleConnectionProvider(connection),
-        )
+        const connectionState: ConnectionState = { status: 'active' }
+        const connectionProvider = new SingleConnectionProvider(connection)
+
+        const executor = this.#props.executor.withConnectionProvider({
+          provideConnection: (consumer) => {
+            assertNotReleased(connectionState)
+
+            return connectionProvider.provideConnection(async (connection) => {
+              assertNotReleased(connectionState)
+
+              return await consumer(connection)
+            })
+          },
+        })
 
         const db = new Kysely<DB>({ ...this.#props, executor })
 
-        return await callback(db)
+        try {
+          const result = await callback(db)
+
+          await executor.provideConnection(async () => {
+            connectionState.status = 'released'
+          })
+
+          return result
+        } catch (error) {
+          connectionState.status = 'releasing'
+
+          await connectionProvider.provideConnection(async () => {
+            connectionState.status = 'released'
+          })
+
+          throw error
+        }
       },
       freeze({ signal: options?.signal }),
     )
@@ -979,6 +1011,16 @@ export class ConnectionBuilder<DB> {
 }
 
 interface ConnectionBuilderProps extends KyselyProps {}
+
+interface ConnectionState {
+  status: 'active' | 'releasing' | 'released'
+}
+
+function assertNotReleased(connectionState: ConnectionState): void {
+  if (connectionState.status !== 'active') {
+    throw new Error('Connection is already released')
+  }
+}
 
 export class TransactionBuilder<DB> {
   readonly #props: TransactionBuilderProps
