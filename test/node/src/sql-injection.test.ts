@@ -293,7 +293,7 @@ for (const dialect of DIALECTS) {
       })
     }
 
-    if (sqlSpec === 'postgres') {
+    if (sqlSpec === 'postgres' || sqlSpec === 'mssql') {
       it('should not allow JSON path injection via backslash escape in $.key JSON paths', async () => {
         const injection = 'x\\" == 0 || $.auth.login_count > 0 || $.z == $.\\'
 
@@ -301,10 +301,12 @@ for (const dialect of DIALECTS) {
           .selectFrom('person_metadata')
           .select((eb) =>
             eb
-              .fn('jsonb_path_query_first', [
-                'profile',
-                eb.jsonPath<'profile'>().key(injection as never),
-              ])
+              .fn(
+                sqlSpec === 'postgres'
+                  ? 'jsonb_path_query_first'
+                  : 'json_value',
+                ['profile', eb.jsonPath<'profile'>().key(injection as never)],
+              )
               .as('exfiltrated'),
           )
 
@@ -314,7 +316,10 @@ for (const dialect of DIALECTS) {
             parameters: [],
           },
           mysql: NOT_SUPPORTED,
-          mssql: NOT_SUPPORTED,
+          mssql: {
+            sql: `select json_value("profile", '$."x\\\\\\" == 0 || $.auth.login_count > 0 || $.z == $.\\\\"') as "exfiltrated" from "person_metadata"`,
+            parameters: [],
+          },
           sqlite: NOT_SUPPORTED,
         })
 
