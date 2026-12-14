@@ -970,17 +970,15 @@ describe('custom dialect: transaction', () => {
     })
     const commitSpy = sandbox.spy(driver, 'commitTransaction')
     const releaseSpy = sandbox.spy(driver, 'releaseConnection')
-    let query: Promise<unknown> | undefined
 
     const transaction = db.transaction().execute(async (trx) => {
-      query = trx.selectFrom('person').selectAll().execute()
+      void trx.selectFrom('person').selectAll().execute()
     })
     await setImmediate()
     expect(commitSpy.notCalled, 'commit waits for query').to.be.true
     expect(releaseSpy.notCalled, 'connection is held').to.be.true
 
     queryFinished.resolve()
-    await query
     await transaction
     expect(commitSpy.calledOnce).to.be.true
     expect(releaseSpy.calledOnce).to.be.true
@@ -1106,16 +1104,14 @@ describe('custom dialect: transaction', () => {
         return { rows: [] }
       })
     const commitSpy = sandbox.spy(driver, 'commitTransaction')
-    let queuedQuery: Promise<unknown> | undefined
 
     const transaction = db.transaction().execute(async (trx) => {
       void trx.selectFrom('person').selectAll().execute()
-      queuedQuery = trx.selectFrom('pet').selectAll().execute()
+      void trx.selectFrom('pet').selectAll().execute()
     })
     await setImmediate()
 
     queryFinished.resolve()
-    await queuedQuery
     await transaction
     expect(executeQueryStub.calledTwice).to.be.true
     expect(commitSpy.calledOnce).to.be.true
