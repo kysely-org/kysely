@@ -659,12 +659,11 @@
   },
   {
     "name": "Tamery",
-    "repo": "wannabespace/tamery",
-    "path": "apps/app/src/core/queries/triggers/list/index.ts",
-    "sha": "4aee11933230d02770ab9e9621603b67baa1f1d9",
-    "href": "https://github.com/wannabespace/tamery/blob/4aee11933230d02770ab9e9621603b67baa1f1d9/apps/app/src/core/queries/triggers/list/index.ts",
+    "href": "https://web.archive.org/web/20261214144846/https://github.com/razil171/tamery/blob/6da70dcec46fa47a4e7c09fe3cd1cedbd77fec81/apps/app/src/core/queries/triggers/list/index.ts",
     "group": "built-into",
-    "provenAt": "2026-11-05"
+    "provenAt": "2026-12-03",
+    "hiddenReason": "Kept for downstream testing (a database client that builds its per-dialect catalog queries with Kysely); wannabespace/tamery went private on 2026-12-14, so the snapshot is the newest commit preserved in a public fork (2026-12-03, on kysely@0.29.9), and a small bootstrapped product that is no longer open source doesn't carry adoption weight on the wall.",
+    "hidden": true
   },
   {
     "name": "Teable",
