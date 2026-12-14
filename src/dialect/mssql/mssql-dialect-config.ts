@@ -95,8 +95,14 @@ export interface TediousConnection {
     callback: (err: Error | null | undefined) => void,
     name?: string | undefined,
   ): void
+  config?: {
+    options?: {
+      isolationLevel?: number | undefined
+    }
+  }
   connect(connectListener: (err?: Error) => void): void
   execSql(request: TediousRequest): void
+  execSqlBatch(request: TediousRequest): void
   off(event: 'error', listener: (error: unknown) => void): this
   off(event: string, listener: (...args: any[]) => void): this
   on(event: 'error', listener: (error: unknown) => void): this

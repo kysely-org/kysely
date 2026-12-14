@@ -1009,6 +1009,88 @@ for (const dialect of DIALECTS) {
 
         await trx.rollback().execute()
       })
+
+      it('should restore the default isolation level after a commit', async () => {
+        await ctx.db.connection().execute(async (conn) => {
+          const trx = await conn
+            .startTransaction()
+            .setIsolationLevel('serializable')
+            .execute()
+
+          await insertSomething(trx)
+
+          await trx.commit().execute()
+
+          expect(await getIsolationLevel(conn)).to.equal(
+            ISOLATION_LEVEL.READ_COMMITTED,
+          )
+        })
+      })
+
+      it('should restore the default isolation level after a rollback', async () => {
+        await ctx.db.connection().execute(async (conn) => {
+          const trx = await conn
+            .startTransaction()
+            .setIsolationLevel('serializable')
+            .execute()
+
+          await insertSomething(trx)
+
+          await trx.rollback().execute()
+
+          expect(await getIsolationLevel(conn)).to.equal(
+            ISOLATION_LEVEL.READ_COMMITTED,
+          )
+        })
+      })
+
+      it('should restore the default isolation level after a failed rollback', async () => {
+        const error = new Error('rollback failed')
+
+        tediousRollbackTransactionSpy.restore()
+
+        const { rollbackTransaction } = Connection.prototype
+
+        sandbox
+          .stub(Connection.prototype, 'rollbackTransaction')
+          .callsFake(function (this: Connection, callback, name) {
+            return rollbackTransaction.call(this, () => callback(error), name)
+          })
+
+        await ctx.db.connection().execute(async (conn) => {
+          const trx = await conn
+            .startTransaction()
+            .setIsolationLevel('serializable')
+            .execute()
+
+          await insertSomething(trx)
+
+          await expect(trx.rollback().execute()).to.be.rejectedWith(error)
+
+          expect(await getIsolationLevel(conn)).to.equal(
+            ISOLATION_LEVEL.READ_COMMITTED,
+          )
+        })
+      })
+
+      it('should keep the isolation level after a rollback to a savepoint', async () => {
+        const trx = await ctx.db
+          .startTransaction()
+          .setIsolationLevel('serializable')
+          .execute()
+
+        const trxAfterSavepoint = await trx.savepoint('foo').execute()
+
+        await insertSomething(trxAfterSavepoint)
+
+        await trxAfterSavepoint.rollbackToSavepoint('foo').execute()
+
+        expect(await getIsolationLevel(trx)).to.equal(
+          ISOLATION_LEVEL.SERIALIZABLE,
+        )
+
+        await trx.rollback().execute()
+      })
     }
 
     it('should throw an error when trying to execute a query after the transaction has been committed', async () => {
@@ -1035,6 +1117,18 @@ for (const dialect of DIALECTS) {
       )
     })
   })
+}
+
+async function getIsolationLevel(
+  db: Kysely<Database> | ControlledTransaction<Database>,
+): Promise<number> {
+  const { rows } = await sql<{
+    level: number
+  }>`select transaction_isolation_level as level from sys.dm_exec_sessions where session_id = @@spid`.execute(
+    db,
+  )
+
+  return rows[0].level
 }
 
 describe('custom dialect: controlled transaction', () => {

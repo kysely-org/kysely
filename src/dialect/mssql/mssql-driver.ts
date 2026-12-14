@@ -44,22 +44,43 @@ export class MssqlDriver implements Driver {
 
     const { tarn, tedious, validateConnections } = this.#config
 
+    const { ISOLATION_LEVEL } = tedious
+
+    const byName: Record<IsolationLevel, number> = freeze({
+      'read committed': ISOLATION_LEVEL.READ_COMMITTED,
+      'read uncommitted': ISOLATION_LEVEL.READ_UNCOMMITTED,
+      'repeatable read': ISOLATION_LEVEL.REPEATABLE_READ,
+      serializable: ISOLATION_LEVEL.SERIALIZABLE,
+      snapshot: ISOLATION_LEVEL.SNAPSHOT,
+    })
+
+    const isolationLevels: IsolationLevels = freeze({
+      byName,
+      byLevel: freeze(
+        Object.fromEntries(
+          Object.entries(byName).map(([name, level]) => [level, name]),
+        ),
+      ) as never,
+    })
+
     this.#pool = new tarn.Pool({
       ...tarn.options,
       create: async () => {
         const connection = await tedious.connectionFactory()
 
-        return await new MssqlConnection(connection, tedious).connect()
+        return await new MssqlConnection(
+          connection,
+          tedious,
+          isolationLevels,
+        ).connect()
       },
       destroy: async (connection) => {
         await connection[PRIVATE_DESTROY_METHOD]()
       },
       // @ts-ignore `tarn` accepts a function that returns a promise here, but
       // the types are not aligned and it type errors.
-      validate:
-        validateConnections === false
-          ? undefined
-          : (connection) => connection[PRIVATE_VALIDATE_METHOD](),
+      validate: (connection) =>
+        connection[PRIVATE_VALIDATE_METHOD](validateConnections !== false),
     })
   }
 
@@ -116,17 +137,31 @@ export class MssqlDriver implements Driver {
 class MssqlConnection implements DatabaseConnection {
   readonly #connection: TediousConnection
   #hasSocketError: boolean
+  #isolationLevelToRestore: IsolationLevel | undefined
+  readonly #isolationLevels: IsolationLevels
   readonly #tedious: Tedious
   #inflightRequest: MssqlRequest<any> | undefined
 
-  constructor(connection: TediousConnection, tedious: Tedious) {
+  constructor(
+    connection: TediousConnection,
+    tedious: Tedious,
+    isolationLevels: IsolationLevels,
+  ) {
     this.#connection = connection
     this.#hasSocketError = false
+    this.#isolationLevels = isolationLevels
     this.#tedious = tedious
   }
 
   async beginTransaction(settings: TransactionSettings): Promise<void> {
     const { isolationLevel } = settings
+
+    const tediousIsolationLevel = isolationLevel
+      ? this.#getTediousIsolationLevel(isolationLevel)
+      : (this.#connection.config?.options?.isolationLevel ??
+        this.#tedious.ISOLATION_LEVEL.READ_COMMITTED)
+
+    const sessionIsolationLevel = await this.#getSessionIsolationLevel()
 
     await new Promise((resolve, reject) =>
       this.#connection.beginTransaction(
@@ -135,11 +170,16 @@ class MssqlConnection implements DatabaseConnection {
           else resolve(undefined)
         },
         isolationLevel ? randomString(8) : undefined,
-        isolationLevel
-          ? this.#getTediousIsolationLevel(isolationLevel)
-          : undefined,
+        isolationLevel ? tediousIsolationLevel : undefined,
       ),
     )
+
+    this.#isolationLevelToRestore =
+      tediousIsolationLevel !== this.#tedious.ISOLATION_LEVEL.NO_CHANGE &&
+      tediousIsolationLevel !==
+        this.#isolationLevels.byName[sessionIsolationLevel]
+        ? sessionIsolationLevel
+        : undefined
   }
 
   async cancelQuery(): Promise<void> {
@@ -166,6 +206,8 @@ class MssqlConnection implements DatabaseConnection {
         else resolve(undefined)
       }),
     )
+
+    await this.#restoreIsolationLevel()
   }
 
   async connect(): Promise<this> {
@@ -211,17 +253,7 @@ class MssqlConnection implements DatabaseConnection {
 
   async executeQuery<O>(compiledQuery: CompiledQuery): Promise<QueryResult<O>> {
     try {
-      const deferred = new Deferred<OnDone<O>>()
-
-      this.#inflightRequest = new MssqlRequest<O>({
-        compiledQuery,
-        tedious: this.#tedious,
-        onDone: deferred,
-      })
-
-      this.#connection.execSql(this.#inflightRequest.request)
-
-      const { rowCount, rows } = await deferred.promise
+      const { rowCount, rows } = await this.#execute(compiledQuery)
 
       return {
         numAffectedRows: rowCount !== undefined ? BigInt(rowCount) : undefined,
@@ -229,18 +261,22 @@ class MssqlConnection implements DatabaseConnection {
       }
     } catch (err) {
       throw extendStackTrace(err, new Error())
-    } finally {
-      this.#inflightRequest = undefined
     }
   }
 
   async rollbackTransaction(savepointName?: string): Promise<void> {
-    await new Promise((resolve, reject) =>
-      this.#connection.rollbackTransaction((error) => {
-        if (error) reject(error)
-        else resolve(undefined)
-      }, savepointName),
-    )
+    try {
+      await new Promise((resolve, reject) =>
+        this.#connection.rollbackTransaction((error) => {
+          if (error) reject(error)
+          else resolve(undefined)
+        }, savepointName),
+      )
+    } finally {
+      if (!savepointName) {
+        await this.#restoreIsolationLevel()
+      }
+    }
   }
 
   async savepoint(savepointName: string): Promise<void> {
@@ -284,27 +320,72 @@ class MssqlConnection implements DatabaseConnection {
     }
   }
 
-  #getTediousIsolationLevel(isolationLevel: IsolationLevel) {
-    const { ISOLATION_LEVEL } = this.#tedious
+  async #execute(
+    compiledQuery: CompiledQuery,
+    execMethod: 'execSql' | 'execSqlBatch' = 'execSql',
+  ): Promise<OnDone<any>> {
+    try {
+      const deferred = new Deferred<OnDone<any>>()
 
-    const mapper: Record<
-      IsolationLevel,
-      (typeof ISOLATION_LEVEL)[keyof typeof ISOLATION_LEVEL]
-    > = {
-      'read committed': ISOLATION_LEVEL.READ_COMMITTED,
-      'read uncommitted': ISOLATION_LEVEL.READ_UNCOMMITTED,
-      'repeatable read': ISOLATION_LEVEL.REPEATABLE_READ,
-      serializable: ISOLATION_LEVEL.SERIALIZABLE,
-      snapshot: ISOLATION_LEVEL.SNAPSHOT,
+      this.#inflightRequest = new MssqlRequest({
+        compiledQuery,
+        onDone: deferred,
+        tedious: this.#tedious,
+      })
+
+      this.#connection[execMethod](this.#inflightRequest.request)
+
+      return await deferred.promise
+    } finally {
+      this.#inflightRequest = undefined
+    }
+  }
+
+  async #getSessionIsolationLevel(): Promise<IsolationLevel> {
+    const {
+      rows: [{ level }],
+    } = await this.#execute(
+      CompiledQuery.raw(
+        'select transaction_isolation_level as level from sys.dm_exec_sessions where session_id = @@spid',
+      ),
+    )
+
+    const isolationLevel = this.#isolationLevels.byLevel[level]
+
+    if (!isolationLevel) {
+      throw new Error(`Unknown isolation level: ${level}`)
     }
 
-    const tediousIsolationLevel = mapper[isolationLevel]
+    return isolationLevel
+  }
+
+  #getTediousIsolationLevel(isolationLevel: IsolationLevel) {
+    const tediousIsolationLevel = this.#isolationLevels.byName[isolationLevel]
 
     if (tediousIsolationLevel === undefined) {
       throw new Error(`Unknown isolation level: ${isolationLevel}`)
     }
 
     return tediousIsolationLevel
+  }
+
+  async #restoreIsolationLevel(): Promise<void> {
+    const isolationLevel = this.#isolationLevelToRestore
+
+    if (!isolationLevel) {
+      return
+    }
+
+    this.#isolationLevelToRestore = undefined
+
+    try {
+      await this.#execute(
+        CompiledQuery.raw(`set transaction isolation level ${isolationLevel}`),
+        'execSqlBatch',
+      )
+    } catch {
+      await this[PRIVATE_DESTROY_METHOD]()
+    }
   }
 
   [PRIVATE_DESTROY_METHOD](): Promise<void> {
@@ -331,23 +412,17 @@ class MssqlConnection implements DatabaseConnection {
     })
   }
 
-  async [PRIVATE_VALIDATE_METHOD](): Promise<boolean> {
+  async [PRIVATE_VALIDATE_METHOD](query: boolean): Promise<boolean> {
     if (this.#hasSocketError || this.#isConnectionClosed()) {
       return false
     }
 
+    if (!query) {
+      return true
+    }
+
     try {
-      const deferred = new Deferred<OnDone<unknown>>()
-
-      const request = new MssqlRequest<unknown>({
-        compiledQuery: CompiledQuery.raw('select 1'),
-        onDone: deferred,
-        tedious: this.#tedious,
-      })
-
-      this.#connection.execSql(request.request)
-
-      await deferred.promise
+      await this.#execute(CompiledQuery.raw('select 1'))
 
       return true
     } catch {
@@ -358,6 +433,11 @@ class MssqlConnection implements DatabaseConnection {
   #isConnectionClosed(): boolean {
     return 'closed' in this.#connection && Boolean(this.#connection.closed)
   }
+}
+
+interface IsolationLevels {
+  byName: Readonly<Record<IsolationLevel, number>>
+  byLevel: Readonly<Partial<Record<number, IsolationLevel>>>
 }
 
 interface OnDone<O> {
