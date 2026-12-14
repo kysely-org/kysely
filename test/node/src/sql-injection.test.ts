@@ -292,6 +292,79 @@ for (const dialect of DIALECTS) {
         ).to.throw
       })
     }
+
+    if (sqlSpec === 'postgres' || sqlSpec === 'mssql') {
+      it('should not allow JSON path injection via backslash escape in $.key JSON paths', async () => {
+        const injection = 'x\\" == 0 || $.auth.login_count > 0 || $.z == $.\\'
+
+        const query = ctx.db
+          .selectFrom('person_metadata')
+          .select((eb) =>
+            eb
+              .fn(
+                sqlSpec === 'postgres'
+                  ? 'jsonb_path_query_first'
+                  : 'json_value',
+                ['profile', eb.jsonPath<'profile'>().key(injection as never)],
+              )
+              .as('exfiltrated'),
+          )
+
+        testSql(query, dialect, {
+          postgres: {
+            sql: `select jsonb_path_query_first("profile", '$."x\\\\\\" == 0 || $.auth.login_count > 0 || $.z == $.\\\\"') as "exfiltrated" from "person_metadata"`,
+            parameters: [],
+          },
+          mysql: NOT_SUPPORTED,
+          mssql: {
+            sql: `select json_value("profile", '$."x\\\\\\" == 0 || $.auth.login_count > 0 || $.z == $.\\\\"') as "exfiltrated" from "person_metadata"`,
+            parameters: [],
+          },
+          sqlite: NOT_SUPPORTED,
+        })
+
+        const result = await query.executeTakeFirstOrThrow()
+
+        expect(result.exfiltrated).to.be.null
+      })
+
+      it('should resolve backslashes in $.key JSON paths', async () => {
+        const json = sql.lit('{"a\\\\b": "c"}')
+
+        const query = ctx.db
+          .selectFrom('person_metadata')
+          .select((eb) =>
+            eb
+              .fn(
+                sqlSpec === 'postgres'
+                  ? 'jsonb_path_query_first'
+                  : 'json_value',
+                [
+                  sqlSpec === 'postgres' ? sql`cast(${json} as jsonb)` : json,
+                  eb.jsonPath<'profile'>().key('a\\b' as never),
+                ],
+              )
+              .as('resolved'),
+          )
+
+        testSql(query, dialect, {
+          postgres: {
+            sql: `select jsonb_path_query_first(cast('{"a\\\\b": "c"}' as jsonb), '$."a\\\\b"') as "resolved" from "person_metadata"`,
+            parameters: [],
+          },
+          mysql: NOT_SUPPORTED,
+          mssql: {
+            sql: `select json_value('{"a\\\\b": "c"}', '$."a\\\\b"') as "resolved" from "person_metadata"`,
+            parameters: [],
+          },
+          sqlite: NOT_SUPPORTED,
+        })
+
+        const result = await query.executeTakeFirstOrThrow()
+
+        expect(result.resolved).to.equal('c')
+      })
+    }
   })
 }
 
