@@ -1091,10 +1091,6 @@ export class TransactionBuilder<DB> {
         transactionState.status = 'committing'
 
         await connectionProvider.provideConnection(async (connection) => {
-          if (transactionState.status !== 'committing') {
-            assertNotCommittedOrRolledBack(transactionState)
-          }
-
           await this.#props.driver.commitTransaction(connection)
           transactionState.status = 'committed'
         })
