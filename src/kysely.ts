@@ -441,9 +441,12 @@ export class Kysely<DB>
    * Provides a kysely instance bound to a single database connection.
    *
    * Before releasing the connection, waits for the callback's ongoing queries
-   * to finish. An open stream or controlled transaction counts as an ongoing
-   * query, so one that is still open when the callback returns keeps the
-   * connection from being released.
+   * to finish. Streams must be exhausted or closed, and controlled transactions
+   * committed or rolled back, before the callback returns. When consuming a
+   * stream with `for await`, exit the loop before returning.
+   *
+   * Queries started through the provided kysely instance after the callback
+   * settles are rejected.
    *
    * ### Examples
    *
