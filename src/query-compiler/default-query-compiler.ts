@@ -119,7 +119,7 @@ import type { QueryId } from '../util/query-id.js'
 import type { RenameConstraintNode } from '../operation-node/rename-constraint-node.js'
 
 const LIT_WRAP_REGEX = /'/g
-const JSON_PATH_MEMBER_WRAP_REGEX = /['"]/g
+const JSON_PATH_MEMBER_WRAP_REGEX = /[\\'"]/g
 
 export class DefaultQueryCompiler
   extends OperationNodeVisitor
@@ -1831,7 +1831,7 @@ export class DefaultQueryCompiler
 
   protected sanitizeJSONPathMemberValue(value: string): string {
     return value.replace(JSON_PATH_MEMBER_WRAP_REGEX, (char) =>
-      char === "'" ? "''" : '\\"',
+      char === '\\' ? '\\\\' : char === "'" ? "''" : '\\"',
     )
   }
 
