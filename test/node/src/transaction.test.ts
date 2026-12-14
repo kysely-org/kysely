@@ -1058,18 +1058,16 @@ describe('custom dialect: transaction', () => {
     const commitSpy = sandbox.spy(driver, 'commitTransaction')
     const rollbackSpy = sandbox.spy(driver, 'rollbackTransaction')
     const releaseSpy = sandbox.spy(driver, 'releaseConnection')
+    let query: Promise<unknown> | undefined
 
     const transaction = db.transaction().execute(async (trx) => {
-      void trx
-        .selectFrom('person')
-        .selectAll()
-        .execute()
-        .catch(() => {})
+      query = trx.selectFrom('person').selectAll().execute()
     })
     await setImmediate()
 
     queryFinished.resolve()
     await expect(transaction).to.be.rejectedWith(AbortedTransactionError)
+    await expect(query).to.be.rejectedWith(AbortedTransactionError)
     expect(commitSpy.notCalled).to.be.true
     expect(rollbackSpy.notCalled).to.be.true
     expect(releaseSpy.calledOnce).to.be.true
@@ -1084,18 +1082,16 @@ describe('custom dialect: transaction', () => {
     const commitSpy = sandbox.spy(driver, 'commitTransaction')
     const rollbackSpy = sandbox.spy(driver, 'rollbackTransaction')
     const releaseSpy = sandbox.spy(driver, 'releaseConnection')
+    let query: Promise<unknown> | undefined
 
     const transaction = db.transaction().execute(async (trx) => {
-      void trx
-        .selectFrom('person')
-        .selectAll()
-        .execute()
-        .catch(() => {})
+      query = trx.selectFrom('person').selectAll().execute()
     })
     await setImmediate()
 
     queryFinished.resolve()
     await expect(transaction).to.be.rejectedWith(CommittedTransactionError)
+    await expect(query).to.be.rejectedWith(CommittedTransactionError)
     expect(commitSpy.notCalled).to.be.true
     expect(rollbackSpy.notCalled).to.be.true
     expect(releaseSpy.calledOnce).to.be.true
