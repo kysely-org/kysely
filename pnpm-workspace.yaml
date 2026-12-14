@@ -44,7 +44,7 @@ auditConfig:
 
 catalogs:
   http:
-    hono: 4.13.20
+    hono: 5.0.2
   node:
     pathe: 2.0.3
 
