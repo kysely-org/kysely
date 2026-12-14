@@ -256,12 +256,12 @@ export class Kysely<DB>
    * 3. the exception is thrown again.
    * Otherwise the transaction is committed.
    *
-   * Before committing, waits for the transaction's ongoing and queued queries
+   * Before committing, waits for the transaction's inflight and queued queries
    * to finish. If one of them fails, the transaction is rolled back instead,
    * and the query's exception is thrown. Before rolling back, waits only for
    * the query that's already running, and rejects the queued ones. Once the
    * transaction starts committing or rolling back, new queries are rejected.
-   * An open stream counts as an ongoing query, so a stream that is neither
+   * An open stream counts as an inflight query, so a stream that is neither
    * exhausted nor closed when the callback returns keeps the transaction from
    * finishing.
    *
@@ -1063,11 +1063,11 @@ export class TransactionBuilder<DB> {
     validateTransactionSettings(settings)
 
     return this.#props.executor.provideConnection(async (connection) => {
-      const ongoingQueries = new Set<Promise<QueryFailure | undefined>>()
+      const inflightQueries = new Set<Promise<QueryFailure | undefined>>()
 
       const transactionState: ControlledTransactionState = {
         status: 'active',
-        ongoingQueries,
+        inflightQueries,
       }
 
       const connectionProvider = new SingleConnectionProvider(connection)
@@ -1091,7 +1091,7 @@ export class TransactionBuilder<DB> {
         if (transactionState.status === 'active') {
           transactionState.status = 'committing'
 
-          failure = (await Promise.all(ongoingQueries)).find(
+          failure = (await Promise.all(inflightQueries)).find(
             (result) => result !== undefined,
           )
         }
@@ -1618,7 +1618,7 @@ interface ControlledTransactionState {
     | 'rolled back'
     | 'aborted'
   readonly release?: () => void
-  readonly ongoingQueries?: Set<Promise<QueryFailure | undefined>>
+  readonly inflightQueries?: Set<Promise<QueryFailure | undefined>>
 }
 
 interface QueryFailure {
@@ -1752,17 +1752,17 @@ class NotCommittedOrRolledBackAssertingExecutor implements QueryExecutor {
   }
 
   #trackQuery(): (failure?: QueryFailure) => void {
-    const { ongoingQueries } = this.#transactionState
+    const { inflightQueries } = this.#transactionState
 
-    if (!ongoingQueries) {
+    if (!inflightQueries) {
       return () => {}
     }
 
     const settled = new Deferred<QueryFailure | undefined>()
-    ongoingQueries.add(settled.promise)
+    inflightQueries.add(settled.promise)
 
     return (failure) => {
-      ongoingQueries.delete(settled.promise)
+      inflightQueries.delete(settled.promise)
       settled.resolve(failure)
     }
   }

@@ -962,7 +962,7 @@ describe('custom dialect: transaction', () => {
     expect(rollbackSpy.notCalled).to.be.true
   })
 
-  it('should wait for an ongoing query to finish before committing a callback transaction', async () => {
+  it('should wait for an inflight query to finish before committing a callback transaction', async () => {
     const queryFinished = new Deferred<void>()
     sandbox.stub(connection, 'executeQuery').callsFake(async () => {
       await queryFinished.promise
@@ -984,7 +984,7 @@ describe('custom dialect: transaction', () => {
     expect(releaseSpy.calledOnce).to.be.true
   })
 
-  it('should wait for an ongoing query to finish before rolling back a callback transaction', async () => {
+  it('should wait for an inflight query to finish before rolling back a callback transaction', async () => {
     const queryError = new Error('query failed')
     const queryFinished = new Deferred<void>()
     const executeQueryStub = sandbox.stub(connection, 'executeQuery')
@@ -1017,7 +1017,7 @@ describe('custom dialect: transaction', () => {
     expect(releaseSpy.calledOnce).to.be.true
   })
 
-  it('should not roll back a callback transaction when an ongoing query reports an automatic rollback', async () => {
+  it('should not roll back a callback transaction when an inflight query reports an automatic rollback', async () => {
     const queryError = new Error('query failed')
     const rollbackError = new AbortedTransactionError()
     const queryFinished = new Deferred<void>()
@@ -1047,7 +1047,7 @@ describe('custom dialect: transaction', () => {
     expect(releaseSpy.calledOnce).to.be.true
   })
 
-  it('should not commit a callback transaction when an ongoing query reports an automatic rollback', async () => {
+  it('should not commit a callback transaction when an inflight query reports an automatic rollback', async () => {
     const queryFinished = new Deferred<void>()
     sandbox.stub(connection, 'executeQuery').callsFake(async () => {
       await queryFinished.promise
@@ -1071,7 +1071,7 @@ describe('custom dialect: transaction', () => {
     expect(releaseSpy.calledOnce).to.be.true
   })
 
-  it('should not commit a callback transaction when an ongoing query reports it is already committed', async () => {
+  it('should not commit a callback transaction when an inflight query reports it is already committed', async () => {
     const queryFinished = new Deferred<void>()
     sandbox.stub(connection, 'executeQuery').callsFake(async () => {
       await queryFinished.promise
@@ -1095,7 +1095,7 @@ describe('custom dialect: transaction', () => {
     expect(releaseSpy.calledOnce).to.be.true
   })
 
-  it('should roll back a callback transaction when an ongoing query fails', async () => {
+  it('should roll back a callback transaction when an inflight query fails', async () => {
     const queryError = new Error('query failed')
     const queryFinished = new Deferred<void>()
     sandbox.stub(connection, 'executeQuery').callsFake(async () => {
@@ -1122,7 +1122,7 @@ describe('custom dialect: transaction', () => {
     expect(releaseSpy.calledOnce).to.be.true
   })
 
-  it('should roll back a callback transaction when an ongoing stream fails', async () => {
+  it('should roll back a callback transaction when an inflight stream fails', async () => {
     const streamError = new Error('stream failed')
     const streamFinished = new Deferred<void>()
     sandbox.stub(connection, 'streamQuery').callsFake(async function* () {
