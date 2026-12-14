@@ -1,7 +1,15 @@
 import * as sinon from 'sinon'
-import { Connection, ISOLATION_LEVEL } from 'tedious'
+import * as Tarn from 'tarn'
+import * as Tedious from 'tedious'
+import {
+  Connection,
+  type ConnectionConfiguration,
+  ISOLATION_LEVEL,
+} from 'tedious'
 import {
   CompiledQuery,
+  Kysely,
+  MssqlDialect,
   MssqlDriver,
   MysqlDriver,
   PostgresDriver,
@@ -9,6 +17,7 @@ import {
   Transaction,
   TRANSACTION_ACCESS_MODES,
   AbortedTransactionError,
+  sql,
 } from '../../../dist/cjs/index.js'
 
 import {
@@ -20,6 +29,7 @@ import {
   Database,
   insertDefaultDataSet,
   DIALECTS,
+  DIALECT_CONFIGS,
 } from './test-setup.js'
 import { DatabaseError as PostgresError } from 'pg'
 import { SqliteError } from 'better-sqlite3'
@@ -240,6 +250,132 @@ for (const dialect of DIALECTS) {
       })
     }
 
+    if (dialect === 'mssql') {
+      it('should restore the default isolation level after a commit', async () => {
+        await ctx.db.connection().execute(async (conn) => {
+          await conn
+            .transaction()
+            .setIsolationLevel('serializable')
+            .execute(async (trx) => {
+              await trx.selectFrom('person').selectAll().execute()
+            })
+
+          expect(await getIsolationLevel(conn)).to.equal(
+            ISOLATION_LEVEL.READ_COMMITTED,
+          )
+        })
+      })
+
+      it('should restore the default isolation level after a rollback', async () => {
+        const error = new Error('rollback')
+
+        await ctx.db.connection().execute(async (conn) => {
+          await expect(
+            conn
+              .transaction()
+              .setIsolationLevel('serializable')
+              .execute(async (trx) => {
+                await trx.selectFrom('person').selectAll().execute()
+
+                throw error
+              }),
+          ).to.be.rejectedWith(error)
+
+          expect(await getIsolationLevel(conn)).to.equal(
+            ISOLATION_LEVEL.READ_COMMITTED,
+          )
+        })
+      })
+
+      it('should restore the isolation level the connection had before the transaction', async () => {
+        const db = createSingleConnectionDb({
+          connectionIsolationLevel: ISOLATION_LEVEL.SERIALIZABLE,
+        })
+
+        try {
+          await db.transaction().execute(async (trx) => {
+            expect(await getIsolationLevel(trx)).to.equal(
+              ISOLATION_LEVEL.READ_COMMITTED,
+            )
+          })
+
+          expect(await getIsolationLevel(db)).to.equal(
+            ISOLATION_LEVEL.SERIALIZABLE,
+          )
+        } finally {
+          await db.destroy()
+        }
+      })
+
+      it('should not begin a transaction when the session isolation level is unknown', async () => {
+        const { execSql } = Connection.prototype
+
+        sandbox.stub(Connection.prototype, 'execSql').callsFake(function (
+          this: Connection,
+          request,
+        ) {
+          if (
+            request.sqlTextOrProcedure?.includes('transaction_isolation_level')
+          ) {
+            request.sqlTextOrProcedure = 'select 0 as level'
+          }
+
+          return execSql.call(this, request)
+        })
+
+        await expect(
+          ctx.db
+            .transaction()
+            .setIsolationLevel('serializable')
+            .execute(async () => {}),
+        ).to.be.rejectedWith('Unknown isolation level: 0')
+
+        expect(tediousBeginTransactionSpy.notCalled).to.be.true
+      })
+
+      it('should close a connection when restoring its isolation level fails', async () => {
+        const { execSqlBatch } = Connection.prototype
+
+        sandbox.stub(Connection.prototype, 'execSqlBatch').callsFake(function (
+          this: Connection,
+          request,
+        ) {
+          if (
+            request.sqlTextOrProcedure ===
+            'set transaction isolation level read committed'
+          ) {
+            request.sqlTextOrProcedure = "raiserror('boom', 16, 1)"
+          }
+
+          return execSqlBatch.call(this, request)
+        })
+
+        const db = createSingleConnectionDb()
+
+        try {
+          const connectionId = await getConnectionId(db)
+
+          await db.connection().execute(async (conn) => {
+            await conn
+              .transaction()
+              .setIsolationLevel('serializable')
+              .execute(async (trx) => {
+                await trx.selectFrom('person').selectAll().execute()
+              })
+
+            await expect(getIsolationLevel(conn)).to.be.rejected
+          })
+
+          expect(await getConnectionId(db)).to.not.equal(connectionId)
+          expect(await getIsolationLevel(db)).to.equal(
+            ISOLATION_LEVEL.READ_COMMITTED,
+          )
+        } finally {
+          await db.destroy()
+        }
+      })
+    }
+
     it('should run multiple transactions in parallel', async () => {
       const threads = Array.from({ length: 100 }).map((_, index) => ({
         id: 1000000 + index + 1,
@@ -440,4 +576,43 @@ for (const dialect of DIALECTS) {
         .executeTakeFirst())
     }
   })
+}
+
+function createSingleConnectionDb(
+  options?: ConnectionConfiguration['options'],
+): Kysely<Database> {
+  return new Kysely<Database>({
+    dialect: new MssqlDialect({
+      tarn: { ...Tarn, options: { max: 1, min: 0 } },
+      tedious: {
+        ...Tedious,
+        connectionFactory: () =>
+          new Connection({
+            ...DIALECT_CONFIGS.mssql,
+            options: { ...DIALECT_CONFIGS.mssql.options, ...options },
+          }),
+      },
+      validateConnections: false,
+    }),
+  })
+}
+
+async function getIsolationLevel(db: Kysely<Database>): Promise<number> {
+  const { rows } = await sql<{
+    level: number
+  }>`select transaction_isolation_level as level from sys.dm_exec_sessions where session_id = @@spid`.execute(
+    db,
+  )
+
+  return rows[0].level
+}
+
+async function getConnectionId(db: Kysely<Database>): Promise<string> {
+  const { rows } = await sql<{
+    id: string
+  }>`select connection_id as id from sys.dm_exec_connections where session_id = @@spid`.execute(
+    db,
+  )
+
+  return rows[0].id
 }
