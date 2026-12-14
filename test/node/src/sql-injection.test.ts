@@ -292,6 +292,37 @@ for (const dialect of DIALECTS) {
         ).to.throw
       })
     }
+
+    if (sqlSpec === 'postgres') {
+      it('should not allow JSON path injection via backslash escape in $.key JSON paths', async () => {
+        const injection = 'x\\" == 0 || $.auth.login_count > 0 || $.z == $.\\'
+
+        const query = ctx.db
+          .selectFrom('person_metadata')
+          .select((eb) =>
+            eb
+              .fn('jsonb_path_query_first', [
+                'profile',
+                eb.jsonPath<'profile'>().key(injection as never),
+              ])
+              .as('exfiltrated'),
+          )
+
+        testSql(query, dialect, {
+          postgres: {
+            sql: `select jsonb_path_query_first("profile", '$."x\\\\\\" == 0 || $.auth.login_count > 0 || $.z == $.\\\\"') as "exfiltrated" from "person_metadata"`,
+            parameters: [],
+          },
+          mysql: NOT_SUPPORTED,
+          mssql: NOT_SUPPORTED,
+          sqlite: NOT_SUPPORTED,
+        })
+
+        const result = await query.executeTakeFirstOrThrow()
+
+        expect(result.exfiltrated).to.be.null
+      })
+    }
   })
 }
 

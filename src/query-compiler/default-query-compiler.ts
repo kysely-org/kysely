@@ -121,7 +121,7 @@ import type { AlterTypeNode } from '../operation-node/alter-type-node.js'
 import type { RenameValueNode } from '../operation-node/rename-value-node.js'
 
 const LIT_WRAP_REGEX = /'/g
-const JSON_PATH_MEMBER_WRAP_REGEX = /['"]/g
+const JSON_PATH_MEMBER_WRAP_REGEX = /[\\'"]/g
 
 export class DefaultQueryCompiler
   extends OperationNodeVisitor
@@ -1890,7 +1890,7 @@ export class DefaultQueryCompiler
 
   protected sanitizeJSONPathMemberValue(value: string): string {
     return value.replace(JSON_PATH_MEMBER_WRAP_REGEX, (char) =>
-      char === "'" ? "''" : '\\"',
+      char === '\\' ? '\\\\' : char === "'" ? "''" : '\\"',
     )
   }
 
