@@ -440,6 +440,14 @@ export class Kysely<DB>
   /**
    * Provides a kysely instance bound to a single database connection.
    *
+   * Before releasing the connection, waits for the callback's ongoing queries
+   * to finish. Streams must be exhausted or closed, and controlled transactions
+   * committed or rolled back, before the callback returns. When consuming a
+   * stream with `for await`, exit the loop before returning.
+   *
+   * Queries started through the provided kysely instance after the callback
+   * settles are rejected.
+   *
    * ### Examples
    *
    * ```ts
@@ -965,13 +973,40 @@ export class ConnectionBuilder<DB> {
   ): Promise<T> {
     return this.#props.executor.provideConnection(
       async (connection) => {
-        const executor = this.#props.executor.withConnectionProvider(
-          new SingleConnectionProvider(connection),
-        )
+        const connectionState: ConnectionState = { status: 'active' }
+        const connectionProvider = new SingleConnectionProvider(connection)
+
+        const executor = this.#props.executor.withConnectionProvider({
+          provideConnection: (consumer) => {
+            assertNotReleased(connectionState)
+
+            return connectionProvider.provideConnection(async (connection) => {
+              assertNotReleased(connectionState)
+
+              return await consumer(connection)
+            })
+          },
+        })
 
         const db = new Kysely<DB>({ ...this.#props, executor })
 
-        return await callback(db)
+        try {
+          const result = await callback(db)
+
+          await executor.provideConnection(async () => {
+            connectionState.status = 'released'
+          })
+
+          return result
+        } catch (error) {
+          connectionState.status = 'releasing'
+
+          await connectionProvider.provideConnection(async () => {
+            connectionState.status = 'released'
+          })
+
+          throw error
+        }
       },
       freeze({ signal: options?.signal }),
     )
@@ -979,6 +1014,16 @@ export class ConnectionBuilder<DB> {
 }
 
 interface ConnectionBuilderProps extends KyselyProps {}
+
+interface ConnectionState {
+  status: 'active' | 'releasing' | 'released'
+}
+
+function assertNotReleased(connectionState: ConnectionState): void {
+  if (connectionState.status !== 'active') {
+    throw new Error('Connection is already released')
+  }
+}
 
 export class TransactionBuilder<DB> {
   readonly #props: TransactionBuilderProps
