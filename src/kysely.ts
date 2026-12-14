@@ -38,7 +38,6 @@ import type { InsertResult } from './query-builder/insert-result.js'
 import type { UpdateResult } from './query-builder/update-result.js'
 import { createQueryId, type QueryId } from './util/query-id.js'
 import { type Compilable, isCompilable } from './util/compilable.js'
-import { Deferred } from './util/deferred.js'
 import { CaseBuilder } from './query-builder/case-builder.js'
 import { CaseNode } from './operation-node/case-node.js'
 import { parseExpression } from './parser/expression-parser.js'
@@ -257,13 +256,11 @@ export class Kysely<DB>
    * Otherwise the transaction is committed.
    *
    * Before committing, waits for the transaction's inflight and queued queries
-   * to finish. If one of them fails, the transaction is rolled back instead,
-   * and the query's exception is thrown. Before rolling back, waits only for
-   * the query that's already running, and rejects the queued ones. Once the
-   * transaction starts committing or rolling back, new queries are rejected.
-   * An open stream counts as an inflight query, so a stream that is neither
-   * exhausted nor closed when the callback returns keeps the transaction from
-   * finishing.
+   * to finish. Before rolling back, waits only for the query that's already
+   * running, and rejects the queued ones. Once the transaction starts
+   * committing or rolling back, new queries are rejected. An open stream counts
+   * as an inflight query, so a stream that is neither exhausted nor closed when
+   * the callback returns keeps the transaction from finishing.
    *
    * The callback function passed to the {@link TransactionBuilder.execute | execute}
    * method gets the transaction object as its only argument. The transaction is
@@ -1063,11 +1060,8 @@ export class TransactionBuilder<DB> {
     validateTransactionSettings(settings)
 
     return this.#props.executor.provideConnection(async (connection) => {
-      const inflightQueries = new Set<Promise<QueryFailure | undefined>>()
-
       const transactionState: ControlledTransactionState = {
         status: 'active',
-        inflightQueries,
       }
 
       const connectionProvider = new SingleConnectionProvider(connection)
@@ -1086,16 +1080,6 @@ export class TransactionBuilder<DB> {
 
         const result = await callback(transaction)
 
-        let failure: QueryFailure | undefined
-
-        if (transactionState.status === 'active') {
-          transactionState.status = 'committing'
-
-          failure = (await Promise.all(inflightQueries)).find(
-            (result) => result !== undefined,
-          )
-        }
-
         if (transactionState.status === 'aborted') {
           throw new AbortedTransactionError()
         }
@@ -1104,9 +1088,7 @@ export class TransactionBuilder<DB> {
           throw new CommittedTransactionError()
         }
 
-        if (failure) {
-          throw failure.error
-        }
+        transactionState.status = 'committing'
 
         await connectionProvider.provideConnection(async (connection) => {
           await this.#props.driver.commitTransaction(connection)
@@ -1618,11 +1600,6 @@ interface ControlledTransactionState {
     | 'rolled back'
     | 'aborted'
   readonly release?: () => void
-  readonly inflightQueries?: Set<Promise<QueryFailure | undefined>>
-}
-
-interface QueryFailure {
-  readonly error: unknown
 }
 
 interface ControlledTransactionProps extends KyselyProps {
@@ -1712,19 +1689,14 @@ class NotCommittedOrRolledBackAssertingExecutor implements QueryExecutor {
   ): Promise<QueryResult<R>> {
     assertNotCommittedOrRolledBack(this.#transactionState)
 
-    const settle = this.#trackQuery()
-
     try {
       return await this.#executor
         .withConnectionProvider(this)
         .executeQuery(compiledQuery, options)
     } catch (error) {
       endTransactionOnError(this.#transactionState, error)
-      settle({ error })
 
       throw error
-    } finally {
-      settle()
     }
   }
 
@@ -1735,35 +1707,14 @@ class NotCommittedOrRolledBackAssertingExecutor implements QueryExecutor {
   ): AsyncIterableIterator<QueryResult<R>> {
     assertNotCommittedOrRolledBack(this.#transactionState)
 
-    const settle = this.#trackQuery()
-
     try {
       yield* this.#executor
         .withConnectionProvider(this)
         .stream(compiledQuery, chunkSize, options)
     } catch (error) {
       endTransactionOnError(this.#transactionState, error)
-      settle({ error })
 
       throw error
-    } finally {
-      settle()
-    }
-  }
-
-  #trackQuery(): (failure?: QueryFailure) => void {
-    const { inflightQueries } = this.#transactionState
-
-    if (!inflightQueries) {
-      return () => {}
-    }
-
-    const settled = new Deferred<QueryFailure | undefined>()
-    inflightQueries.add(settled.promise)
-
-    return (failure) => {
-      inflightQueries.delete(settled.promise)
-      settled.resolve(failure)
     }
   }
 
