@@ -1514,7 +1514,15 @@ export class DefaultQueryCompiler
       this.append(this.getLeftExplainOptionsWrapper())
 
       if (node.options) {
+        const optionsStart = this.getSql().length
+
         this.visitNode(node.options)
+
+        const options = this.getSql().slice(optionsStart)
+
+        if (/#|--|;/.test(options)) {
+          throw new Error(`invalid explain options ${options}`)
+        }
 
         if (node.format) {
           this.append(this.getExplainOptionsDelimiter())
