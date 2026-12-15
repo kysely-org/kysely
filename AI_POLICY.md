@@ -8,6 +8,10 @@ request is read by a human with limited time.
 Collaborators, people invited to the [kysely-org](https://github.com/kysely-org)
 organization, are allowed to drive agents when contributing.
 
+They have earned our trust as individuals with a head on their shoulders and
+good taste and judgement. They push back on agents' output, and they don't
+waste our time.
+
 ## External contributors
 
 External contributors are not allowed to drive agents in pull requests.
