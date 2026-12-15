@@ -1207,13 +1207,6 @@ export class ControlledTransaction<
     this.#compileQuery = (node) => props.executor.compileQuery(node, queryId)
   }
 
-  #release(): void {
-    const release =
-      this.#props.transactionState.release ?? this.#props.connection!.release
-
-    release()
-  }
-
   get isCommitted(): boolean {
     return this.#props.transactionState.status === 'committed'
   }
@@ -1287,7 +1280,7 @@ export class ControlledTransaction<
           throw error
         }
 
-        this.#release()
+        this.#props.connection.release()
       })
     })
   }
@@ -1352,7 +1345,7 @@ export class ControlledTransaction<
           await this.#props.driver.rollbackTransaction(connection)
         } finally {
           transactionState.status = 'rolled back'
-          this.#release()
+          this.#props.connection.release()
         }
       })
     })
@@ -1644,10 +1637,7 @@ interface ControlledTransactionState {
 }
 
 interface ControlledTransactionProps extends KyselyProps {
-  /**
-   * @deprecated The connection is released through `transactionState.release`.
-   */
-  readonly connection?: ControlledConnection
+  readonly connection: ControlledConnection
   readonly transactionState: ControlledTransactionState
 }
 
