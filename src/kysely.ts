@@ -1219,7 +1219,10 @@ export class ControlledTransaction<
   }
 
   #release(): void {
-    this.#props.transactionState.release!()
+    const release =
+      this.#props.transactionState.release ?? this.#props.connection!.release
+
+    release()
   }
 
   get isCommitted(): boolean {
