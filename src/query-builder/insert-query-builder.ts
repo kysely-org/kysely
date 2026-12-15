@@ -55,7 +55,7 @@ import type { Explainable } from '../util/explainable.js'
 import {
   type ExplainFormat,
   parseExplainFormat,
-} from '../parser/explain-format-parser.js'
+} from '../parser/explain-parser.js'
 import type { Expression } from '../expression/expression.js'
 import type { KyselyTypeError } from '../util/type-error.js'
 import type { Streamable, StreamOptions } from '../util/streamable.js'

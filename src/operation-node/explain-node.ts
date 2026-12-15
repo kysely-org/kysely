@@ -1,4 +1,4 @@
-import type { ExplainFormat } from '../parser/explain-format-parser.js'
+import type { ExplainFormat } from '../parser/explain-parser.js'
 import { freeze } from '../util/object-utils.js'
 import type { OperationNode } from './operation-node.js'
 

@@ -65,7 +65,7 @@ import type { Explainable } from '../util/explainable.js'
 import {
   type ExplainFormat,
   parseExplainFormat,
-} from '../parser/explain-format-parser.js'
+} from '../parser/explain-parser.js'
 import {
   type SetOperandExpression,
   parseSetOperations,
