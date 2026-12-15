@@ -11,9 +11,10 @@ Collaborators, people invited to the [kysely-org](https://github.com/kysely-org)
 organization, are allowed to drive agents when contributing.
 
 They have earned our trust as individuals with a head on their shoulders and
-good taste and judgement. They push back on agents' output, verify their work,
-and follow our [style and design principles](./CONTRIBUTING.md#styledesign-philosophy).
-They own what they submit, and they don't waste our time.
+good taste and judgement. They know the library. They push back on agents'
+output, verify their work, and follow our
+[style and design principles](./CONTRIBUTING.md#styledesign-philosophy). They
+own what they submit, and they don't waste our time.
 
 ## External contributors
 
