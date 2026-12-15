@@ -12,7 +12,8 @@ organization, are allowed to drive agents when contributing.
 
 External contributors are not allowed to drive agents in pull requests.
 
-We can spot who does. We will not accept those pull requests, and we may ban
+We can spot who does, using various heuristics we shall not expose. We will not
+accept those pull requests, and we may ban
 their authors from the organization.
 
 Also read and follow [CONTRIBUTING.md](./CONTRIBUTING.md).
