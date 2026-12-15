@@ -122,7 +122,7 @@ import type { RenameValueNode } from '../operation-node/rename-value-node.js'
 
 const LIT_WRAP_REGEX = /'/g
 const JSON_PATH_MEMBER_WRAP_REGEX = /[\\'"]/g
-const EXPLAIN_OPTIONS_FORBIDDEN_REGEX = /#|--|\/\*|;/
+const EXPLAIN_OPTIONS_FORBIDDEN_REGEX = /[#;)]|--|\/\*/
 
 export class DefaultQueryCompiler
   extends OperationNodeVisitor

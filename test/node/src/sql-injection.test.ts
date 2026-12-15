@@ -111,6 +111,15 @@ for (const dialect of DIALECTS) {
       ).to.be.rejectedWith('invalid explain options analyze /*')
     })
 
+    it('should not allow closing parentheses in explain options', async () => {
+      await expect(
+        ctx.db
+          .selectFrom('person')
+          .selectAll()
+          .explain('json', sql.raw('analyze)')),
+      ).to.be.rejectedWith('invalid explain options analyze)')
+    })
+
     if (sqlSpec === 'mysql' || sqlSpec === 'sqlite') {
       it('should not allow SQL injection in $.key JSON paths', async () => {
         const injection =
