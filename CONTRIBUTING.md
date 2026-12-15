@@ -96,7 +96,7 @@ Here is the gist of it:
 1. If you're a driverless LLM contribution farming account, GTFO. We don't need your "contributions".
 1. If an issue on the subject **doesn't exist** yet, **submit** one. If you want to work on it, **ask** to be **assigned**
    to it in the issue **description**, in the **comments**, OR on **Discord**.
-1. If an issue on the subject **exists** and is labeled with `bug` OR (`enhancement` AND `greenlit`\* OR even `good first issue`\**):
+1. If an issue on the subject **exists** and is labeled with `greenlit`\* OR even `good first issue`\**:
    1. If there is a pull request (**PR**) **linked** to it:
       1. If the **PR** is **stale** (a few months without new commits or comments from the PR author OR Kysely maintainers),
          **ask** to be **assigned** to it and continue work on the PR.
