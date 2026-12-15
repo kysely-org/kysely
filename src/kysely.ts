@@ -255,6 +255,13 @@ export class Kysely<DB>
    * 3. the exception is thrown again.
    * Otherwise the transaction is committed.
    *
+   * Before committing, waits for the transaction's inflight and queued queries
+   * to finish. Before rolling back, waits only for the query that's already
+   * running, and rejects the queued ones. Once the transaction starts
+   * committing or rolling back, new queries are rejected. An open stream counts
+   * as an inflight query, so a stream that is neither exhausted nor closed when
+   * the callback returns keeps the transaction from finishing.
+   *
    * The callback function passed to the {@link TransactionBuilder.execute | execute}
    * method gets the transaction object as its only argument. The transaction is
    * of type {@link Transaction} which inherits {@link Kysely}. Any query
@@ -1057,10 +1064,10 @@ export class TransactionBuilder<DB> {
         status: 'active',
       }
 
+      const connectionProvider = new SingleConnectionProvider(connection)
+
       const executor = new NotCommittedOrRolledBackAssertingExecutor(
-        this.#props.executor.withConnectionProvider(
-          new SingleConnectionProvider(connection),
-        ),
+        this.#props.executor.withConnectionProvider(connectionProvider),
         transactionState,
       )
 
@@ -1081,16 +1088,34 @@ export class TransactionBuilder<DB> {
           throw new CommittedTransactionError()
         }
 
-        await this.#props.driver.commitTransaction(connection)
-        transactionState.status = 'committed'
+        transactionState.status = 'committing'
+
+        await connectionProvider.provideConnection(async (connection) => {
+          if (transactionState.status !== 'committing') {
+            assertNotCommittedOrRolledBack(transactionState)
+          }
+
+          await this.#props.driver.commitTransaction(connection)
+          transactionState.status = 'committed'
+        })
 
         return result
       } catch (error) {
         endTransactionOnError(transactionState, error)
 
-        if (transactionBegun && transactionState.status === 'active') {
-          await this.#props.driver.rollbackTransaction(connection)
-          transactionState.status = 'rolled back'
+        if (
+          transactionBegun &&
+          (transactionState.status === 'active' ||
+            transactionState.status === 'committing')
+        ) {
+          transactionState.status = 'rolling back'
+
+          await connectionProvider.provideConnection(async (connection) => {
+            if (transactionState.status === 'rolling back') {
+              await this.#props.driver.rollbackTransaction(connection)
+              transactionState.status = 'rolled back'
+            }
+          })
         }
 
         throw error
@@ -1571,7 +1596,13 @@ export class ControlledTransaction<
 }
 
 interface ControlledTransactionState {
-  status: 'active' | 'committed' | 'rolled back' | 'aborted'
+  status:
+    | 'active'
+    | 'committing'
+    | 'committed'
+    | 'rolling back'
+    | 'rolled back'
+    | 'aborted'
   readonly release?: () => void
 }
 
@@ -1642,7 +1673,10 @@ class NotCommittedOrRolledBackAssertingExecutor implements QueryExecutor {
     assertNotCommittedOrRolledBack(this.#transactionState)
 
     return this.#executor.provideConnection(async (connection) => {
-      assertNotCommittedOrRolledBack(this.#transactionState)
+      if (this.#transactionState.status !== 'committing') {
+        assertNotCommittedOrRolledBack(this.#transactionState)
+      }
+
       try {
         return await consumer(connection)
       } catch (error) {
@@ -1737,6 +1771,10 @@ function assertNotCommittedOrRolledBack(
     throw new CommittedTransactionError()
   }
 
+  if (transactionState.status === 'committing') {
+    throw new Error('Transaction is already committing')
+  }
+
   if (transactionState.status !== 'active') {
     throw new Error('Transaction is already rolled back')
   }
@@ -1746,7 +1784,11 @@ function endTransactionOnError(
   transactionState: ControlledTransactionState,
   error: unknown,
 ): void {
-  if (transactionState.status !== 'active') {
+  if (
+    transactionState.status !== 'active' &&
+    transactionState.status !== 'committing' &&
+    transactionState.status !== 'rolling back'
+  ) {
     return
   }
 
@@ -1754,9 +1796,9 @@ function endTransactionOnError(
     transactionState.status = 'aborted'
   } else if (isCommittedTransactionError(error)) {
     transactionState.status = 'committed'
+  } else {
+    return
   }
 
-  if (transactionState.status !== 'active') {
-    transactionState.release?.()
-  }
+  transactionState.release?.()
 }

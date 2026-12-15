@@ -1,4 +1,5 @@
 import * as sinon from 'sinon'
+import { setImmediate } from 'node:timers/promises'
 import * as Tarn from 'tarn'
 import * as Tedious from 'tedious'
 import {
@@ -959,5 +960,199 @@ describe('custom dialect: transaction', () => {
     ).to.be.rejectedWith(AbortedTransactionError)
     expect(commitSpy.notCalled).to.be.true
     expect(rollbackSpy.notCalled).to.be.true
+  })
+
+  it('should wait for an inflight query to finish before committing a callback transaction', async () => {
+    const queryFinished = new Deferred<void>()
+    sandbox.stub(connection, 'executeQuery').callsFake(async () => {
+      await queryFinished.promise
+      return { rows: [] }
+    })
+    const commitSpy = sandbox.spy(driver, 'commitTransaction')
+    const releaseSpy = sandbox.spy(driver, 'releaseConnection')
+
+    const transaction = db.transaction().execute(async (trx) => {
+      void trx.selectFrom('person').selectAll().execute()
+    })
+    await setImmediate()
+    expect(commitSpy.notCalled, 'commit waits for query').to.be.true
+    expect(releaseSpy.notCalled, 'connection is held').to.be.true
+
+    queryFinished.resolve()
+    await transaction
+    expect(commitSpy.calledOnce).to.be.true
+    expect(releaseSpy.calledOnce).to.be.true
+  })
+
+  it('should wait for an inflight query to finish before rolling back a callback transaction', async () => {
+    const queryError = new Error('query failed')
+    const queryFinished = new Deferred<void>()
+    const executeQueryStub = sandbox.stub(connection, 'executeQuery')
+    executeQueryStub.onFirstCall().rejects(queryError)
+    executeQueryStub.onSecondCall().callsFake(async () => {
+      await queryFinished.promise
+      return { rows: [] }
+    })
+    const rollbackSpy = sandbox.spy(driver, 'rollbackTransaction')
+    const releaseSpy = sandbox.spy(driver, 'releaseConnection')
+
+    const transaction = db
+      .transaction()
+      .execute(async (trx) => {
+        await Promise.all([
+          trx.selectFrom('person').selectAll().execute(),
+          trx.selectFrom('pet').selectAll().execute(),
+        ])
+      })
+      .catch((error: unknown) => error)
+    await setImmediate()
+    expect(executeQueryStub.calledTwice, 'second query is running').to.be.true
+    expect(rollbackSpy.notCalled, 'rollback waits for query').to.be.true
+    expect(releaseSpy.notCalled, 'connection is held').to.be.true
+
+    queryFinished.resolve()
+    expect(await transaction).to.equal(queryError)
+    expect(rollbackSpy.calledOnce).to.be.true
+    expect(rollbackSpy.calledAfter(executeQueryStub)).to.be.true
+    expect(releaseSpy.calledOnce).to.be.true
+  })
+
+  it('should not roll back a callback transaction when an inflight query reports an automatic rollback', async () => {
+    const queryError = new Error('query failed')
+    const rollbackError = new AbortedTransactionError()
+    const queryFinished = new Deferred<void>()
+    const executeQueryStub = sandbox.stub(connection, 'executeQuery')
+    executeQueryStub.onFirstCall().rejects(queryError)
+    executeQueryStub.onSecondCall().callsFake(async () => {
+      await queryFinished.promise
+      throw rollbackError
+    })
+    const rollbackSpy = sandbox.spy(driver, 'rollbackTransaction')
+    const releaseSpy = sandbox.spy(driver, 'releaseConnection')
+
+    const transaction = db
+      .transaction()
+      .execute(async (trx) => {
+        await Promise.all([
+          trx.selectFrom('person').selectAll().execute(),
+          trx.selectFrom('pet').selectAll().execute(),
+        ])
+      })
+      .catch((error: unknown) => error)
+    await setImmediate()
+
+    queryFinished.resolve()
+    expect(await transaction).to.equal(queryError)
+    expect(rollbackSpy.notCalled).to.be.true
+    expect(releaseSpy.calledOnce).to.be.true
+  })
+
+  it('should not commit a callback transaction when an inflight query reports an automatic rollback', async () => {
+    const queryFinished = new Deferred<void>()
+    sandbox.stub(connection, 'executeQuery').callsFake(async () => {
+      await queryFinished.promise
+      throw new AbortedTransactionError()
+    })
+    const commitSpy = sandbox.spy(driver, 'commitTransaction')
+    const rollbackSpy = sandbox.spy(driver, 'rollbackTransaction')
+    const releaseSpy = sandbox.spy(driver, 'releaseConnection')
+    let query: Promise<unknown> | undefined
+
+    const transaction = db.transaction().execute(async (trx) => {
+      query = trx.selectFrom('person').selectAll().execute()
+    })
+    await setImmediate()
+
+    queryFinished.resolve()
+    await expect(transaction).to.be.rejectedWith(AbortedTransactionError)
+    await expect(query).to.be.rejectedWith(AbortedTransactionError)
+    expect(commitSpy.notCalled).to.be.true
+    expect(rollbackSpy.notCalled).to.be.true
+    expect(releaseSpy.calledOnce).to.be.true
+  })
+
+  it('should run queries queued before a callback transaction returns', async () => {
+    const queryFinished = new Deferred<void>()
+    const executeQueryStub = sandbox
+      .stub(connection, 'executeQuery')
+      .callsFake(async () => {
+        await queryFinished.promise
+        return { rows: [] }
+      })
+    const commitSpy = sandbox.spy(driver, 'commitTransaction')
+
+    const transaction = db.transaction().execute(async (trx) => {
+      void trx.selectFrom('person').selectAll().execute()
+      void trx.selectFrom('pet').selectAll().execute()
+    })
+    await setImmediate()
+
+    queryFinished.resolve()
+    await transaction
+    expect(executeQueryStub.calledTwice).to.be.true
+    expect(commitSpy.calledOnce).to.be.true
+    expect(commitSpy.calledAfter(executeQueryStub)).to.be.true
+  })
+
+  it('should reject queries started after a callback transaction returns', async () => {
+    const queryFinished = new Deferred<void>()
+    const executeQueryStub = sandbox
+      .stub(connection, 'executeQuery')
+      .callsFake(async () => {
+        await queryFinished.promise
+        return { rows: [] }
+      })
+    const commitSpy = sandbox.spy(driver, 'commitTransaction')
+    let escapedTrx: Transaction<Database> | undefined
+
+    const transaction = db.transaction().execute(async (trx) => {
+      escapedTrx = trx
+      void trx.selectFrom('person').selectAll().execute()
+    })
+    await setImmediate()
+
+    await expect(
+      escapedTrx!.selectFrom('pet').selectAll().execute(),
+    ).to.be.rejectedWith('Transaction is already committing')
+
+    queryFinished.resolve()
+    await transaction
+    expect(executeQueryStub.calledOnce).to.be.true
+    expect(commitSpy.calledOnce).to.be.true
+  })
+
+  it('should not run queued queries before rolling back a callback transaction', async () => {
+    const queryError = new Error('query failed')
+    const queryFinished = new Deferred<void>()
+    const executeQueryStub = sandbox.stub(connection, 'executeQuery')
+    executeQueryStub.onFirstCall().rejects(queryError)
+    executeQueryStub.onSecondCall().callsFake(async () => {
+      await queryFinished.promise
+      return { rows: [] }
+    })
+    const rollbackSpy = sandbox.spy(driver, 'rollbackTransaction')
+    let queuedQuery: Promise<unknown> | undefined
+
+    const transaction = db
+      .transaction()
+      .execute(async (trx) => {
+        const queries = [
+          trx.selectFrom('person').selectAll().execute(),
+          trx.selectFrom('pet').selectAll().execute(),
+          trx.selectFrom('toy').selectAll().execute(),
+        ]
+        queuedQuery = queries[2].catch((error: unknown) => error)
+        await Promise.all(queries)
+      })
+      .catch((error: unknown) => error)
+    await setImmediate()
+
+    queryFinished.resolve()
+    expect(await transaction).to.equal(queryError)
+    expect(await queuedQuery)
+      .to.be.instanceOf(Error)
+      .with.property('message', 'Transaction is already rolled back')
+    expect(executeQueryStub.calledTwice).to.be.true
+    expect(rollbackSpy.calledOnce).to.be.true
   })
 })
