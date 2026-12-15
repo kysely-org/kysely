@@ -1291,13 +1291,13 @@ export class ControlledTransaction<
 
         try {
           await this.#props.driver.commitTransaction(connection)
+          transactionState.status = 'committed'
         } catch (error) {
           transactionState.status = 'active'
           endTransactionOnError(transactionState, error)
           throw error
         }
 
-        transactionState.status = 'committed'
         this.#releaseConnection()
       })
     })
