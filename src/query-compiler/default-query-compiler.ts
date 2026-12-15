@@ -1520,7 +1520,7 @@ export class DefaultQueryCompiler
 
         const options = this.getSql().slice(optionsStart)
 
-        if (/#|--|;/.test(options)) {
+        if (/#|--|\/\*|;/.test(options)) {
           throw new Error(`invalid explain options ${options}`)
         }
 
