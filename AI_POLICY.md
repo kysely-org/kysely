@@ -1,0 +1,35 @@
+# AI Policy
+
+Kysely is maintained by humans. Every issue, comment, security report and pull
+request is read by a human with limited time.
+
+## Collaborators
+
+Collaborators, people invited to the [kysely-org](https://github.com/kysely-org)
+organization, are allowed to drive agents when contributing.
+
+## External contributors
+
+External contributors are not allowed to drive agents in pull requests.
+
+We can spot who does. We will not accept those pull requests, and we may ban
+their authors from the organization.
+
+Also read and follow [CONTRIBUTING.md](./CONTRIBUTING.md).
+
+## Issues and security reports
+
+Using an agent to write an issue or a security report is fine. Append a line
+to the description that credits the agent and model, followed by your prompts
+in a collapsed section:
+
+```md
+Written with <agent> (<model>).
+
+<details>
+<summary>Prompts</summary>
+
+...
+
+</details>
+```
