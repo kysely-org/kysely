@@ -1316,11 +1316,11 @@ describe('controlled transaction', () => {
       AbortedTransactionError,
     )
     const queuedStream = expect(savedQuery.stream().next()).to.be.rejectedWith(
-      AbortedTransactionError,
+      'Transaction is already committing',
     )
     const queuedConsumer = expect(
       trx.getExecutor().provideConnection(consumer),
-    ).to.be.rejectedWith(AbortedTransactionError)
+    ).to.be.rejectedWith('Transaction is already committing')
 
     finished.reject(rollbackError)
     await failedQuery
@@ -1381,7 +1381,7 @@ describe('controlled transaction', () => {
     )
     const query = expect(
       trx.selectFrom('person').selectAll().execute(),
-    ).to.be.rejectedWith(AbortedTransactionError)
+    ).to.be.rejectedWith('Transaction is already committing')
 
     finished.reject(rollbackError)
     await completion
@@ -1500,6 +1500,7 @@ describe('controlled transaction', () => {
 
   for (const command of ['commit', 'rollback'] as const) {
     const message = `Transaction is already ${command === 'commit' ? 'committed' : 'rolled back'}`
+    const queuedMessage = `Transaction is already ${command === 'commit' ? 'committing' : 'rolled back'}`
 
     it(`should reject saved commands after ${command}`, async () => {
       const trx = await startTransactionWithSavepoint()
@@ -1536,7 +1537,7 @@ describe('controlled transaction', () => {
       const completion = trx[command]().execute()
       const query = expect(
         trx.selectFrom('person').selectAll().execute(),
-      ).to.be.rejectedWith(message)
+      ).to.be.rejectedWith(queuedMessage)
 
       finished.resolve()
       await completion
@@ -1551,7 +1552,7 @@ describe('controlled transaction', () => {
       const completion = trx[command]().execute()
       const stream = expect(
         trx.selectFrom('person').selectAll().stream().next(),
-      ).to.be.rejectedWith(message)
+      ).to.be.rejectedWith(queuedMessage)
 
       finished.resolve()
       await completion
@@ -1571,7 +1572,7 @@ describe('controlled transaction', () => {
         trx.releaseSavepoint('foo'),
       ]
       const results = commands.map((queuedCommand) =>
-        expect(queuedCommand.execute()).to.be.rejectedWith(message),
+        expect(queuedCommand.execute()).to.be.rejectedWith(queuedMessage),
       )
 
       finished.resolve()
@@ -1587,7 +1588,7 @@ describe('controlled transaction', () => {
       const consumer = sandbox.spy(async () => undefined)
       const result = expect(
         trx.getExecutor().provideConnection(consumer),
-      ).to.be.rejectedWith(message)
+      ).to.be.rejectedWith(queuedMessage)
 
       finished.resolve()
       await completion
@@ -1595,6 +1596,29 @@ describe('controlled transaction', () => {
       expect(consumer.notCalled).to.be.true
     })
   }
+
+  it('should reject queries started while commit waits for an inflight query', async () => {
+    const trx = await db.startTransaction().execute()
+    const queryFinished = new Deferred<void>()
+    const executeQueryStub = sandbox
+      .stub(connection, 'executeQuery')
+      .callsFake(async () => {
+        await queryFinished.promise
+        return { rows: [] }
+      })
+    const commitSpy = sandbox.spy(driver, 'commitTransaction')
+    void trx.selectFrom('person').selectAll().execute()
+    const completion = trx.commit().execute()
+    const query = expect(
+      trx.selectFrom('pet').selectAll().execute(),
+    ).to.be.rejectedWith('Transaction is already committing')
+
+    queryFinished.resolve()
+    await completion
+    await query
+    expect(executeQueryStub.calledOnce).to.be.true
+    expect(commitSpy.calledOnce).to.be.true
+  })
 
   it('should reject a queued query and release once when rollback fails', async () => {
     const trx = await startTransactionWithSavepoint()
@@ -1914,6 +1938,67 @@ describe('controlled transaction', () => {
     expect(() => markAsCommittedTransactionErrorOrThrow('nope'))
       .to.throw(CommittedTransactionError)
       .with.property('cause', 'nope')
+  })
+
+  it('should not run queued queries before rollback', async () => {
+    const trx = await db.startTransaction().execute()
+    const queryFinished = new Deferred<void>()
+    const executeQueryStub = sandbox
+      .stub(connection, 'executeQuery')
+      .callsFake(async () => {
+        await queryFinished.promise
+        return { rows: [] }
+      })
+    const rollbackSpy = sandbox.spy(driver, 'rollbackTransaction')
+    const ongoingQuery = trx.selectFrom('person').selectAll().execute()
+    const queuedQuery = trx
+      .selectFrom('pet')
+      .selectAll()
+      .execute()
+      .catch((error: unknown) => error)
+
+    const completion = trx.rollback().execute()
+    await setImmediate()
+    expect(rollbackSpy.notCalled, 'rollback waits for query').to.be.true
+
+    queryFinished.resolve()
+    expect(await ongoingQuery).to.eql([])
+    await completion
+    expect(await queuedQuery)
+      .to.be.instanceOf(Error)
+      .with.property('message', 'Transaction is already rolled back')
+    expect(executeQueryStub.calledOnce).to.be.true
+    expect(rollbackSpy.calledOnce).to.be.true
+  })
+
+  it('should not roll back when an ongoing query reports an automatic rollback', async () => {
+    const trx = await db.startTransaction().execute()
+    const queryFinished = new Deferred<void>()
+    const rollbackError = new AbortedTransactionError()
+    sandbox.stub(connection, 'executeQuery').callsFake(async () => {
+      await queryFinished.promise
+      throw rollbackError
+    })
+    const rollbackSpy = sandbox.spy(driver, 'rollbackTransaction')
+    const releaseSpy = sandbox.spy(driver, 'releaseConnection')
+    const ongoingQuery = trx
+      .selectFrom('person')
+      .selectAll()
+      .execute()
+      .catch((error: unknown) => error)
+
+    const completion = trx
+      .rollback()
+      .execute()
+      .catch((error: unknown) => error)
+    await setImmediate()
+
+    queryFinished.resolve()
+    expect(await ongoingQuery).to.equal(rollbackError)
+    expect(await completion).to.be.instanceOf(AbortedTransactionError)
+    expect(trx.isRolledBack).to.be.true
+    expect(rollbackSpy.notCalled).to.be.true
+    expect(releaseSpy.calledOnce).to.be.true
   })
 })
 
