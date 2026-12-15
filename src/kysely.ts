@@ -1249,8 +1249,8 @@ export class ControlledTransaction<
    * {@link isCommitted} is `true` even though this command failed.
    *
    * If committing fails in any other way, the transaction is in an unknown
-   * state: it might still be open, or the database might have ended it. Queries
-   * are rejected, and it can only be committed again or rolled back.
+   * state: it might still be open, or the database might have ended it. Every
+   * action except {@link rollback} is rejected, so it can only be rolled back.
    *
    * Waits for inflight and queued queries to finish. Queries started after
    * this command are rejected. Streams must be exhausted or closed before
@@ -1284,9 +1284,7 @@ export class ControlledTransaction<
     return new Command(async (): Promise<void> => {
       const { transactionState } = this.#props
 
-      if (transactionState.status !== 'unknown') {
-        assertNotCommittedOrRolledBack(transactionState)
-      }
+      assertNotCommittedOrRolledBack(transactionState)
 
       transactionState.status = 'committing'
 

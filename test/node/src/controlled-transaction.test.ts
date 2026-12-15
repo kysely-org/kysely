@@ -1640,11 +1640,10 @@ describe('custom dialect: controlled transaction', () => {
     }
   })
 
-  it('should allow retrying a failed commit', async () => {
+  it('should reject retrying a failed commit', async () => {
     const commandError = new Error('commit failed')
     const commandStub = sandbox.stub(driver, 'commitTransaction')
-    commandStub.onFirstCall().rejects(commandError)
-    commandStub.onSecondCall().resolves()
+    commandStub.rejects(commandError)
     const releaseSpy = sandbox.spy(driver, 'releaseConnection')
     const trx = await db.startTransaction().execute()
     const completion = trx.commit()
@@ -1656,9 +1655,11 @@ describe('custom dialect: controlled transaction', () => {
     expect(trx.isRolledBack).to.be.false
     expect(releaseSpy.notCalled).to.be.true
 
-    await completion.execute()
-    expect(commandStub.calledTwice).to.be.true
-    expect(releaseSpy.calledOnce).to.be.true
+    await expect(completion.execute()).to.be.rejectedWith(
+      'Transaction is in an unknown state',
+    )
+    expect(commandStub.calledOnce).to.be.true
+    expect(releaseSpy.notCalled).to.be.true
   })
 
   it('should reject queries after a failed commit', async () => {
