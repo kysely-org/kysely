@@ -195,3 +195,12 @@ PR's description. E.g. `closes #123` will link the PR to issue/pull request #123
 1. run `docker compose up -d` in your terminal to spin up database instances.
 
 1. run `pnpm test` in your terminal.
+
+## 🔑 Becoming a Collaborator
+
+There's no application process. If we like what you contribute and trust you, we might invite you to the
+[kysely-org](https://github.com/kysely-org) organization at some random point.
+
+Don't ask or demand to be invited. That's asshole behavior.
+
+Collaborators are allowed to drive agents when contributing. See [AI_POLICY.md](./AI_POLICY.md).

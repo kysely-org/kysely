@@ -3,6 +3,8 @@
 Kysely is maintained by humans. Every issue, comment, security report and pull
 request is read by a human with limited time.
 
+Read and follow [CONTRIBUTING.md](./CONTRIBUTING.md).
+
 ## Collaborators
 
 Collaborators, people invited to the [kysely-org](https://github.com/kysely-org)
@@ -16,13 +18,13 @@ own what they submit, and they don't waste our time.
 
 ## External contributors
 
-External contributors are not allowed to drive agents in pull requests.
+External contributors are not allowed to drive agents in pull requests or
+comments, including asking to be assigned to an issue. Driving means any use of
+agents, for any part of the work.
 
 We can spot who does, using various heuristics we shall not expose. We will not
-accept those pull requests, and we may ban their authors from the
-organization.
-
-Also read and follow [CONTRIBUTING.md](./CONTRIBUTING.md).
+accept those pull requests, we will hide those comments, and we may ban their
+authors from the organization.
 
 ## Issues and security reports
 
