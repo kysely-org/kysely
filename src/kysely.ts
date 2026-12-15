@@ -1245,10 +1245,6 @@ export class ControlledTransaction<
    * committed, releases the connection and throws the error, so
    * {@link isCommitted} is `true` even though this command failed.
    *
-   * If committing fails in any other way, the transaction is in an unknown
-   * state: it might still be open, or the database might have ended it. Every
-   * action except {@link rollback} is rejected, so it can only be rolled back.
-   *
    * Waits for inflight and queued queries to finish. Queries started after
    * this command are rejected. Streams must be exhausted or closed before
    * awaiting this command. When consuming a stream with `for await`, exit the
@@ -1294,12 +1290,8 @@ export class ControlledTransaction<
           await this.#props.driver.commitTransaction(connection)
           transactionState.status = 'committed'
         } catch (error) {
+          transactionState.status = 'active'
           endTransactionOnError(transactionState, error)
-
-          if (transactionState.status === 'committing') {
-            transactionState.status = 'unknown'
-          }
-
           throw error
         }
 
@@ -1354,9 +1346,7 @@ export class ControlledTransaction<
     return new Command(async (): Promise<void> => {
       const { transactionState } = this.#props
 
-      if (transactionState.status !== 'unknown') {
-        assertNotCommittedOrRolledBack(transactionState)
-      }
+      assertNotCommittedOrRolledBack(transactionState)
 
       transactionState.status = 'rolling back'
 
@@ -1658,7 +1648,6 @@ interface ControlledTransactionState {
     | 'rolling back'
     | 'rolled back'
     | 'aborted'
-    | 'unknown'
   readonly release?: () => void
 }
 
@@ -1834,10 +1823,6 @@ function assertNotCommittedOrRolledBack(
 
   if (transactionState.status === 'committing') {
     throw new Error('Transaction is already committing')
-  }
-
-  if (transactionState.status === 'unknown') {
-    throw new Error('Transaction is in an unknown state')
   }
 
   if (transactionState.status !== 'active') {

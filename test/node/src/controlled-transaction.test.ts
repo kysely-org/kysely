@@ -1640,10 +1640,11 @@ describe('custom dialect: controlled transaction', () => {
     }
   })
 
-  it('should reject retrying a failed commit', async () => {
+  it('should allow retrying a failed commit', async () => {
     const commandError = new Error('commit failed')
     const commandStub = sandbox.stub(driver, 'commitTransaction')
-    commandStub.rejects(commandError)
+    commandStub.onFirstCall().rejects(commandError)
+    commandStub.onSecondCall().resolves()
     const releaseSpy = sandbox.spy(driver, 'releaseConnection')
     const trx = await db.startTransaction().execute()
     const completion = trx.commit()
@@ -1655,40 +1656,9 @@ describe('custom dialect: controlled transaction', () => {
     expect(trx.isRolledBack).to.be.false
     expect(releaseSpy.notCalled).to.be.true
 
-    await expect(completion.execute()).to.be.rejectedWith(
-      'Transaction is in an unknown state',
-    )
-    expect(commandStub.calledOnce).to.be.true
-    expect(releaseSpy.notCalled).to.be.true
-  })
-
-  it('should reject queries after a failed commit', async () => {
-    sandbox
-      .stub(driver, 'commitTransaction')
-      .rejects(new Error('commit failed'))
-    const trx = await db.startTransaction().execute()
-    await expect(trx.commit().execute()).to.be.rejectedWith('commit failed')
-    const querySpy = sandbox.spy(connection, 'executeQuery')
-
-    await expect(
-      trx.selectFrom('person').selectAll().execute(),
-    ).to.be.rejectedWith('Transaction is in an unknown state')
-    expect(querySpy.notCalled).to.be.true
-  })
-
-  it('should allow rolling back after a failed commit', async () => {
-    sandbox
-      .stub(driver, 'commitTransaction')
-      .rejects(new Error('commit failed'))
-    const rollbackSpy = sandbox.spy(driver, 'rollbackTransaction')
-    const releaseSpy = sandbox.spy(driver, 'releaseConnection')
-    const trx = await db.startTransaction().execute()
-    await expect(trx.commit().execute()).to.be.rejectedWith('commit failed')
-
-    await trx.rollback().execute()
-    expect(rollbackSpy.calledOnce).to.be.true
+    await completion.execute()
+    expect(commandStub.calledTwice).to.be.true
     expect(releaseSpy.calledOnce).to.be.true
-    expect(trx.isRolledBack).to.be.true
   })
 
   for (const command of ['commit', 'rollback'] as const) {
