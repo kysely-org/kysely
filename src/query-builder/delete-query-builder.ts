@@ -53,6 +53,7 @@ import {
   type DirectedOrderByStringReference,
 } from '../parser/order-by-parser.js'
 import type { Explainable, ExplainFormat } from '../util/explainable.js'
+import { parseExplainFormat } from '../parser/explain-format-parser.js'
 import type { AliasedExpression, Expression } from '../expression/expression.js'
 import {
   type ComparisonOperatorExpression,
@@ -1176,7 +1177,7 @@ export class DeleteQueryBuilder<DB, TB extends keyof DB, O>
       ...this.#props,
       queryNode: QueryNode.cloneWithExplain(
         this.#props.queryNode,
-        format,
+        parseExplainFormat(format),
         options,
       ),
     })

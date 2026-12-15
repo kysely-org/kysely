@@ -76,6 +76,19 @@ for (const dialect of DIALECTS) {
       await assertDidNotDropTable(ctx, 'person')
     })
 
+    it('should not allow SQL injection in explain formats', async () => {
+      await expect(
+        ctx.db
+          .selectFrom('person')
+          .selectAll()
+          .explain('json) select 1; drop table person; --' as never),
+      ).to.be.rejectedWith(
+        'invalid ExplainFormat json) select 1; drop table person; --',
+      )
+
+      await assertDidNotDropTable(ctx, 'person')
+    })
+
     if (sqlSpec === 'mysql' || sqlSpec === 'sqlite') {
       it('should not allow SQL injection in $.key JSON paths', async () => {
         const injection =
