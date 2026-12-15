@@ -1236,9 +1236,10 @@ export class ControlledTransaction<
    * committed, releases the connection and throws the error, so
    * {@link isCommitted} is `true` even though this command failed.
    *
-   * Waits for ongoing queries to finish. Streams must be exhausted or closed
-   * before awaiting this command. When consuming a stream with `for await`,
-   * exit the loop before committing.
+   * Waits for inflight and queued queries to finish. Queries started after
+   * this command are rejected. Streams must be exhausted or closed before
+   * awaiting this command. When consuming a stream with `for await`, exit the
+   * loop before committing.
    *
    * See {@link rollback}.
    *
@@ -1267,19 +1268,28 @@ export class ControlledTransaction<
     return new Command(async (): Promise<void> => {
       const { transactionState } = this.#props
 
-      await this.#props.executor.provideConnection(async (connection) => {
-        transactionState.status = 'committing'
+      assertNotCommittedOrRolledBack(transactionState)
 
-        try {
-          await this.#props.driver.commitTransaction(connection)
-        } catch (error) {
-          transactionState.status = 'active'
-          throw error
-        }
+      transactionState.status = 'committing'
 
-        transactionState.status = 'committed'
-        this.#props.connection.release()
-      })
+      await this.#props.connectionProvider.provideConnection(
+        async (connection) => {
+          if (transactionState.status !== 'committing') {
+            assertNotCommittedOrRolledBack(transactionState)
+          }
+
+          try {
+            await this.#props.driver.commitTransaction(connection)
+          } catch (error) {
+            transactionState.status = 'active'
+            endTransactionOnError(transactionState, error)
+            throw error
+          }
+
+          transactionState.status = 'committed'
+          this.#props.connection.release()
+        },
+      )
     })
   }
 
