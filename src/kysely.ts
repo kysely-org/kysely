@@ -1218,11 +1218,8 @@ export class ControlledTransaction<
     this.#compileQuery = (node) => props.executor.compileQuery(node, queryId)
   }
 
-  #releaseConnection(): void {
-    const release =
-      this.#props.transactionState.release ?? this.#props.connection?.release
-
-    release?.()
+  #release(): void {
+    this.#props.transactionState.release!()
   }
 
   get isCommitted(): boolean {
@@ -1306,7 +1303,7 @@ export class ControlledTransaction<
           throw error
         }
 
-        this.#releaseConnection()
+        this.#release()
       })
     })
   }
@@ -1373,7 +1370,7 @@ export class ControlledTransaction<
           await this.#props.driver.rollbackTransaction(connection)
         } finally {
           transactionState.status = 'rolled back'
-          this.#releaseConnection()
+          this.#release()
         }
       })
     })
