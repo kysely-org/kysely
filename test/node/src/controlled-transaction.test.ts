@@ -1343,9 +1343,7 @@ describe('custom dialect: controlled transaction', () => {
       'Transaction is already committing',
     )
     const queuedConsumer = expect(
-      Promise.resolve().then(() =>
-        trx.getExecutor().provideConnection(consumer),
-      ),
+      trx.getExecutor().provideConnection(consumer),
     ).to.be.rejectedWith('Transaction is already committing')
 
     finished.reject(rollbackError)
@@ -1766,9 +1764,7 @@ describe('custom dialect: controlled transaction', () => {
       const completion = trx[command]().execute()
       const consumer = sandbox.spy(async () => undefined)
       const result = expect(
-        Promise.resolve().then(() =>
-          trx.getExecutor().provideConnection(consumer),
-        ),
+        trx.getExecutor().provideConnection(consumer),
       ).to.be.rejectedWith(queuedMessage)
 
       finished.resolve()

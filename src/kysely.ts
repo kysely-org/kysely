@@ -1710,7 +1710,17 @@ class NotCommittedOrRolledBackAssertingExecutor implements QueryExecutor {
     consumer: (connection: DatabaseConnection) => Promise<T>,
     options?: AbortableOperationOptions,
   ): Promise<T> {
-    assertNotCommittedOrRolledBack(this.#transactionState)
+    try {
+      assertNotCommittedOrRolledBack(this.#transactionState)
+    } catch (error) {
+      const { status } = this.#transactionState
+
+      if (status === 'committing' || status === 'rolling back') {
+        return Promise.reject(error)
+      }
+
+      throw error
+    }
 
     return this.#executor.provideConnection(async (connection) => {
       if (this.#transactionState.status !== 'committing') {
