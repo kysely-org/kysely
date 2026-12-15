@@ -275,8 +275,8 @@ importers:
         specifier: npm:lodash.merge@4.6.1
         version: lodash.merge@4.6.1
       remeda:
-        specifier: 2.62.2
-        version: 2.62.2
+        specifier: 2.62.4
+        version: 2.62.4
       semver:
         specifier: 7.8.6
         version: 7.8.6
@@ -7366,8 +7366,8 @@ packages:
   remark-stringify@11.0.0:
     resolution: {integrity: sha512-1OSmLd3awB/t8qdoEOMazZkNsfVTeY4fTsgzcQFdXNq8ToTN4ZGwrMnlda4K6smTFKD+GRV6O48i6Z4iKgPPpw==}
 
-  remeda@2.62.2:
-    resolution: {integrity: sha512-yhYfowrECXAgq0Izf4ucBIxBMUnHZQmqlV7h0483V2Ej8sjGwI2qivOvJB2Yiaqo16xP/okIhv7X9jjT0Vla2Q==}
+  remeda@2.62.4:
+    resolution: {integrity: sha512-u0uEqb84MKrAEl8oiL98KI0BHT/6h64XlEFv2lg7FBHHMmsWp7FRhPeZo94fzP5UW9dmBgF+067KSwfRczOdoA==}
     engines: {node: '>=18.0.0'}
 
   renderkid@3.0.0:
@@ -17200,7 +17200,7 @@ snapshots:
       mdast-util-to-markdown: 2.1.2
       unified: 11.0.5
 
-  remeda@2.62.2: {}
+  remeda@2.62.4: {}
 
   renderkid@3.0.0:
     dependencies:
