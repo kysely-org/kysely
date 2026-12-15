@@ -201,6 +201,6 @@ PR's description. E.g. `closes #123` will link the PR to issue/pull request #123
 There's no application process. If we like what you contribute and trust you, we might invite you to the
 [kysely-org](https://github.com/kysely-org) organization at some random point.
 
-It's OK to ask kindly. Don't demand to be invited, that's asshole behavior.
+Don't demand to be invited. That's asshole behavior.
 
 Collaborators are allowed to drive agents when contributing. See [AI_POLICY.md](./AI_POLICY.md).
