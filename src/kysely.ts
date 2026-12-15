@@ -1091,9 +1091,7 @@ export class TransactionBuilder<DB> {
         transactionState.status = 'committing'
 
         await connectionProvider.provideConnection(async (connection) => {
-          if (transactionState.status !== 'committing') {
-            assertNotCommittedOrRolledBack(transactionState)
-          }
+          assertNotCommittedOrRolledBack(transactionState)
 
           await this.#props.driver.commitTransaction(connection)
           transactionState.status = 'committed'
@@ -1262,36 +1260,26 @@ export class ControlledTransaction<
     return new Command(async (): Promise<void> => {
       const { transactionState } = this.#props
 
-      const committing = waitForCommit(transactionState)
-
-      if (committing) {
-        await committing
-      }
-
       assertNotCommittedOrRolledBack(transactionState)
 
       transactionState.status = 'committing'
 
-      transactionState.committing = this.#connectionProvider.provideConnection(
-        async (connection) => {
-          if (transactionState.status !== 'committing') {
-            assertNotCommittedOrRolledBack(transactionState)
-          }
+      await this.#connectionProvider.provideConnection(async (connection) => {
+        assertNotCommittedOrRolledBack(transactionState)
 
-          try {
-            await this.#props.driver.commitTransaction(connection)
-            transactionState.status = 'committed'
-          } catch (error) {
-            transactionState.status = 'active'
-            endTransactionOnError(transactionState, error)
-            throw error
-          }
+        transactionState.status = 'committing'
 
-          this.#props.connection.release()
-        },
-      )
+        try {
+          await this.#props.driver.commitTransaction(connection)
+          transactionState.status = 'committed'
+        } catch (error) {
+          transactionState.status = 'active'
+          endTransactionOnError(transactionState, error)
+          throw error
+        }
 
-      await transactionState.committing
+        this.#props.connection.release()
+      })
     })
   }
 
@@ -1341,19 +1329,17 @@ export class ControlledTransaction<
     return new Command(async (): Promise<void> => {
       const { transactionState } = this.#props
 
-      const committing = waitForCommit(transactionState)
+      if (transactionState.status !== 'committing') {
+        assertNotCommittedOrRolledBack(transactionState)
 
-      if (committing) {
-        await committing
+        transactionState.status = 'rolling back'
       }
-
-      assertNotCommittedOrRolledBack(transactionState)
-
-      transactionState.status = 'rolling back'
 
       await this.#connectionProvider.provideConnection(async (connection) => {
         if (transactionState.status !== 'rolling back') {
           assertNotCommittedOrRolledBack(transactionState)
+
+          transactionState.status = 'rolling back'
         }
 
         // A failed rollback can't be meaningfully retried (e.g. dead connection).
@@ -1649,7 +1635,6 @@ interface ControlledTransactionState {
     | 'rolling back'
     | 'rolled back'
     | 'aborted'
-  committing?: Promise<void>
   readonly release?: () => void
 }
 
@@ -1723,39 +1708,30 @@ class NotCommittedOrRolledBackAssertingExecutor implements QueryExecutor {
     consumer: (connection: DatabaseConnection) => Promise<T>,
     options?: AbortableOperationOptions,
   ): Promise<T> {
-    const committing = assertNotCommittingCommittedOrRolledBack(
-      this.#transactionState,
-    )
+    if (this.#transactionState.status === 'rolling back') {
+      return Promise.reject(new Error('Transaction is already rolled back'))
+    }
 
-    const provideConnection = () =>
-      this.#executor.provideConnection(async (connection) => {
-        if (this.#transactionState.status !== 'committing') {
-          assertNotCommittedOrRolledBack(this.#transactionState)
-        }
+    assertNotCommittedOrRolledBack(this.#transactionState)
 
-        try {
-          return await consumer(connection)
-        } catch (error) {
-          endTransactionOnError(this.#transactionState, error)
+    return this.#executor.provideConnection(async (connection) => {
+      assertNotCommittedOrRolledBack(this.#transactionState)
 
-          throw error
-        }
-      }, options)
+      try {
+        return await consumer(connection)
+      } catch (error) {
+        endTransactionOnError(this.#transactionState, error)
 
-    return committing ? committing.then(provideConnection) : provideConnection()
+        throw error
+      }
+    }, options)
   }
 
   async executeQuery<R>(
     compiledQuery: CompiledQuery<R>,
     options?: AbortableQueryOptions,
   ): Promise<QueryResult<R>> {
-    const committing = assertNotCommittingCommittedOrRolledBack(
-      this.#transactionState,
-    )
-
-    if (committing) {
-      await committing
-    }
+    assertNotCommittedOrRolledBack(this.#transactionState)
 
     try {
       return await this.#executor
@@ -1773,13 +1749,7 @@ class NotCommittedOrRolledBackAssertingExecutor implements QueryExecutor {
     chunkSize: number,
     options?: AbortableOperationOptions,
   ): AsyncIterableIterator<QueryResult<R>> {
-    const committing = assertNotCommittingCommittedOrRolledBack(
-      this.#transactionState,
-    )
-
-    if (committing) {
-      await committing
-    }
+    assertNotCommittedOrRolledBack(this.#transactionState)
 
     try {
       yield* this.#executor
@@ -1830,34 +1800,6 @@ class NotCommittedOrRolledBackAssertingExecutor implements QueryExecutor {
   }
 }
 
-function waitForCommit(
-  transactionState: ControlledTransactionState,
-): Promise<void> | undefined {
-  if (transactionState.status === 'committing') {
-    return transactionState.committing?.then(
-      () => {},
-      () => {},
-    )
-  }
-}
-
-function assertNotCommittingCommittedOrRolledBack(
-  transactionState: ControlledTransactionState,
-): Promise<void> | undefined {
-  if (transactionState.status === 'rolling back') {
-    return Promise.reject(new Error('Transaction is already rolled back'))
-  }
-
-  const committing = waitForCommit(transactionState)
-
-  if (!committing) {
-    assertNotCommittedOrRolledBack(transactionState)
-    return
-  }
-
-  return committing.then(() => assertNotCommittedOrRolledBack(transactionState))
-}
-
 function assertNotCommittedOrRolledBack(
   transactionState: ControlledTransactionState,
 ): void {
@@ -1869,11 +1811,10 @@ function assertNotCommittedOrRolledBack(
     throw new CommittedTransactionError()
   }
 
-  if (transactionState.status === 'committing') {
-    throw new Error('Transaction is already committing')
-  }
-
-  if (transactionState.status !== 'active') {
+  if (
+    transactionState.status !== 'active' &&
+    transactionState.status !== 'committing'
+  ) {
     throw new Error('Transaction is already rolled back')
   }
 }

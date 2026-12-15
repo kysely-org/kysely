@@ -1111,12 +1111,13 @@ describe('custom dialect: transaction', () => {
     })
     await setImmediate()
 
-    await expect(
+    const query = expect(
       escapedTrx!.selectFrom('pet').selectAll().execute(),
-    ).to.be.rejectedWith('Transaction is already committing')
+    ).to.be.rejectedWith(CommittedTransactionError)
 
     queryFinished.resolve()
     await transaction
+    await query
     expect(executeQueryStub.calledOnce).to.be.true
     expect(commitSpy.calledOnce).to.be.true
   })
