@@ -60,8 +60,11 @@ import {
   type OrderByModifiers,
   type DirectedOrderByStringReference,
 } from '../parser/order-by-parser.js'
-import type { Explainable, ExplainFormat } from '../util/explainable.js'
-import { parseExplainFormat } from '../parser/explain-format-parser.js'
+import type { Explainable } from '../util/explainable.js'
+import {
+  type ExplainFormat,
+  parseExplainFormat,
+} from '../parser/explain-format-parser.js'
 import type { AliasedExpression, Expression } from '../expression/expression.js'
 import {
   type ComparisonOperatorExpression,

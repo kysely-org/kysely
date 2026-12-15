@@ -61,8 +61,11 @@ import type { WhereInterface } from './where-interface.js'
 import { isNoResultErrorConstructor, NoResultError } from './no-result-error.js'
 import type { HavingInterface } from './having-interface.js'
 import { IdentifierNode } from '../operation-node/identifier-node.js'
-import type { Explainable, ExplainFormat } from '../util/explainable.js'
-import { parseExplainFormat } from '../parser/explain-format-parser.js'
+import type { Explainable } from '../util/explainable.js'
+import {
+  type ExplainFormat,
+  parseExplainFormat,
+} from '../parser/explain-format-parser.js'
 import {
   type SetOperandExpression,
   parseSetOperations,

@@ -1,16 +1,5 @@
 import type { Expression } from '../expression/expression.js'
-import type { ArrayItemType } from './type-utils.js'
-
-export const EXPLAIN_FORMATS = [
-  'text',
-  'xml',
-  'json',
-  'yaml',
-  'traditional',
-  'tree',
-] as const
-
-export type ExplainFormat = ArrayItemType<typeof EXPLAIN_FORMATS>
+import type { ExplainFormat } from '../parser/explain-format-parser.js'
 
 export interface Explainable {
   /**
