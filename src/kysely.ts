@@ -1201,9 +1201,7 @@ export class ControlledTransaction<
     super(transactionProps)
 
     this.#props = freeze(props)
-    this.#connectionProvider = NotCommittedOrRolledBackAssertingExecutor[
-      PRIVATE_EXECUTOR_GETTER
-    ](props.executor)
+    this.#connectionProvider = getPrivateExecutor(props.executor)
 
     const queryId = createQueryId()
     this.#compileQuery = (node) => props.executor.compileQuery(node, queryId)
@@ -1674,7 +1672,7 @@ export class Command<T> {
  *
  * @internal
  */
-const PRIVATE_EXECUTOR_GETTER = Symbol('privateExecutorGetter')
+let getPrivateExecutor: (executor: QueryExecutor) => QueryExecutor
 
 class NotCommittedOrRolledBackAssertingExecutor implements QueryExecutor {
   readonly #executor: QueryExecutor
@@ -1684,17 +1682,15 @@ class NotCommittedOrRolledBackAssertingExecutor implements QueryExecutor {
     executor: QueryExecutor,
     transactionState: ControlledTransactionState,
   ) {
-    this.#executor =
-      executor instanceof NotCommittedOrRolledBackAssertingExecutor
-        ? executor.#executor
-        : executor
+    this.#executor = getPrivateExecutor(executor)
     this.#transactionState = transactionState
   }
 
-  static [PRIVATE_EXECUTOR_GETTER](executor: QueryExecutor): QueryExecutor {
-    return executor instanceof NotCommittedOrRolledBackAssertingExecutor
-      ? executor.#executor
-      : executor
+  static {
+    getPrivateExecutor = (executor) =>
+      executor instanceof NotCommittedOrRolledBackAssertingExecutor
+        ? executor.#executor
+        : executor
   }
 
   get adapter() {
