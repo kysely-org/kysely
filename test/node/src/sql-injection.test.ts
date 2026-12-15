@@ -74,6 +74,50 @@ for (const dialect of DIALECTS) {
       await assertDidNotDropTable(ctx, 'person')
     })
 
+    it('should not allow SQL injection in explain formats', async () => {
+      await expect(
+        ctx.db
+          .selectFrom('person')
+          .selectAll()
+          .explain('json) select 1; drop table person; --' as never),
+      ).to.be.rejectedWith(
+        'invalid ExplainFormat json) select 1; drop table person; --',
+      )
+
+      await assertDidNotDropTable(ctx, 'person')
+    })
+
+    it('should not allow SQL injection in explain options', async () => {
+      await expect(
+        ctx.db
+          .selectFrom('person')
+          .selectAll()
+          .explain('json', sql.raw('analyze; drop table person --')),
+      ).to.be.rejectedWith(
+        'invalid explain options analyze; drop table person --',
+      )
+
+      await assertDidNotDropTable(ctx, 'person')
+    })
+
+    it('should not allow block comments in explain options', async () => {
+      await expect(
+        ctx.db
+          .selectFrom('person')
+          .selectAll()
+          .explain('json', sql.raw('analyze /*')),
+      ).to.be.rejectedWith('invalid explain options analyze /*')
+    })
+
+    it('should not allow closing parentheses in explain options', async () => {
+      await expect(
+        ctx.db
+          .selectFrom('person')
+          .selectAll()
+          .explain('json', sql.raw('analyze)')),
+      ).to.be.rejectedWith('invalid explain options analyze)')
+    })
+
     if (dialect === 'mysql' || dialect === 'sqlite') {
       it('should not allow SQL injection in $.key JSON paths', async () => {
         const injection =

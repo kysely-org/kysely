@@ -1,12 +1,5 @@
 import type { Expression } from '../expression/expression.js'
-
-export type ExplainFormat =
-  | 'text'
-  | 'xml'
-  | 'json'
-  | 'yaml'
-  | 'traditional'
-  | 'tree'
+import type { ExplainFormat } from '../parser/explain-parser.js'
 
 export interface Explainable {
   /**
@@ -43,6 +36,8 @@ export interface Explainable {
    * ```sql
    * explain (analyze, format json) select * from "person" where "gender" = $1
    * ```
+   *
+   * `options` is added to the query as is. Never pass untrusted input to it.
    */
   explain<O extends Record<string, any> = Record<string, any>>(
     format?: ExplainFormat,
