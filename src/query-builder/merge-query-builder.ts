@@ -21,6 +21,10 @@ import {
   type JoinReferenceExpression,
   parseJoin,
 } from '../parser/join-parser.js'
+import {
+  type ExplainFormat,
+  parseExplainFormat,
+} from '../parser/explain-parser.js'
 import { parseMergeThen, parseMergeWhen } from '../parser/merge-parser.js'
 import type {
   ReferenceExpression,
@@ -60,6 +64,7 @@ import type {
 } from '../util/standard-schema.js'
 import type { Insertable, Selectable, Updateable } from '../util/column-type.js'
 import type { Compilable } from '../util/compilable.js'
+import type { Explainable } from '../util/explainable.js'
 import type {
   Executable,
   ExecuteTakeFirstOrThrowOptions,
@@ -368,7 +373,8 @@ export class WheneableMergeQueryBuilder<
     OutputInterface<DB, TT, O>,
     OperationNodeSource,
     Compilable<O>,
-    Executable<O>
+    Executable<O>,
+    Explainable
 {
   readonly #props: MergeQueryBuilderProps
 
@@ -986,6 +992,22 @@ export class WheneableMergeQueryBuilder<
     }
 
     return result as never
+  }
+
+  async explain<ER extends Record<string, any> = Record<string, any>>(
+    format?: ExplainFormat,
+    options?: Expression<any>,
+  ): Promise<ER[]> {
+    const builder = new WheneableMergeQueryBuilder<DB, TT, ST, ER>({
+      ...this.#props,
+      queryNode: QueryNode.cloneWithExplain(
+        this.#props.queryNode,
+        parseExplainFormat(format),
+        options,
+      ),
+    })
+
+    return await builder.execute()
   }
 }
 

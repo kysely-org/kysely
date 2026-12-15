@@ -1250,6 +1250,7 @@ export class OperationNodeTransformer {
       endModifiers: this.transformNodeList(node.endModifiers, queryId),
       output: this.transformNode(node.output, queryId),
       returning: this.transformNode(node.returning, queryId),
+      explain: this.transformNode(node.explain, queryId),
     } satisfies AllProps<MergeQueryNode>
   }
 

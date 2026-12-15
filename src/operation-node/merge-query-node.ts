@@ -1,5 +1,6 @@
 import { freeze } from '../util/object-utils.js'
 import type { AliasNode } from './alias-node.js'
+import type { ExplainNode } from './explain-node.js'
 import type { JoinNode } from './join-node.js'
 import type { OperationNode } from './operation-node.js'
 import type { OutputNode } from './output-node.js'
@@ -19,6 +20,7 @@ export interface MergeQueryNode extends OperationNode {
   readonly returning?: ReturningNode
   readonly output?: OutputNode
   readonly endModifiers?: ReadonlyArray<OperationNode>
+  readonly explain?: ExplainNode
 }
 
 type MergeQueryNodeFactory = Readonly<{
