@@ -1744,6 +1744,11 @@ export class DefaultQueryCompiler
   }
 
   protected override visitMergeQuery(node: MergeQueryNode): void {
+    if (this.parentNode === undefined && node.explain) {
+      this.visitNode(node.explain)
+      this.append(' ')
+    }
+
     if (node.with) {
       this.visitNode(node.with)
       this.append(' ')

@@ -117,6 +117,20 @@ for (const dialect of DIALECTS) {
       }
 
       if (sqlSpec === 'postgres') {
+        it('should add explain statement before merges', async () => {
+          await ctx.db
+            .mergeInto('person')
+            .using('pet', 'pet.owner_id', 'person.id')
+            .whenMatched()
+            .thenDelete()
+            .explain()
+
+          expect(executeQuerySpy.calledOnce).to.be.true
+          expect(executeQuerySpy.getCall(0).args[0].sql).to.equal(
+            'explain merge into "person" using "pet" on "pet"."owner_id" = "person"."id" when matched then delete',
+          )
+        })
+
         it('should add explain statement before select, with analyze', async () => {
           await ctx.db
             .selectFrom('person')
