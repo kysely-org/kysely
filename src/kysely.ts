@@ -1167,19 +1167,16 @@ export class ControlledTransactionBuilder<DB> {
       throw error
     }
 
-    const connectionProvider = new SingleConnectionProvider(
-      connection.connection,
-    )
-
     return new ControlledTransaction({
       ...props,
       connection,
-      connectionProvider,
       transactionState: {
         status: 'active',
         release: connection.release,
       },
-      executor: this.#props.executor.withConnectionProvider(connectionProvider),
+      executor: this.#props.executor.withConnectionProvider(
+        new SingleConnectionProvider(connection.connection),
+      ),
     })
   }
 }
@@ -1193,28 +1190,20 @@ export class ControlledTransaction<
   readonly #connectionProvider: ConnectionProvider
 
   constructor(props: ControlledTransactionProps) {
-    const connectionProvider =
-      props.connectionProvider ??
-      NotCommittedOrRolledBackAssertingExecutor[UNWRAP_EXECUTOR](props.executor)
-
     props = {
       ...props,
-      connectionProvider,
       executor: new NotCommittedOrRolledBackAssertingExecutor(
         props.executor,
         props.transactionState,
       ),
     }
-    const {
-      connection,
-      connectionProvider: _connectionProvider,
-      transactionState,
-      ...transactionProps
-    } = props
+    const { connection, transactionState, ...transactionProps } = props
     super(transactionProps)
 
     this.#props = freeze(props)
-    this.#connectionProvider = connectionProvider
+    this.#connectionProvider = NotCommittedOrRolledBackAssertingExecutor[
+      PRIVATE_EXECUTOR_GETTER
+    ](props.executor)
 
     const queryId = createQueryId()
     this.#compileQuery = (node) => props.executor.compileQuery(node, queryId)
@@ -1661,8 +1650,6 @@ interface ControlledTransactionProps extends KyselyProps {
    * @deprecated The connection is released through `transactionState.release`.
    */
   readonly connection?: ControlledConnection
-  // TODO: make this required in the next major version.
-  readonly connectionProvider?: ConnectionProvider
   readonly transactionState: ControlledTransactionState
 }
 
@@ -1687,8 +1674,7 @@ export class Command<T> {
  *
  * @internal
  */
-// TODO: remove once `connectionProvider` is required.
-const UNWRAP_EXECUTOR = Symbol('unwrapExecutor')
+const PRIVATE_EXECUTOR_GETTER = Symbol('privateExecutorGetter')
 
 class NotCommittedOrRolledBackAssertingExecutor implements QueryExecutor {
   readonly #executor: QueryExecutor
@@ -1705,8 +1691,7 @@ class NotCommittedOrRolledBackAssertingExecutor implements QueryExecutor {
     this.#transactionState = transactionState
   }
 
-  // TODO: remove once `connectionProvider` is required.
-  static [UNWRAP_EXECUTOR](executor: QueryExecutor): QueryExecutor {
+  static [PRIVATE_EXECUTOR_GETTER](executor: QueryExecutor): QueryExecutor {
     return executor instanceof NotCommittedOrRolledBackAssertingExecutor
       ? executor.#executor
       : executor
