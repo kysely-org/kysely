@@ -49,10 +49,7 @@ import type {
   ReleaseSavepoint,
   RollbackToSavepoint,
 } from './parser/savepoint-parser.js'
-import {
-  type ControlledConnection,
-  provideControlledConnection,
-} from './util/provide-controlled-connection.js'
+import { provideControlledConnection } from './util/provide-controlled-connection.js'
 import type { ConnectionProvider } from './driver/connection-provider.js'
 import type { RootOperationNode } from './operation-node/root-operation-node.js'
 import type {
@@ -1173,7 +1170,6 @@ export class ControlledTransactionBuilder<DB> {
 
     return new ControlledTransaction({
       ...props,
-      connection,
       connectionProvider,
       transactionState: {
         status: 'active',
@@ -1199,12 +1195,7 @@ export class ControlledTransaction<
         props.transactionState,
       ),
     }
-    const {
-      connection,
-      connectionProvider,
-      transactionState,
-      ...transactionProps
-    } = props
+    const { connectionProvider, transactionState, ...transactionProps } = props
     super(transactionProps)
 
     this.#props = freeze(props)
@@ -1287,7 +1278,7 @@ export class ControlledTransaction<
           }
 
           transactionState.status = 'committed'
-          this.#props.connection.release()
+          transactionState.release()
         },
       )
     })
@@ -1356,7 +1347,7 @@ export class ControlledTransaction<
             await this.#props.driver.rollbackTransaction(connection)
           } finally {
             transactionState.status = 'rolled back'
-            this.#props.connection.release()
+            transactionState.release()
           }
         },
       )
@@ -1649,9 +1640,10 @@ interface ControlledTransactionState {
 }
 
 interface ControlledTransactionProps extends KyselyProps {
-  readonly connection: ControlledConnection
   readonly connectionProvider: SingleConnectionProvider
-  readonly transactionState: ControlledTransactionState
+  readonly transactionState: ControlledTransactionState & {
+    readonly release: () => void
+  }
 }
 
 export class Command<T> {
