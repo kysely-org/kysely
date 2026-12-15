@@ -1195,7 +1195,6 @@ export class ControlledTransaction<
       executor: new NotCommittedOrRolledBackAssertingExecutor(
         props.executor,
         props.transactionState,
-        true,
       ),
     }
     const { connection, transactionState, ...transactionProps } = props
@@ -1232,9 +1231,9 @@ export class ControlledTransaction<
    * {@link isCommitted} is `true` even though this command failed.
    *
    * Waits for inflight and queued queries to finish. Queries started after
-   * this command wait for it, and only run if it fails. Streams must be
-   * exhausted or closed before awaiting this command. When consuming a stream
-   * with `for await`, exit the loop before committing.
+   * this command are rejected. Streams must be exhausted or closed before
+   * awaiting this command. When consuming a stream with `for await`, exit the
+   * loop before committing.
    *
    * See {@link rollback}.
    *
@@ -1263,17 +1262,13 @@ export class ControlledTransaction<
     return new Command(async (): Promise<void> => {
       const { transactionState } = this.#props
 
-      if (transactionState.status !== 'committing') {
-        assertNotCommittedOrRolledBack(transactionState)
+      assertNotCommittedOrRolledBack(transactionState)
 
-        transactionState.status = 'committing'
-      }
+      transactionState.status = 'committing'
 
       await this.#connectionProvider.provideConnection(async (connection) => {
         if (transactionState.status !== 'committing') {
           assertNotCommittedOrRolledBack(transactionState)
-
-          transactionState.status = 'committing'
         }
 
         try {
@@ -1336,17 +1331,13 @@ export class ControlledTransaction<
     return new Command(async (): Promise<void> => {
       const { transactionState } = this.#props
 
-      if (transactionState.status !== 'committing') {
-        assertNotCommittedOrRolledBack(transactionState)
+      assertNotCommittedOrRolledBack(transactionState)
 
-        transactionState.status = 'rolling back'
-      }
+      transactionState.status = 'rolling back'
 
       await this.#connectionProvider.provideConnection(async (connection) => {
         if (transactionState.status !== 'rolling back') {
           assertNotCommittedOrRolledBack(transactionState)
-
-          transactionState.status = 'rolling back'
         }
 
         // A failed rollback can't be meaningfully retried (e.g. dead connection).
@@ -1676,16 +1667,13 @@ let getPrivateExecutor: (executor: QueryExecutor) => QueryExecutor
 class NotCommittedOrRolledBackAssertingExecutor implements QueryExecutor {
   readonly #executor: QueryExecutor
   readonly #transactionState: ControlledTransactionState
-  readonly #controlled: boolean
 
   constructor(
     executor: QueryExecutor,
     transactionState: ControlledTransactionState,
-    controlled = false,
   ) {
     this.#executor = getPrivateExecutor(executor)
     this.#transactionState = transactionState
-    this.#controlled = controlled
   }
 
   static {
@@ -1718,11 +1706,7 @@ class NotCommittedOrRolledBackAssertingExecutor implements QueryExecutor {
     consumer: (connection: DatabaseConnection) => Promise<T>,
     options?: AbortableOperationOptions,
   ): Promise<T> {
-    if (this.#controlled && this.#transactionState.status === 'rolling back') {
-      return Promise.reject(new Error('Transaction is already rolled back'))
-    }
-
-    this.#assertNotCommittedOrRolledBack()
+    assertNotCommittedOrRolledBack(this.#transactionState)
 
     return this.#executor.provideConnection(async (connection) => {
       if (this.#transactionState.status !== 'committing') {
@@ -1743,7 +1727,7 @@ class NotCommittedOrRolledBackAssertingExecutor implements QueryExecutor {
     compiledQuery: CompiledQuery<R>,
     options?: AbortableQueryOptions,
   ): Promise<QueryResult<R>> {
-    this.#assertNotCommittedOrRolledBack()
+    assertNotCommittedOrRolledBack(this.#transactionState)
 
     try {
       return await this.#executor
@@ -1761,7 +1745,7 @@ class NotCommittedOrRolledBackAssertingExecutor implements QueryExecutor {
     chunkSize: number,
     options?: AbortableOperationOptions,
   ): AsyncIterableIterator<QueryResult<R>> {
-    this.#assertNotCommittedOrRolledBack()
+    assertNotCommittedOrRolledBack(this.#transactionState)
 
     try {
       yield* this.#executor
@@ -1780,7 +1764,6 @@ class NotCommittedOrRolledBackAssertingExecutor implements QueryExecutor {
     return new NotCommittedOrRolledBackAssertingExecutor(
       this.#executor.withConnectionProvider(connectionProvider),
       this.#transactionState,
-      this.#controlled,
     )
   }
 
@@ -1788,7 +1771,6 @@ class NotCommittedOrRolledBackAssertingExecutor implements QueryExecutor {
     return new NotCommittedOrRolledBackAssertingExecutor(
       this.#executor.withPlugin(plugin),
       this.#transactionState,
-      this.#controlled,
     )
   }
 
@@ -1796,7 +1778,6 @@ class NotCommittedOrRolledBackAssertingExecutor implements QueryExecutor {
     return new NotCommittedOrRolledBackAssertingExecutor(
       this.#executor.withPlugins(plugins),
       this.#transactionState,
-      this.#controlled,
     )
   }
 
@@ -1804,23 +1785,13 @@ class NotCommittedOrRolledBackAssertingExecutor implements QueryExecutor {
     return new NotCommittedOrRolledBackAssertingExecutor(
       this.#executor.withPluginAtFront(plugin),
       this.#transactionState,
-      this.#controlled,
     )
-  }
-
-  #assertNotCommittedOrRolledBack(): void {
-    if (this.#controlled && this.#transactionState.status === 'committing') {
-      return
-    }
-
-    assertNotCommittedOrRolledBack(this.#transactionState)
   }
 
   withoutPlugins(): QueryExecutor {
     return new NotCommittedOrRolledBackAssertingExecutor(
       this.#executor.withoutPlugins(),
       this.#transactionState,
-      this.#controlled,
     )
   }
 }
