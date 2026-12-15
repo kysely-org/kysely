@@ -1231,7 +1231,7 @@ export class ControlledTransaction<
    * {@link isCommitted} is `true` even though this command failed.
    *
    * Waits for inflight and queued queries to finish. Queries started after
-   * this command wait for it to finish and are then rejected. Streams must be exhausted or closed before
+   * this command wait for it, and only run if it fails. Streams must be exhausted or closed before
    * awaiting this command. When consuming a stream with `for await`, exit the
    * loop before committing.
    *
@@ -1855,13 +1855,7 @@ function assertNotCommittingCommittedOrRolledBack(
     return
   }
 
-  return committing.then(() => {
-    if (transactionState.status === 'active') {
-      throw new Error('Transaction is already committing')
-    }
-
-    assertNotCommittedOrRolledBack(transactionState)
-  })
+  return committing.then(() => assertNotCommittedOrRolledBack(transactionState))
 }
 
 function assertNotCommittedOrRolledBack(

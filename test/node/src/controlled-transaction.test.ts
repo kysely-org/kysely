@@ -1773,7 +1773,7 @@ describe('custom dialect: controlled transaction', () => {
     })
   }
 
-  it('should reject queries started during a failed commit', async () => {
+  it('should run queries started during a failed commit', async () => {
     const trx = await db.startTransaction().execute()
     const commitError = new Error('commit failed')
     const commitFinished = new Deferred<void>()
@@ -1782,15 +1782,13 @@ describe('custom dialect: controlled transaction', () => {
     const completion = expect(trx.commit().execute()).to.be.rejectedWith(
       commitError,
     )
-    const query = expect(
-      trx.selectFrom('person').selectAll().execute(),
-    ).to.be.rejectedWith('Transaction is already committing')
+    const query = trx.selectFrom('person').selectAll().execute()
 
     commitFinished.reject(commitError)
     await completion
     await query
 
-    expect(querySpy.notCalled).to.be.true
+    expect(querySpy.calledOnce).to.be.true
     expect(trx.isCommitted).to.be.false
     expect(trx.isRolledBack).to.be.false
   })
