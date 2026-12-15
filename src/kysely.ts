@@ -49,7 +49,10 @@ import type {
   ReleaseSavepoint,
   RollbackToSavepoint,
 } from './parser/savepoint-parser.js'
-import { provideControlledConnection } from './util/provide-controlled-connection.js'
+import {
+  type ControlledConnection,
+  provideControlledConnection,
+} from './util/provide-controlled-connection.js'
 import type { ConnectionProvider } from './driver/connection-provider.js'
 import type { RootOperationNode } from './operation-node/root-operation-node.js'
 import type {
@@ -1170,6 +1173,7 @@ export class ControlledTransactionBuilder<DB> {
 
     return new ControlledTransaction({
       ...props,
+      connection,
       connectionProvider,
       transactionState: {
         status: 'active',
@@ -1186,22 +1190,39 @@ export class ControlledTransaction<
 > extends Transaction<DB> {
   readonly #props: ControlledTransactionProps
   readonly #compileQuery: QueryCompiler['compileQuery']
+  readonly #connectionProvider: ConnectionProvider
 
   constructor(props: ControlledTransactionProps) {
+    const connectionProvider = props.connectionProvider ?? props.executor
+
     props = {
       ...props,
+      connectionProvider,
       executor: new NotCommittedOrRolledBackAssertingExecutor(
         props.executor,
         props.transactionState,
       ),
     }
-    const { connectionProvider, transactionState, ...transactionProps } = props
+    const {
+      connection,
+      connectionProvider: _connectionProvider,
+      transactionState,
+      ...transactionProps
+    } = props
     super(transactionProps)
 
     this.#props = freeze(props)
+    this.#connectionProvider = connectionProvider
 
     const queryId = createQueryId()
     this.#compileQuery = (node) => props.executor.compileQuery(node, queryId)
+  }
+
+  #releaseConnection(): void {
+    const release =
+      this.#props.transactionState.release ?? this.#props.connection?.release
+
+    release?.()
   }
 
   get isCommitted(): boolean {
@@ -1263,24 +1284,22 @@ export class ControlledTransaction<
 
       transactionState.status = 'committing'
 
-      await this.#props.connectionProvider.provideConnection(
-        async (connection) => {
-          if (transactionState.status !== 'committing') {
-            assertNotCommittedOrRolledBack(transactionState)
-          }
+      await this.#connectionProvider.provideConnection(async (connection) => {
+        if (transactionState.status !== 'committing') {
+          assertNotCommittedOrRolledBack(transactionState)
+        }
 
-          try {
-            await this.#props.driver.commitTransaction(connection)
-          } catch (error) {
-            transactionState.status = 'active'
-            endTransactionOnError(transactionState, error)
-            throw error
-          }
+        try {
+          await this.#props.driver.commitTransaction(connection)
+        } catch (error) {
+          transactionState.status = 'active'
+          endTransactionOnError(transactionState, error)
+          throw error
+        }
 
-          transactionState.status = 'committed'
-          transactionState.release()
-        },
-      )
+        transactionState.status = 'committed'
+        this.#releaseConnection()
+      })
     })
   }
 
@@ -1336,21 +1355,19 @@ export class ControlledTransaction<
         transactionState.status = 'rolling back'
       }
 
-      await this.#props.connectionProvider.provideConnection(
-        async (connection) => {
-          if (transactionState.status !== 'rolling back') {
-            assertNotCommittedOrRolledBack(transactionState)
-          }
+      await this.#connectionProvider.provideConnection(async (connection) => {
+        if (transactionState.status !== 'rolling back') {
+          assertNotCommittedOrRolledBack(transactionState)
+        }
 
-          // A failed rollback can't be meaningfully retried (e.g. dead connection).
-          try {
-            await this.#props.driver.rollbackTransaction(connection)
-          } finally {
-            transactionState.status = 'rolled back'
-            transactionState.release()
-          }
-        },
-      )
+        // A failed rollback can't be meaningfully retried (e.g. dead connection).
+        try {
+          await this.#props.driver.rollbackTransaction(connection)
+        } finally {
+          transactionState.status = 'rolled back'
+          this.#releaseConnection()
+        }
+      })
     })
   }
 
@@ -1640,10 +1657,13 @@ interface ControlledTransactionState {
 }
 
 interface ControlledTransactionProps extends KyselyProps {
-  readonly connectionProvider: SingleConnectionProvider
-  readonly transactionState: ControlledTransactionState & {
-    readonly release: () => void
-  }
+  /**
+   * @deprecated The connection is released through `transactionState.release`.
+   */
+  readonly connection?: ControlledConnection
+  // TODO: make this required in the next major version.
+  readonly connectionProvider?: ConnectionProvider
+  readonly transactionState: ControlledTransactionState
 }
 
 export class Command<T> {
