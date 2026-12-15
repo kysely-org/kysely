@@ -1194,7 +1194,8 @@ export class ControlledTransaction<
 
   constructor(props: ControlledTransactionProps) {
     const connectionProvider =
-      props.connectionProvider ?? unwrapExecutor(props.executor)
+      props.connectionProvider ??
+      NotCommittedOrRolledBackAssertingExecutor[UNWRAP_EXECUTOR](props.executor)
 
     props = {
       ...props,
@@ -1687,14 +1688,7 @@ export class Command<T> {
  * @internal
  */
 // TODO: remove once `connectionProvider` is required.
-const UNWRAPPED_EXECUTOR = Symbol('unwrappedExecutor')
-
-// TODO: remove once `connectionProvider` is required.
-function unwrapExecutor(executor: QueryExecutor): QueryExecutor {
-  return executor instanceof NotCommittedOrRolledBackAssertingExecutor
-    ? executor[UNWRAPPED_EXECUTOR]
-    : executor
-}
+const UNWRAP_EXECUTOR = Symbol('unwrapExecutor')
 
 class NotCommittedOrRolledBackAssertingExecutor implements QueryExecutor {
   readonly #executor: QueryExecutor
@@ -1712,8 +1706,10 @@ class NotCommittedOrRolledBackAssertingExecutor implements QueryExecutor {
   }
 
   // TODO: remove once `connectionProvider` is required.
-  get [UNWRAPPED_EXECUTOR](): QueryExecutor {
-    return this.#executor
+  static [UNWRAP_EXECUTOR](executor: QueryExecutor): QueryExecutor {
+    return executor instanceof NotCommittedOrRolledBackAssertingExecutor
+      ? executor.#executor
+      : executor
   }
 
   get adapter() {
