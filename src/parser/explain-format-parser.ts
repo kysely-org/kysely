@@ -1,4 +1,15 @@
-import { EXPLAIN_FORMATS, type ExplainFormat } from '../util/explainable.js'
+import type { ArrayItemType } from '../util/type-utils.js'
+
+export const EXPLAIN_FORMATS = [
+  'text',
+  'xml',
+  'json',
+  'yaml',
+  'traditional',
+  'tree',
+] as const
+
+export type ExplainFormat = ArrayItemType<typeof EXPLAIN_FORMATS>
 
 export function parseExplainFormat(
   format: ExplainFormat | undefined,

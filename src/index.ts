@@ -325,6 +325,7 @@ export type {
   FilterObject,
 } from './parser/binary-operation-parser.js'
 export type { ExistsExpression } from './parser/unary-operation-parser.js'
+export type { ExplainFormat } from './parser/explain-format-parser.js'
 export type {
   OperandExpression,
   ExpressionOrFactory,
