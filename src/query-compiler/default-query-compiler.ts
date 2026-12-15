@@ -122,6 +122,7 @@ import type { RenameValueNode } from '../operation-node/rename-value-node.js'
 
 const LIT_WRAP_REGEX = /'/g
 const JSON_PATH_MEMBER_WRAP_REGEX = /[\\'"]/g
+const EXPLAIN_OPTIONS_FORBIDDEN_REGEX = /[#;)]|--|\/\*/
 
 export class DefaultQueryCompiler
   extends OperationNodeVisitor
@@ -1514,7 +1515,15 @@ export class DefaultQueryCompiler
       this.append(this.getLeftExplainOptionsWrapper())
 
       if (node.options) {
+        const optionsStart = this.getSql().length
+
         this.visitNode(node.options)
+
+        const options = this.getSql().slice(optionsStart)
+
+        if (EXPLAIN_OPTIONS_FORBIDDEN_REGEX.test(options)) {
+          throw new Error(`invalid explain options ${options}`)
+        }
 
         if (node.format) {
           this.append(this.getExplainOptionsDelimiter())

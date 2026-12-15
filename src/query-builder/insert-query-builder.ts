@@ -49,7 +49,11 @@ import {
   type OnConflictUpdateBuilder,
 } from './on-conflict-builder.js'
 import { OnConflictNode } from '../operation-node/on-conflict-node.js'
-import type { Explainable, ExplainFormat } from '../util/explainable.js'
+import type { Explainable } from '../util/explainable.js'
+import {
+  type ExplainFormat,
+  parseExplainFormat,
+} from '../parser/explain-parser.js'
 import type { Expression } from '../expression/expression.js'
 import type { KyselyTypeError } from '../util/type-error.js'
 import type { Streamable, StreamOptions } from '../util/streamable.js'
@@ -1376,7 +1380,7 @@ export class InsertQueryBuilder<DB, TB extends keyof DB, out O>
       ...this.#props,
       queryNode: QueryNode.cloneWithExplain(
         this.#props.queryNode,
-        format,
+        parseExplainFormat(format),
         options,
       ),
     })
