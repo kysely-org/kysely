@@ -276,11 +276,19 @@ export interface OnConflictBuilderProps {
   readonly onConflictNode: OnConflictNode
 }
 
+// Marks databases that include `excluded` as a row reference. `excluded` can
+// be referenced, but it is not a table that can be selected from.
+export declare const onConflictDatabaseMarker: unique symbol
+
+export type OnConflictDatabaseMarker = {
+  readonly [onConflictDatabaseMarker]: true
+}
+
 export type OnConflictUpdateDatabase<DB, TB extends keyof DB> = {
   [K in keyof DB | 'excluded']: OnConflictTable<
     K extends keyof DB ? DB[K] : DB[TB]
   >
-}
+} & OnConflictDatabaseMarker
 
 type OnConflictTable<T> = {
   [C in keyof T]: OnConflictColumn<T[C]>
@@ -301,7 +309,7 @@ type OnConflictColumn<T> =
 // their original column types so reference expressions use the select types.
 export type OnConflictDatabase<DB, TB extends keyof DB> = {
   [K in keyof DB | 'excluded']: K extends keyof DB ? DB[K] : DB[TB]
-}
+} & OnConflictDatabaseMarker
 
 export type OnConflictTables<TB> = TB | 'excluded'
 

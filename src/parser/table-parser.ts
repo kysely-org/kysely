@@ -8,6 +8,7 @@ import {
 import { IdentifierNode } from '../operation-node/identifier-node.js'
 import type { OperationNode } from '../operation-node/operation-node.js'
 import type { AliasedExpression } from '../expression/expression.js'
+import type { OnConflictDatabaseMarker } from '../query-builder/on-conflict-builder.js'
 import type { DrainOuterGeneric } from '../util/type-utils.js'
 import {
   type AliasedDynamicTableBuilder,
@@ -25,7 +26,10 @@ export type TableExpressionOrList<DB, TB extends keyof DB> =
 
 export type SimpleTableReference<DB> = AnyAliasedTable<DB> | AnyTable<DB>
 export type AnyAliasedTable<DB> = `${AnyTable<DB>} as ${string}`
-export type AnyTable<DB> = keyof DB & string
+export type AnyTable<DB> = (DB extends OnConflictDatabaseMarker
+  ? Exclude<keyof DB, 'excluded'>
+  : keyof DB) &
+  string
 
 export type From<DB, TE> = DrainOuterGeneric<{
   [

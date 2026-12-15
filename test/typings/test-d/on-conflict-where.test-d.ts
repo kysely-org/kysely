@@ -1,4 +1,4 @@
-import { expectAssignable, expectType } from 'tsd'
+import { expectAssignable } from 'tsd'
 import type { ColumnType, ExpressionBuilder, Kysely } from '../index.js'
 
 interface Database {
@@ -82,15 +82,17 @@ function testUpdateAndSelectTypes() {
       .doUpdateSet((eb) => ({ deletedAt: eb.ref('excluded.deletedAt') }))
       .where('person.deletedAt', '=', new Date())
       .where('excluded.deletedAt', 'is', null)
-      .where((eb) => {
-        expectType<Promise<{ createdAt: Date; deletedAt: Date | null }[]>>(
-          eb
-            .selectFrom('excluded')
-            .select(['createdAt', 'deletedAt'])
-            .execute(),
-        )
-        return eb('person.deletedAt', 'is', null)
-      }),
+      .where((eb) => eb('person.deletedAt', 'is', null)),
+  )
+}
+
+function testSelectFromExcludedIsRejected() {
+  db.insertInto('person').onConflict((oc) =>
+    oc.column('id').doUpdateSet((eb) => {
+      // @ts-expect-error excluded is a row reference, not a table to select from
+      void eb.selectFrom('excluded').select('excluded.employeeNumber')
+      return { employeeNumber: 1 }
+    }),
   )
 }
 
