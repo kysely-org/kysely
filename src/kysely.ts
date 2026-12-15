@@ -1231,7 +1231,7 @@ export class ControlledTransaction<
    * {@link isCommitted} is `true` even though this command failed.
    *
    * Waits for inflight and queued queries to finish. Queries started after
-   * this command are rejected. Streams must be exhausted or closed before
+   * this command wait for it to finish and are then rejected. Streams must be exhausted or closed before
    * awaiting this command. When consuming a stream with `for await`, exit the
    * loop before committing.
    *
@@ -1262,26 +1262,36 @@ export class ControlledTransaction<
     return new Command(async (): Promise<void> => {
       const { transactionState } = this.#props
 
+      const committing = waitForCommit(transactionState)
+
+      if (committing) {
+        await committing
+      }
+
       assertNotCommittedOrRolledBack(transactionState)
 
       transactionState.status = 'committing'
 
-      await this.#connectionProvider.provideConnection(async (connection) => {
-        if (transactionState.status !== 'committing') {
-          assertNotCommittedOrRolledBack(transactionState)
-        }
+      transactionState.committing = this.#connectionProvider.provideConnection(
+        async (connection) => {
+          if (transactionState.status !== 'committing') {
+            assertNotCommittedOrRolledBack(transactionState)
+          }
 
-        try {
-          await this.#props.driver.commitTransaction(connection)
-          transactionState.status = 'committed'
-        } catch (error) {
-          transactionState.status = 'active'
-          endTransactionOnError(transactionState, error)
-          throw error
-        }
+          try {
+            await this.#props.driver.commitTransaction(connection)
+            transactionState.status = 'committed'
+          } catch (error) {
+            transactionState.status = 'active'
+            endTransactionOnError(transactionState, error)
+            throw error
+          }
 
-        this.#props.connection.release()
-      })
+          this.#props.connection.release()
+        },
+      )
+
+      await transactionState.committing
     })
   }
 
@@ -1330,6 +1340,12 @@ export class ControlledTransaction<
   rollback(): Command<void> {
     return new Command(async (): Promise<void> => {
       const { transactionState } = this.#props
+
+      const committing = waitForCommit(transactionState)
+
+      if (committing) {
+        await committing
+      }
 
       assertNotCommittedOrRolledBack(transactionState)
 
@@ -1633,6 +1649,7 @@ interface ControlledTransactionState {
     | 'rolling back'
     | 'rolled back'
     | 'aborted'
+  committing?: Promise<void>
   readonly release?: () => void
 }
 
@@ -1706,28 +1723,39 @@ class NotCommittedOrRolledBackAssertingExecutor implements QueryExecutor {
     consumer: (connection: DatabaseConnection) => Promise<T>,
     options?: AbortableOperationOptions,
   ): Promise<T> {
-    assertNotCommittedOrRolledBack(this.#transactionState)
+    const committing = assertNotCommittingCommittedOrRolledBack(
+      this.#transactionState,
+    )
 
-    return this.#executor.provideConnection(async (connection) => {
-      if (this.#transactionState.status !== 'committing') {
-        assertNotCommittedOrRolledBack(this.#transactionState)
-      }
+    const provideConnection = () =>
+      this.#executor.provideConnection(async (connection) => {
+        if (this.#transactionState.status !== 'committing') {
+          assertNotCommittedOrRolledBack(this.#transactionState)
+        }
 
-      try {
-        return await consumer(connection)
-      } catch (error) {
-        endTransactionOnError(this.#transactionState, error)
+        try {
+          return await consumer(connection)
+        } catch (error) {
+          endTransactionOnError(this.#transactionState, error)
 
-        throw error
-      }
-    }, options)
+          throw error
+        }
+      }, options)
+
+    return committing ? committing.then(provideConnection) : provideConnection()
   }
 
   async executeQuery<R>(
     compiledQuery: CompiledQuery<R>,
     options?: AbortableQueryOptions,
   ): Promise<QueryResult<R>> {
-    assertNotCommittedOrRolledBack(this.#transactionState)
+    const committing = assertNotCommittingCommittedOrRolledBack(
+      this.#transactionState,
+    )
+
+    if (committing) {
+      await committing
+    }
 
     try {
       return await this.#executor
@@ -1745,7 +1773,13 @@ class NotCommittedOrRolledBackAssertingExecutor implements QueryExecutor {
     chunkSize: number,
     options?: AbortableOperationOptions,
   ): AsyncIterableIterator<QueryResult<R>> {
-    assertNotCommittedOrRolledBack(this.#transactionState)
+    const committing = assertNotCommittingCommittedOrRolledBack(
+      this.#transactionState,
+    )
+
+    if (committing) {
+      await committing
+    }
 
     try {
       yield* this.#executor
@@ -1794,6 +1828,40 @@ class NotCommittedOrRolledBackAssertingExecutor implements QueryExecutor {
       this.#transactionState,
     )
   }
+}
+
+function waitForCommit(
+  transactionState: ControlledTransactionState,
+): Promise<void> | undefined {
+  if (transactionState.status === 'committing') {
+    return transactionState.committing?.then(
+      () => {},
+      () => {},
+    )
+  }
+}
+
+function assertNotCommittingCommittedOrRolledBack(
+  transactionState: ControlledTransactionState,
+): Promise<void> | undefined {
+  if (transactionState.status === 'rolling back') {
+    return Promise.reject(new Error('Transaction is already rolled back'))
+  }
+
+  const committing = waitForCommit(transactionState)
+
+  if (!committing) {
+    assertNotCommittedOrRolledBack(transactionState)
+    return
+  }
+
+  return committing.then(() => {
+    if (transactionState.status === 'active') {
+      throw new Error('Transaction is already committing')
+    }
+
+    assertNotCommittedOrRolledBack(transactionState)
+  })
 }
 
 function assertNotCommittedOrRolledBack(

@@ -1340,13 +1340,11 @@ describe('custom dialect: controlled transaction', () => {
       AbortedTransactionError,
     )
     const queuedStream = expect(savedQuery.stream().next()).to.be.rejectedWith(
-      'Transaction is already committing',
+      AbortedTransactionError,
     )
     const queuedConsumer = expect(
-      Promise.resolve().then(() =>
-        trx.getExecutor().provideConnection(consumer),
-      ),
-    ).to.be.rejectedWith('Transaction is already committing')
+      trx.getExecutor().provideConnection(consumer),
+    ).to.be.rejectedWith(AbortedTransactionError)
 
     finished.reject(rollbackError)
     await failedQuery
@@ -1548,7 +1546,7 @@ describe('custom dialect: controlled transaction', () => {
     )
     const query = expect(
       trx.selectFrom('person').selectAll().execute(),
-    ).to.be.rejectedWith('Transaction is already committing')
+    ).to.be.rejectedWith(AbortedTransactionError)
 
     finished.reject(rollbackError)
     await completion
@@ -1663,7 +1661,6 @@ describe('custom dialect: controlled transaction', () => {
 
   for (const command of ['commit', 'rollback'] as const) {
     const message = `Transaction is already ${command === 'commit' ? 'committed' : 'rolled back'}`
-    const queuedMessage = `Transaction is already ${command === 'commit' ? 'committing' : 'rolled back'}`
 
     it(`should reject saved commands after ${command}`, async () => {
       const trx = await startTransactionWithSavepoint()
@@ -1700,7 +1697,7 @@ describe('custom dialect: controlled transaction', () => {
       const completion = trx[command]().execute()
       const query = expect(
         trx.selectFrom('person').selectAll().execute(),
-      ).to.be.rejectedWith(queuedMessage)
+      ).to.be.rejectedWith(message)
 
       finished.resolve()
       await completion
@@ -1717,7 +1714,7 @@ describe('custom dialect: controlled transaction', () => {
         trx.selectFrom('person').selectAll().execute({
           signal: new AbortController().signal,
         }),
-      ).to.be.rejectedWith(queuedMessage)
+      ).to.be.rejectedWith(message)
 
       finished.resolve()
       await completion
@@ -1731,7 +1728,7 @@ describe('custom dialect: controlled transaction', () => {
       const completion = trx[command]().execute()
       const stream = expect(
         trx.selectFrom('person').selectAll().stream().next(),
-      ).to.be.rejectedWith(queuedMessage)
+      ).to.be.rejectedWith(message)
 
       finished.resolve()
       await completion
@@ -1751,7 +1748,7 @@ describe('custom dialect: controlled transaction', () => {
         trx.releaseSavepoint('foo'),
       ]
       const results = commands.map((queuedCommand) =>
-        expect(queuedCommand.execute()).to.be.rejectedWith(queuedMessage),
+        expect(queuedCommand.execute()).to.be.rejectedWith(message),
       )
 
       finished.resolve()
@@ -1766,10 +1763,8 @@ describe('custom dialect: controlled transaction', () => {
       const completion = trx[command]().execute()
       const consumer = sandbox.spy(async () => undefined)
       const result = expect(
-        Promise.resolve().then(() =>
-          trx.getExecutor().provideConnection(consumer),
-        ),
-      ).to.be.rejectedWith(queuedMessage)
+        trx.getExecutor().provideConnection(consumer),
+      ).to.be.rejectedWith(message)
 
       finished.resolve()
       await completion
@@ -1778,27 +1773,26 @@ describe('custom dialect: controlled transaction', () => {
     })
   }
 
-  it('should reject queries started while commit waits for an inflight query', async () => {
+  it('should reject queries started during a failed commit', async () => {
     const trx = await db.startTransaction().execute()
-    const queryFinished = new Deferred<void>()
-    const executeQueryStub = sandbox
-      .stub(connection, 'executeQuery')
-      .callsFake(async () => {
-        await queryFinished.promise
-        return { rows: [] }
-      })
-    const commitSpy = sandbox.spy(driver, 'commitTransaction')
-    void trx.selectFrom('person').selectAll().execute()
-    const completion = trx.commit().execute()
+    const commitError = new Error('commit failed')
+    const commitFinished = new Deferred<void>()
+    sandbox.stub(driver, 'commitTransaction').returns(commitFinished.promise)
+    const querySpy = sandbox.spy(connection, 'executeQuery')
+    const completion = expect(trx.commit().execute()).to.be.rejectedWith(
+      commitError,
+    )
     const query = expect(
-      trx.selectFrom('pet').selectAll().execute(),
+      trx.selectFrom('person').selectAll().execute(),
     ).to.be.rejectedWith('Transaction is already committing')
 
-    queryFinished.resolve()
+    commitFinished.reject(commitError)
     await completion
     await query
-    expect(executeQueryStub.calledOnce).to.be.true
-    expect(commitSpy.calledOnce).to.be.true
+
+    expect(querySpy.notCalled).to.be.true
+    expect(trx.isCommitted).to.be.false
+    expect(trx.isRolledBack).to.be.false
   })
 
   it('should reject a queued query and release once when rollback fails', async () => {
