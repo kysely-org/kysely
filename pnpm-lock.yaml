@@ -254,8 +254,8 @@ importers:
         specifier: 12.0.3
         version: 12.0.3
       mysql2:
-        specifier: 3.26.5
-        version: 3.26.5(@types/node@26.6.12)
+        specifier: 3.26.7
+        version: 3.26.7(@types/node@26.6.12)
       pathe:
         specifier: catalog:node
         version: 2.0.3
@@ -379,13 +379,13 @@ importers:
         version: 0.24.0(supports-color@10.2.2)
       drizzle-orm:
         specifier: 0.45.4
-        version: 0.45.4(@electric-sql/pglite@0.6.3)(@types/better-sqlite3@9.6.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(knex@3.3.0)(kysely@0.29.9)(mysql2@3.26.5)(pg@8.23.1)(postgres@4.3.0)
+        version: 0.45.4(@electric-sql/pglite@0.6.3)(@types/better-sqlite3@9.6.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(knex@3.3.0)(kysely@0.29.9)(mysql2@3.26.7)(pg@8.23.1)(postgres@4.3.0)
       hono:
         specifier: catalog:http
         version: 5.0.2
       knex:
         specifier: 3.3.0
-        version: 3.3.0(better-sqlite3@13.2.0)(mysql2@3.26.5)(pg@8.23.1)(supports-color@10.2.2)(tedious@20.4.4)
+        version: 3.3.0(better-sqlite3@13.2.0)(mysql2@3.26.7)(pg@8.23.1)(supports-color@10.2.2)(tedious@20.4.4)
       kysely-sequelize:
         specifier: 0.2.0
         version: 0.2.0(kysely@0.29.9)(sequelize@6.37.8)
@@ -427,7 +427,7 @@ importers:
         version: 0.2.2
       sequelize:
         specifier: 6.37.8
-        version: 6.37.8(mysql2@3.26.5)(pg@8.23.1)(supports-color@10.2.2)(tedious@20.4.4)
+        version: 6.37.8(mysql2@3.26.7)(pg@8.23.1)(supports-color@10.2.2)(tedious@20.4.4)
       shiki:
         specifier: 4.6.1
         version: 4.6.1
@@ -439,7 +439,7 @@ importers:
         version: 0.3.9(supports-color@10.2.2)(typescript@7.0.2)
       typeorm:
         specifier: 1.1.4
-        version: 1.1.4(better-sqlite3@13.2.0)(mysql2@3.26.5)(pg@8.23.1)(supports-color@10.2.2)
+        version: 1.1.4(better-sqlite3@13.2.0)(mysql2@3.26.7)(pg@8.23.1)(supports-color@10.2.2)
       typescript:
         specifier: 7.0.2
         version: 7.0.2
@@ -6267,8 +6267,8 @@ packages:
     resolution: {integrity: sha512-2eznPJP8z2BFLX50tf0LuODrpINqP1RVIm/CObbTcBRITQgmC/TjcREF1NeTBzIcR5XO/ukWo+YHOjBbFwIupg==}
     hasBin: true
 
-  mysql2@3.26.5:
-    resolution: {integrity: sha512-IKLjRNgGn/w5IEU8yZvGLcotKfHjoRaLzPd8z24c57g6fLbP7EacedIX8j5Yf8EOKh7I4+gEkJ3r4yaFQASagA==}
+  mysql2@3.26.7:
+    resolution: {integrity: sha512-zFbpbu0XKD7c4ayptRGAgz++ne7DoviZKnXebK5knmFEJejlBKSf8DZmJ/Kp+00oIqtMUOn3sHoCgSyTMthjsQ==}
     engines: {node: '>= 8.0'}
     peerDependencies:
       '@types/node': '>= 8'
@@ -13844,15 +13844,15 @@ snapshots:
 
   dottie@2.0.7: {}
 
-  drizzle-orm@0.45.4(@electric-sql/pglite@0.6.3)(@types/better-sqlite3@9.6.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(knex@3.3.0)(kysely@0.29.9)(mysql2@3.26.5)(pg@8.23.1)(postgres@4.3.0):
+  drizzle-orm@0.45.4(@electric-sql/pglite@0.6.3)(@types/better-sqlite3@9.6.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(knex@3.3.0)(kysely@0.29.9)(mysql2@3.26.7)(pg@8.23.1)(postgres@4.3.0):
     optionalDependencies:
       '@electric-sql/pglite': 0.6.3
       '@types/better-sqlite3': 9.6.0
       '@types/pg': 8.23.1
       better-sqlite3: 13.2.0
-      knex: 3.3.0(better-sqlite3@13.2.0)(mysql2@3.26.5)(pg@8.23.1)(supports-color@10.2.2)(tedious@20.4.4)
+      knex: 3.3.0(better-sqlite3@13.2.0)(mysql2@3.26.7)(pg@8.23.1)(supports-color@10.2.2)(tedious@20.4.4)
       kysely: 0.29.9
-      mysql2: 3.26.5(@types/node@26.6.12)
+      mysql2: 3.26.7(@types/node@26.6.12)
       pg: 8.23.1
       postgres: 4.3.0
 
@@ -15057,7 +15057,7 @@ snapshots:
 
   kleur@4.1.5: {}
 
-  knex@3.3.0(better-sqlite3@13.2.0)(mysql2@3.26.5)(pg@8.23.1)(supports-color@10.2.2)(tedious@20.4.4):
+  knex@3.3.0(better-sqlite3@13.2.0)(mysql2@3.26.7)(pg@8.23.1)(supports-color@10.2.2)(tedious@20.4.4):
     dependencies:
       colorette: 2.0.19
       commander: 10.0.1
@@ -15075,7 +15075,7 @@ snapshots:
       tildify: 2.0.0
     optionalDependencies:
       better-sqlite3: 13.2.0
-      mysql2: 3.26.5(@types/node@26.6.12)
+      mysql2: 3.26.7(@types/node@26.6.12)
       pg: 8.23.1
       tedious: 20.4.4(supports-color@10.2.2)
     transitivePeerDependencies:
@@ -15084,7 +15084,7 @@ snapshots:
   kysely-sequelize@0.2.0(kysely@0.29.9)(sequelize@6.37.8):
     dependencies:
       kysely: 0.29.9
-      sequelize: 6.37.8(mysql2@3.26.5)(pg@8.23.1)(supports-color@10.2.2)(tedious@20.4.4)
+      sequelize: 6.37.8(mysql2@3.26.7)(pg@8.23.1)(supports-color@10.2.2)(tedious@20.4.4)
 
   kysely-supabase@0.3.0(kysely@0.29.9)(supabase@3.6.0):
     dependencies:
@@ -15094,7 +15094,7 @@ snapshots:
   kysely-typeorm@0.4.0(kysely@0.29.9)(typeorm@1.1.4):
     dependencies:
       kysely: 0.29.9
-      typeorm: 1.1.4(better-sqlite3@13.2.0)(mysql2@3.26.5)(pg@8.23.1)(supports-color@10.2.2)
+      typeorm: 1.1.4(better-sqlite3@13.2.0)(mysql2@3.26.7)(pg@8.23.1)(supports-color@10.2.2)
 
   kysely@0.29.9: {}
 
@@ -15980,7 +15980,7 @@ snapshots:
       dns-packet: 5.6.1
       thunky: 1.1.0
 
-  mysql2@3.26.5(@types/node@26.6.12):
+  mysql2@3.26.7(@types/node@26.6.12):
     dependencies:
       '@types/node': 26.6.12
       aws-ssl-profiles: 1.1.2
@@ -16090,7 +16090,7 @@ snapshots:
     dependencies:
       ajv: 8.18.0
       ajv-formats: 3.0.1
-      knex: 3.3.0(better-sqlite3@13.2.0)(mysql2@3.26.5)(pg@8.23.1)(supports-color@10.2.2)(tedious@20.4.4)
+      knex: 3.3.0(better-sqlite3@13.2.0)(mysql2@3.26.7)(pg@8.23.1)(supports-color@10.2.2)(tedious@20.4.4)
     optionalDependencies:
       typescript: 7.0.2
 
@@ -17354,7 +17354,7 @@ snapshots:
 
   sequelize-pool@7.1.0: {}
 
-  sequelize@6.37.8(mysql2@3.26.5)(pg@8.23.1)(supports-color@10.2.2)(tedious@20.4.4):
+  sequelize@6.37.8(mysql2@3.26.7)(pg@8.23.1)(supports-color@10.2.2)(tedious@20.4.4):
     dependencies:
       '@types/debug': 4.1.13
       '@types/validator': 13.15.10
@@ -17373,7 +17373,7 @@ snapshots:
       validator: 13.15.35
       wkx: 0.5.0
     optionalDependencies:
-      mysql2: 3.26.5(@types/node@26.6.12)
+      mysql2: 3.26.7(@types/node@26.6.12)
       pg: 8.23.1
       tedious: 20.4.4(supports-color@10.2.2)
     transitivePeerDependencies:
@@ -17946,7 +17946,7 @@ snapshots:
     dependencies:
       is-typedarray: 1.0.0
 
-  typeorm@1.1.4(better-sqlite3@13.2.0)(mysql2@3.26.5)(pg@8.23.1)(supports-color@10.2.2):
+  typeorm@1.1.4(better-sqlite3@13.2.0)(mysql2@3.26.7)(pg@8.23.1)(supports-color@10.2.2):
     dependencies:
       '@sqltools/formatter': 1.2.5
       ansis: 4.5.0
@@ -17960,7 +17960,7 @@ snapshots:
       yargs: 18.2.1
     optionalDependencies:
       better-sqlite3: 13.2.0
-      mysql2: 3.26.5(@types/node@26.6.12)
+      mysql2: 3.26.7(@types/node@26.6.12)
       pg: 8.23.1
     transitivePeerDependencies:
       - babel-plugin-macros
