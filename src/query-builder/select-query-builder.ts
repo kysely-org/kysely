@@ -1,4 +1,5 @@
 import { AliasNode } from '../operation-node/alias-node.js'
+import type { ExpressionBuilder } from '../expression/expression-builder.js'
 import type { CompiledQuery } from '../query-compiler/compiled-query.js'
 import { SelectModifierNode } from '../operation-node/select-modifier-node.js'
 import {
@@ -716,6 +717,16 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
    * ```
    */
   innerJoin<
+    TE extends AliasedExpression<any, any>,
+    K1 extends JoinReferenceExpression<DB, TB, TE>,
+    K2 extends JoinReferenceExpression<DB, TB, TE>,
+  >(
+    table: (eb: ExpressionBuilder<DB, TB>) => TE,
+    k1: K1,
+    k2: K2,
+  ): SelectQueryBuilderWithInnerJoin<DB, TB, O, TE>
+
+  innerJoin<
     TE extends TableExpression<DB, TB>,
     K1 extends JoinReferenceExpression<DB, TB, TE>,
     K2 extends JoinReferenceExpression<DB, TB, TE>,
@@ -736,6 +747,16 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
   /**
    * Just like {@link innerJoin} but adds a `left join` instead of an `inner join`.
    */
+  leftJoin<
+    TE extends AliasedExpression<any, any>,
+    K1 extends JoinReferenceExpression<DB, TB, TE>,
+    K2 extends JoinReferenceExpression<DB, TB, TE>,
+  >(
+    table: (eb: ExpressionBuilder<DB, TB>) => TE,
+    k1: K1,
+    k2: K2,
+  ): SelectQueryBuilderWithLeftJoin<DB, TB, O, TE>
+
   leftJoin<
     TE extends TableExpression<DB, TB>,
     K1 extends JoinReferenceExpression<DB, TB, TE>,
@@ -764,6 +785,18 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
    * it can. Select them after the join, or use {@link $narrowType}, to keep
    * their non-nullable types.
    */
+  rightJoin<
+    TE extends AliasedExpression<any, any>,
+    K1 extends JoinReferenceExpression<DB, TB, TE>,
+    K2 extends JoinReferenceExpression<DB, TB, TE>,
+    R,
+  >(
+    this: Compilable<R>,
+    table: (eb: ExpressionBuilder<DB, TB>) => TE,
+    k1: K1,
+    k2: K2,
+  ): SelectQueryBuilderWithRightJoin<DB, TB, R, TE>
+
   rightJoin<
     TE extends TableExpression<DB, TB>,
     K1 extends JoinReferenceExpression<DB, TB, TE>,
@@ -794,6 +827,18 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
    * Like {@link rightJoin}, everything selected before this call becomes
    * nullable, including selections that can't be `null`.
    */
+  fullJoin<
+    TE extends AliasedExpression<any, any>,
+    K1 extends JoinReferenceExpression<DB, TB, TE>,
+    K2 extends JoinReferenceExpression<DB, TB, TE>,
+    R,
+  >(
+    this: Compilable<R>,
+    table: (eb: ExpressionBuilder<DB, TB>) => TE,
+    k1: K1,
+    k2: K2,
+  ): SelectQueryBuilderWithFullJoin<DB, TB, R, TE>
+
   fullJoin<
     TE extends TableExpression<DB, TB>,
     K1 extends JoinReferenceExpression<DB, TB, TE>,
@@ -859,6 +904,16 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
    * ```
    */
   innerJoinLateral<
+    TE extends AliasedExpression<any, any>,
+    K1 extends JoinReferenceExpression<DB, TB, TE>,
+    K2 extends JoinReferenceExpression<DB, TB, TE>,
+  >(
+    table: (eb: ExpressionBuilder<DB, TB>) => TE,
+    k1: K1,
+    k2: K2,
+  ): SelectQueryBuilderWithInnerJoin<DB, TB, O, TE>
+
+  innerJoinLateral<
     TE extends TableExpression<DB, TB>,
     K1 extends JoinReferenceExpression<DB, TB, TE>,
     K2 extends JoinReferenceExpression<DB, TB, TE>,
@@ -911,6 +966,16 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
    * order by "first_name"
    * ```
    */
+  leftJoinLateral<
+    TE extends AliasedExpression<any, any>,
+    K1 extends JoinReferenceExpression<DB, TB, TE>,
+    K2 extends JoinReferenceExpression<DB, TB, TE>,
+  >(
+    table: (eb: ExpressionBuilder<DB, TB>) => TE,
+    k1: K1,
+    k2: K2,
+  ): SelectQueryBuilderWithLeftJoin<DB, TB, O, TE>
+
   leftJoinLateral<
     TE extends TableExpression<DB, TB>,
     K1 extends JoinReferenceExpression<DB, TB, TE>,

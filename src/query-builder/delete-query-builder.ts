@@ -58,6 +58,7 @@ import {
   parseExplainFormat,
 } from '../parser/explain-parser.js'
 import type { AliasedExpression, Expression } from '../expression/expression.js'
+import type { ExpressionBuilder } from '../expression/expression-builder.js'
 import {
   type ComparisonOperatorExpression,
   type OperandValueExpressionOrList,
@@ -406,6 +407,16 @@ export class DeleteQueryBuilder<DB, TB extends keyof DB, O>
    * ```
    */
   innerJoin<
+    TE extends AliasedExpression<any, any>,
+    K1 extends JoinReferenceExpression<DB, TB, TE>,
+    K2 extends JoinReferenceExpression<DB, TB, TE>,
+  >(
+    table: (eb: ExpressionBuilder<DB, TB>) => TE,
+    k1: K1,
+    k2: K2,
+  ): DeleteQueryBuilderWithInnerJoin<DB, TB, O, TE>
+
+  innerJoin<
     TE extends TableExpression<DB, TB>,
     K1 extends JoinReferenceExpression<DB, TB, TE>,
     K2 extends JoinReferenceExpression<DB, TB, TE>,
@@ -423,6 +434,16 @@ export class DeleteQueryBuilder<DB, TB extends keyof DB, O>
   /**
    * Just like {@link innerJoin} but adds a left join instead of an inner join.
    */
+  leftJoin<
+    TE extends AliasedExpression<any, any>,
+    K1 extends JoinReferenceExpression<DB, TB, TE>,
+    K2 extends JoinReferenceExpression<DB, TB, TE>,
+  >(
+    table: (eb: ExpressionBuilder<DB, TB>) => TE,
+    k1: K1,
+    k2: K2,
+  ): DeleteQueryBuilderWithLeftJoin<DB, TB, O, TE>
+
   leftJoin<
     TE extends TableExpression<DB, TB>,
     K1 extends JoinReferenceExpression<DB, TB, TE>,
@@ -448,6 +469,18 @@ export class DeleteQueryBuilder<DB, TB extends keyof DB, O>
    * it can. Call `returning` after the join, or use {@link $narrowType}, to
    * keep their non-nullable types.
    */
+  rightJoin<
+    TE extends AliasedExpression<any, any>,
+    K1 extends JoinReferenceExpression<DB, TB, TE>,
+    K2 extends JoinReferenceExpression<DB, TB, TE>,
+    R,
+  >(
+    this: Compilable<R>,
+    table: (eb: ExpressionBuilder<DB, TB>) => TE,
+    k1: K1,
+    k2: K2,
+  ): DeleteQueryBuilderWithRightJoin<DB, TB, R, TE>
+
   rightJoin<
     TE extends TableExpression<DB, TB>,
     K1 extends JoinReferenceExpression<DB, TB, TE>,
@@ -480,6 +513,18 @@ export class DeleteQueryBuilder<DB, TB extends keyof DB, O>
    * Like {@link rightJoin}, everything returned before this call becomes
    * nullable, including values that can't be `null`.
    */
+  fullJoin<
+    TE extends AliasedExpression<any, any>,
+    K1 extends JoinReferenceExpression<DB, TB, TE>,
+    K2 extends JoinReferenceExpression<DB, TB, TE>,
+    R,
+  >(
+    this: Compilable<R>,
+    table: (eb: ExpressionBuilder<DB, TB>) => TE,
+    k1: K1,
+    k2: K2,
+  ): DeleteQueryBuilderWithFullJoin<DB, TB, R, TE>
+
   fullJoin<
     TE extends TableExpression<DB, TB>,
     K1 extends JoinReferenceExpression<DB, TB, TE>,

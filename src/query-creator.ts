@@ -531,7 +531,7 @@ export class QueryCreator<DB> {
   mergeInto<TR extends SimpleTableReference<DB>>(
     targetTable: TR,
   ): MergeInto<DB, TR> {
-    return new MergeQueryBuilder({
+    return new MergeQueryBuilder<any, any, any>({
       queryId: createQueryId(),
       executor: this.#props.executor,
       queryNode: MergeQueryNode.create(

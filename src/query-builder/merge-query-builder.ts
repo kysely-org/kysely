@@ -1,4 +1,5 @@
 import type { AliasedExpression, Expression } from '../expression/expression.js'
+import type { ExpressionBuilder } from '../expression/expression-builder.js'
 import { InsertQueryNode } from '../operation-node/insert-query-node.js'
 import { MergeQueryNode } from '../operation-node/merge-query-node.js'
 import type { OperationNodeSource } from '../operation-node/operation-node-source.js'
@@ -200,6 +201,16 @@ export class MergeQueryBuilder<DB, TT extends keyof DB, O>
    *   delete
    * ```
    */
+  using<
+    TE extends AliasedExpression<any, any>,
+    K1 extends JoinReferenceExpression<DB, TT, TE>,
+    K2 extends JoinReferenceExpression<DB, TT, TE>,
+  >(
+    sourceTable: (eb: ExpressionBuilder<DB, TT>) => TE,
+    k1: K1,
+    k2: K2,
+  ): ExtractWheneableMergeQueryBuilder<DB, TT, TE, O>
+
   using<
     TE extends TableExpression<DB, TT>,
     K1 extends JoinReferenceExpression<DB, TT, TE>,

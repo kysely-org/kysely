@@ -265,6 +265,27 @@ async function testJoin(db: Kysely<Database>) {
         join.onRef('movie.id', '=', 'person.id'),
       ),
   )
+
+  // Subquery callback with two-reference join
+  db.selectFrom('person').innerJoin(
+    (eb) => eb.selectFrom('pet').select('pet.owner_id').as('x'),
+    'x.owner_id',
+    'person.id',
+  )
+
+  db.mergeInto('person').using(
+    (eb) => eb.selectFrom('pet').select('pet.owner_id').as('x'),
+    'x.owner_id',
+    'person.id',
+  )
+
+  expectError(
+    db.selectFrom('person').innerJoin(
+      (eb) => eb.selectFrom('pet').select('pet.owner_id').as('x'),
+      'x.nonexistent',
+      'person.id',
+    ),
+  )
 }
 
 async function testManyJoins(db: Kysely<Database>) {
