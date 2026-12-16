@@ -171,9 +171,14 @@ export class CreateIndexBuilder<C = never>
    * on "person" ("first_name", left(lower("last_name"), 1), "age" desc)
    * ```
    */
-  columns<CL extends string>(
-    columns: ReadonlyArray<OrderedColumnName<CL> | Expression<any>>,
-  ): CreateIndexBuilder<C | ExtractColumnNameFromOrderedColumnName<CL>> {
+  columns<const CL extends ReadonlyArray<string | Expression<any>>>(
+    columns: CL &
+      ReadonlyArray<
+        OrderedColumnName<Extract<CL[number], string>> | Expression<any>
+      >,
+  ): CreateIndexBuilder<
+    C | ExtractColumnNameFromOrderedColumnName<Extract<CL[number], string>>
+  > {
     return new CreateIndexBuilder({
       ...this.#props,
       node: CreateIndexNode.cloneWithColumns(

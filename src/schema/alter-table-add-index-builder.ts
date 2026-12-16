@@ -132,8 +132,11 @@ export class AlterTableAddIndexBuilder
    * )
    * ```
    */
-  columns<CL extends string>(
-    columns: ReadonlyArray<OrderedColumnName<CL> | Expression<any>>,
+  columns<const CL extends ReadonlyArray<string | Expression<any>>>(
+    columns: CL &
+      ReadonlyArray<
+        OrderedColumnName<Extract<CL[number], string>> | Expression<any>
+      >,
   ): AlterTableAddIndexBuilder {
     return new AlterTableAddIndexBuilder({
       ...this.#props,

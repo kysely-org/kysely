@@ -1,5 +1,5 @@
 import { expectError, expectType } from 'tsd'
-import type { AlterTableBuilder, Kysely } from '../index.js'
+import { sql, type AlterTableBuilder, type Kysely } from '../index.js'
 import type { Database } from '../shared.js'
 import { AlterTableExecutor } from '../../../dist/schema/alter-table-executor.js'
 import { AlterTableAddForeignKeyConstraintBuilder } from '../../../dist/schema/alter-table-add-foreign-key-constraint-builder.js'
@@ -58,5 +58,12 @@ async function testAlterTableWithReadonlyArrays(db: Kysely<Database>) {
 
   expectType<AlterTableAddIndexBuilder>(
     db.schema.alterTable('test').addIndex('test_index').columns(columns),
+  )
+
+  expectType<AlterTableAddIndexBuilder>(
+    db.schema
+      .alterTable('person')
+      .addIndex('person_first_name_and_age_index')
+      .columns(['first_name', sql`left(lower("last_name"), 1)`, 'age desc']),
   )
 }

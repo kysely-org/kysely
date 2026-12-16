@@ -1,9 +1,10 @@
-import { expectType } from 'tsd'
-import type {
-  CreateIndexBuilder,
-  CreateViewBuilder,
-  DropTypeBuilder,
-  Kysely,
+import { expectError, expectType } from 'tsd'
+import {
+  sql,
+  type CreateIndexBuilder,
+  type CreateViewBuilder,
+  type DropTypeBuilder,
+  type Kysely,
 } from '../index.js'
 import type { Database } from '../shared.js'
 
@@ -12,6 +13,20 @@ async function testCreateIndexWithReadonlyColumns(db: Kysely<Database>) {
 
   expectType<CreateIndexBuilder<'a' | 'b'>>(
     db.schema.createIndex('test_index').on('test').columns(columns),
+  )
+
+  expectType<CreateIndexBuilder<'first_name' | 'age'>>(
+    db.schema
+      .createIndex('person_first_name_and_age_index')
+      .on('person')
+      .columns(['first_name', sql`left(lower("last_name"), 1)`, 'age desc']),
+  )
+
+  expectError(
+    db.schema
+      .createIndex('invalid_direction_index')
+      .on('person')
+      .columns(['first_name', sql`left(lower("last_name"), 1)`, 'age invalid']),
   )
 }
 
