@@ -447,6 +447,20 @@ export class AggregateFunctionBuilder<DB, TB extends keyof DB, O = unknown>
     return new AggregateFunctionBuilder(this.#props)
   }
 
+  /**
+   * Add null to the expression's type.
+   *
+   * This function can be useful in cases where you know an expression can be
+   * null, but Kysely is unable to infer it (for example, `max`, `min`, `sum`,
+   * and `avg` when no rows match and there is no `group by`).
+   *
+   * This method call doesn't change the SQL in any way. This method simply
+   * returns a copy of `this` with a new output type.
+   */
+  $null(): AggregateFunctionBuilder<DB, TB, O | null> {
+    return new AggregateFunctionBuilder(this.#props)
+  }
+
   toOperationNode(): AggregateFunctionNode {
     return this.#props.aggregateFunctionNode
   }

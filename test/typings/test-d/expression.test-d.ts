@@ -128,6 +128,13 @@ async function testExpressionBuilder(
     eb.case().when('age', '=', 10).then(1).else(null).end().$notNull(),
   )
 
+  expectAssignable<Expression<number | null>>(eb.val(1).$null())
+  expectNotAssignable<Expression<number>>(eb.val(1).$null())
+  expectAssignable<Expression<number | null>>(eb.fn.max('age').$null())
+  expectNotAssignable<Expression<number>>(eb.fn.max('age').$null())
+  expectAssignable<Expression<number | null>>(sql<number>`1`.$null())
+  expectNotAssignable<Expression<number>>(sql<number>`1`.$null())
+
   expectType<
     KyselyTypeError<'or() method can only be called on boolean expressions'>
   >(eb('age', '+', 1).or('age', '=', 1))

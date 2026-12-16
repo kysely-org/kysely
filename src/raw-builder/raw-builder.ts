@@ -107,6 +107,17 @@ export interface RawBuilder<O> extends AliasableExpression<O> {
   $notNull(): RawBuilder<Exclude<O, null>>
 
   /**
+   * Add null to the expression's type.
+   *
+   * This function can be useful in cases where you know an expression can be
+   * null, but Kysely is unable to infer it.
+   *
+   * This method call doesn't change the SQL in any way. This method simply
+   * returns a copy of `this` with a new output type.
+   */
+  $null(): RawBuilder<O | null>
+
+  /**
    * Adds a plugin for this SQL snippet.
    */
   withPlugin(plugin: KyselyPlugin): RawBuilder<O>
@@ -168,6 +179,10 @@ class RawBuilderImpl<O> implements RawBuilder<O> {
   }
 
   $notNull(): RawBuilder<Exclude<O, null>> {
+    return new RawBuilderImpl(this.#props)
+  }
+
+  $null(): RawBuilder<O | null> {
     return new RawBuilderImpl(this.#props)
   }
 

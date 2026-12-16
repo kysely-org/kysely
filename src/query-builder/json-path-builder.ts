@@ -258,6 +258,19 @@ export class TraversedJSONPathBuilder<S, O>
     return new TraversedJSONPathBuilder(this.#node)
   }
 
+  /**
+   * Add null to the expression's type.
+   *
+   * This function can be useful in cases where you know an expression can be
+   * null, but Kysely is unable to infer it.
+   *
+   * This method call doesn't change the SQL in any way. This method simply
+   * returns a copy of this `JSONPathBuilder` with a new output type.
+   */
+  $null(): TraversedJSONPathBuilder<S, O | null> {
+    return new TraversedJSONPathBuilder(this.#node)
+  }
+
   toOperationNode(): OperationNode {
     return this.#node
   }
