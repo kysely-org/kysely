@@ -1125,4 +1125,58 @@ describe('SelectQueryBuilder', () => {
       ],
     })
   })
+
+  it('should complete columns in `eb.and` object form', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.selectFrom('person').where((eb) => eb.and({ '': 1 })),
+    ).completions({
+      '': ['first_name', 'id', 'person.first_name', 'person.id'],
+    })
+  })
+
+  it('should complete remaining columns in `eb.and` object form', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.selectFrom('person').where((eb) => eb.and({ id: 1, '': 1 })),
+    ).completions({
+      '': ['first_name', 'person.first_name', 'person.id'],
+    })
+  })
+
+  it('should complete columns in `eb.and` array form', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.selectFrom('person').where((eb) => eb.and([eb('', '=', 1)])),
+    ).completions({
+      '': ['first_name', 'id', 'person.first_name', 'person.id'],
+    })
+  })
+
+  it('should complete columns in `eb.or` object form', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.selectFrom('person').where((eb) => eb.or({ '': 1 })),
+    ).completions({
+      '': ['first_name', 'id', 'person.first_name', 'person.id'],
+    })
+  })
+
+  it('should complete remaining columns in `eb.or` object form', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.selectFrom('person').where((eb) => eb.or({ id: 1, '': 1 })),
+    ).completions({
+      '': ['first_name', 'person.first_name', 'person.id'],
+    })
+  })
+
+  it('should complete columns in `eb.or` array form', () => {
+    attest(() =>
+      // @ts-expect-error
+      db.selectFrom('person').where((eb) => eb.or([eb('', '=', 1)])),
+    ).completions({
+      '': ['first_name', 'id', 'person.first_name', 'person.id'],
+    })
+  })
 })
