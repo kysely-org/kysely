@@ -344,12 +344,12 @@ export class InsertQueryBuilder<DB, TB extends keyof DB, out O>
    * ```
    */
   expression(
-    expression: ExpressionOrFactory<DB, TB, any>,
+    expression: ExpressionOrFactory<DB, never, any>,
   ): InsertQueryBuilder<DB, TB, O> {
     return new InsertQueryBuilder({
       ...this.#props,
       queryNode: InsertQueryNode.cloneWith(this.#props.queryNode, {
-        values: parseExpression(expression),
+        values: parseExpression(expression as ExpressionOrFactory<any, any, any>),
       }),
     })
   }

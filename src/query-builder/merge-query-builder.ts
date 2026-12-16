@@ -1224,7 +1224,7 @@ export class NotMatchedThenableMergeQueryBuilder<
    *   insert ("first_name", "last_name") values ($1, $2)
    * ```
    */
-  thenInsertValues<I extends InsertObject<DB, TT>>(
+  thenInsertValues<I extends InsertObject<DB, TT, ST>>(
     insert: I,
   ): WheneableMergeQueryBuilder<DB, TT, ST, O>
 

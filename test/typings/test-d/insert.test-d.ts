@@ -285,6 +285,26 @@ async function testOutput(db: Kysely<Database>) {
   // Wrong prefix
   expectError(db.insertInto('person').output('deleted.age').values(person))
   expectError(db.insertInto('person').outputAll('deleted').values(person))
+
+  // Target table is not in scope in expression() or values()
+  expectError(
+    db
+      .insertInto('person')
+      .columns(['first_name'])
+      .expression((eb) => eb.selectFrom('pet').select('person.first_name')),
+  )
+  expectError(
+    db.insertInto('person').values((eb) => ({
+      first_name: eb.selectFrom('pet').select('person.first_name').limit(1),
+      gender: 'male',
+    })),
+  )
+  expectError(
+    db.insertInto('person').values((eb) => ({
+      first_name: eb.ref('person.first_name'),
+      gender: 'male',
+    })),
+  )
 }
 
 function testInsertable() {
