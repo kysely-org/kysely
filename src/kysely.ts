@@ -1019,6 +1019,10 @@ export class ControlledTransaction<
    * committed, releases the connection and throws the error, so
    * {@link isCommitted} is `true` even though this command failed.
    *
+   * If committing fails in any other way, the transaction is in an unknown
+   * state: it might still be open, or the database might have ended it. Every
+   * action except {@link rollback} is rejected, so it can only be rolled back.
+   *
    * Waits for inflight and queued queries to finish. Queries started after
    * this command are rejected. Streams must be exhausted or closed before
    * awaiting this command. When consuming a stream with `for await`, exit the
@@ -1064,8 +1068,12 @@ export class ControlledTransaction<
           await this.#props.driver.commitTransaction(connection)
           transactionState.status = 'committed'
         } catch (error) {
-          transactionState.status = 'active'
           endTransactionOnError(transactionState, error)
+
+          if (transactionState.status === 'committing') {
+            transactionState.status = 'unknown'
+          }
+
           throw error
         }
 
@@ -1120,7 +1128,9 @@ export class ControlledTransaction<
     return new Command(async (): Promise<void> => {
       const { transactionState } = this.#props
 
-      assertNotCommittedOrRolledBack(transactionState)
+      if (transactionState.status !== 'unknown') {
+        assertNotCommittedOrRolledBack(transactionState)
+      }
 
       transactionState.status = 'rolling back'
 
@@ -1178,6 +1188,8 @@ export class ControlledTransaction<
   ): Command<ControlledTransaction<DB, [...S, SN]>> {
     return new Command(
       async (): Promise<ControlledTransaction<DB, [...S, SN]>> => {
+        assertNotCommittedOrRolledBack(this.#props.transactionState)
+
         await this.#props.executor.provideConnection(async (connection) => {
           await this.#props.driver.savepoint?.(
             connection,
@@ -1234,6 +1246,8 @@ export class ControlledTransaction<
       async (): Promise<
         ControlledTransaction<DB, RollbackToSavepoint<S, SN>>
       > => {
+        assertNotCommittedOrRolledBack(this.#props.transactionState)
+
         await this.#props.executor.provideConnection(async (connection) => {
           await this.#props.driver.rollbackToSavepoint?.(
             connection,
@@ -1293,6 +1307,8 @@ export class ControlledTransaction<
     : never {
     return new Command(
       async (): Promise<ControlledTransaction<DB, ReleaseSavepoint<S, SN>>> => {
+        assertNotCommittedOrRolledBack(this.#props.transactionState)
+
         await this.#props.executor.provideConnection(async (connection) => {
           await this.#props.driver.releaseSavepoint?.(
             connection,
@@ -1358,6 +1374,7 @@ interface ControlledTransactionState {
     | 'rolling back'
     | 'rolled back'
     | 'aborted'
+    | 'unknown'
   readonly release?: () => void
 }
 
@@ -1433,7 +1450,9 @@ class NotCommittedOrRolledBackAssertingExecutor implements QueryExecutor {
     consumer: (connection: DatabaseConnection) => Promise<T>,
   ): Promise<T> {
     try {
-      assertNotCommittedOrRolledBack(this.#transactionState)
+      if (this.#transactionState.status !== 'unknown') {
+        assertNotCommittedOrRolledBack(this.#transactionState)
+      }
     } catch (error) {
       const { status } = this.#transactionState
 
@@ -1445,7 +1464,9 @@ class NotCommittedOrRolledBackAssertingExecutor implements QueryExecutor {
     }
 
     return this.#executor.provideConnection(async (connection) => {
-      if (this.#transactionState.status !== 'committing') {
+      const { status } = this.#transactionState
+
+      if (status !== 'committing' && status !== 'unknown') {
         assertNotCommittedOrRolledBack(this.#transactionState)
       }
 
@@ -1543,6 +1564,10 @@ function assertNotCommittedOrRolledBack(
 
   if (transactionState.status === 'committing') {
     throw new Error('Transaction is already committing')
+  }
+
+  if (transactionState.status === 'unknown') {
+    throw new Error('Transaction is in an unknown state')
   }
 
   if (transactionState.status !== 'active') {
