@@ -166,8 +166,8 @@ settings:
 catalogs:
   http:
     hono:
-      specifier: 5.0.2
-      version: 5.0.2
+      specifier: 5.0.3
+      version: 5.0.3
   node:
     pathe:
       specifier: 2.0.3
@@ -355,7 +355,7 @@ importers:
         version: 3.10.2(acorn@8.16.0)(clean-css@5.3.3)(cssnano@6.1.2)(csso@5.0.5)(esbuild@0.28.2)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.23)(react-dom@19.3.1)(react@19.3.1)(supports-color@10.2.2)
       '@hono/node-server':
         specifier: 2.1.11
-        version: 2.1.11(hono@5.0.2)
+        version: 2.1.11(hono@5.0.3)
       '@shikijs/transformers':
         specifier: 4.6.1
         version: 4.6.1
@@ -382,7 +382,7 @@ importers:
         version: 0.45.4(@electric-sql/pglite@0.6.3)(@types/better-sqlite3@9.6.0)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(knex@3.3.0)(kysely@0.29.9)(mysql2@3.26.7)(pg@8.23.1)(postgres@4.3.0)
       hono:
         specifier: catalog:http
-        version: 5.0.2
+        version: 5.0.3
       knex:
         specifier: 3.3.0
         version: 3.3.0(better-sqlite3@13.2.0)(mysql2@3.26.7)(pg@8.23.1)(supports-color@10.2.2)(tedious@20.4.4)
@@ -451,7 +451,7 @@ importers:
     dependencies:
       hono:
         specifier: catalog:http
-        version: 5.0.2
+        version: 5.0.3
     devDependencies:
       wrangler:
         specifier: 4.171.1
@@ -5157,8 +5157,8 @@ packages:
   hoist-non-react-statics@3.3.2:
     resolution: {integrity: sha512-/gGivxi8JPKWNm/W0jSmzcMPpfpPLc3dY/6GxhX2hQ9iGj3aDfklV4ET7NjKpSinLpJ5vafa9iiGIEZg10SfBw==}
 
-  hono@5.0.2:
-    resolution: {integrity: sha512-vaAqPgcBs82Oe037YZbFX8gzufCZ6iUQWuRRbAdOI1Gw2CWXaJ0Ytdi0BAFyiKfMn6t7HimkOWtpldE9ne547w==}
+  hono@5.0.3:
+    resolution: {integrity: sha512-2xMH6gh8+aX9cAOtx+IflNZIwEHP5tvs7ENACWW07kyAIAdSqKl3XkfcTvZLfIgmAuPvhOSVcCW6toMOMpHANw==}
     engines: {node: '>=22.12.0'}
 
   hosted-git-info@2.8.9:
@@ -11310,9 +11310,9 @@ snapshots:
     dependencies:
       '@hapi/hoek': 9.3.0
 
-  '@hono/node-server@2.1.11(hono@5.0.2)':
+  '@hono/node-server@2.1.11(hono@5.0.3)':
     dependencies:
-      hono: 5.0.2
+      hono: 5.0.3
 
   '@iconify/types@2.0.0': {}
 
@@ -14607,7 +14607,7 @@ snapshots:
     dependencies:
       react-is: 16.13.1
 
-  hono@5.0.2: {}
+  hono@5.0.3: {}
 
   hosted-git-info@2.8.9: {}
 
