@@ -102,13 +102,10 @@ export class OnConflictBuilder<
     })
   }
 
-  where<
-    RE extends ReferenceExpression<DB, TB>,
-    VE extends OperandValueExpressionOrList<DB, TB, RE>,
-  >(
+  where<RE extends ReferenceExpression<DB, TB>>(
     lhs: RE,
     op: ComparisonOperatorExpression,
-    rhs: VE,
+    rhs: OperandValueExpressionOrList<DB, TB, RE>,
   ): OnConflictBuilder<DB, TB>
 
   where<E extends ExpressionOrFactory<DB, TB, SqlBool>>(
@@ -334,13 +331,10 @@ export class OnConflictUpdateBuilder<DB, TB extends keyof DB>
    *
    * See {@link WhereInterface.where} for more info.
    */
-  where<
-    RE extends ReferenceExpression<DB, TB>,
-    VE extends OperandValueExpressionOrList<DB, TB, RE>,
-  >(
+  where<RE extends ReferenceExpression<DB, TB>>(
     lhs: RE,
     op: ComparisonOperatorExpression,
-    rhs: VE,
+    rhs: OperandValueExpressionOrList<DB, TB, RE>,
   ): OnConflictUpdateBuilder<DB, TB>
 
   where<E extends ExpressionOrFactory<DB, TB, SqlBool>>(

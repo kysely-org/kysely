@@ -105,13 +105,10 @@ export class DeleteQueryBuilder<DB, TB extends keyof DB, O>
     this.#props = freeze(props)
   }
 
-  where<
-    RE extends ReferenceExpression<DB, TB>,
-    VE extends OperandValueExpressionOrList<DB, TB, RE>,
-  >(
+  where<RE extends ReferenceExpression<DB, TB>>(
     lhs: RE,
     op: ComparisonOperatorExpression,
-    rhs: VE,
+    rhs: OperandValueExpressionOrList<DB, TB, RE>,
   ): DeleteQueryBuilder<DB, TB, O>
 
   where<E extends ExpressionOrFactory<DB, TB, SqlBool>>(

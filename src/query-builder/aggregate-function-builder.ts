@@ -288,13 +288,10 @@ export class AggregateFunctionBuilder<DB, TB extends keyof DB, O = unknown>
    * from "person"
    * ```
    */
-  filterWhere<
-    RE extends ReferenceExpression<DB, TB>,
-    VE extends OperandValueExpressionOrList<DB, TB, RE>,
-  >(
+  filterWhere<RE extends ReferenceExpression<DB, TB>>(
     lhs: RE,
     op: ComparisonOperatorExpression,
-    rhs: VE,
+    rhs: OperandValueExpressionOrList<DB, TB, RE>,
   ): AggregateFunctionBuilder<DB, TB, O>
 
   filterWhere<E extends ExpressionOrFactory<DB, TB, SqlBool>>(

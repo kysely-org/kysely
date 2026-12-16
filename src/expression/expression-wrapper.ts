@@ -133,13 +133,10 @@ export class ExpressionWrapper<
    * )
    * ```
    */
-  or<
-    RE extends ReferenceExpression<DB, TB>,
-    VE extends OperandValueExpressionOrList<DB, TB, RE>,
-  >(
+  or<RE extends ReferenceExpression<DB, TB>>(
     lhs: RE,
     op: ComparisonOperatorExpression,
-    rhs: VE,
+    rhs: OperandValueExpressionOrList<DB, TB, RE>,
   ): T extends SqlBool
     ? OrWrapper<DB, TB, SqlBool>
     : KyselyTypeError<'or() method can only be called on boolean expressions'>
@@ -218,13 +215,10 @@ export class ExpressionWrapper<
    * )
    * ```
    */
-  and<
-    RE extends ReferenceExpression<DB, TB>,
-    VE extends OperandValueExpressionOrList<DB, TB, RE>,
-  >(
+  and<RE extends ReferenceExpression<DB, TB>>(
     lhs: RE,
     op: ComparisonOperatorExpression,
-    rhs: VE,
+    rhs: OperandValueExpressionOrList<DB, TB, RE>,
   ): T extends SqlBool
     ? AndWrapper<DB, TB, SqlBool>
     : KyselyTypeError<'and() method can only be called on boolean expressions'>
@@ -357,10 +351,11 @@ export class OrWrapper<
    *
    * See {@link ExpressionWrapper.or} for examples.
    */
-  or<
-    RE extends ReferenceExpression<DB, TB>,
-    VE extends OperandValueExpressionOrList<DB, TB, RE>,
-  >(lhs: RE, op: ComparisonOperatorExpression, rhs: VE): OrWrapper<DB, TB, T>
+  or<RE extends ReferenceExpression<DB, TB>>(
+    lhs: RE,
+    op: ComparisonOperatorExpression,
+    rhs: OperandValueExpressionOrList<DB, TB, RE>,
+  ): OrWrapper<DB, TB, T>
 
   or<E extends OperandExpression<SqlBool>>(expression: E): OrWrapper<DB, TB, T>
 
@@ -441,10 +436,11 @@ export class AndWrapper<
    *
    * See {@link ExpressionWrapper.and} for examples.
    */
-  and<
-    RE extends ReferenceExpression<DB, TB>,
-    VE extends OperandValueExpressionOrList<DB, TB, RE>,
-  >(lhs: RE, op: ComparisonOperatorExpression, rhs: VE): AndWrapper<DB, TB, T>
+  and<RE extends ReferenceExpression<DB, TB>>(
+    lhs: RE,
+    op: ComparisonOperatorExpression,
+    rhs: OperandValueExpressionOrList<DB, TB, RE>,
+  ): AndWrapper<DB, TB, T>
 
   and<E extends OperandExpression<SqlBool>>(
     expression: E,

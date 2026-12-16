@@ -311,13 +311,10 @@ export interface WhereInterface<DB, TB extends keyof DB> {
    *   .execute()
    * ```
    */
-  where<
-    RE extends ReferenceExpression<DB, TB>,
-    VE extends OperandValueExpressionOrList<DB, TB, RE>,
-  >(
+  where<RE extends ReferenceExpression<DB, TB>>(
     lhs: RE,
     op: ComparisonOperatorExpression,
-    rhs: VE,
+    rhs: OperandValueExpressionOrList<DB, TB, RE>,
   ): WhereInterface<DB, TB>
 
   where<E extends ExpressionOrFactory<DB, TB, SqlBool>>(

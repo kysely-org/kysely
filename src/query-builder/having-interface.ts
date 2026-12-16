@@ -9,13 +9,10 @@ export interface HavingInterface<DB, TB extends keyof DB> {
    * Just like {@link WhereInterface.where | where} but adds a `having` statement
    * instead of a `where` statement.
    */
-  having<
-    RE extends ReferenceExpression<DB, TB>,
-    VE extends OperandValueExpressionOrList<DB, TB, RE>,
-  >(
+  having<RE extends ReferenceExpression<DB, TB>>(
     lhs: RE,
     op: ComparisonOperatorExpression,
-    rhs: VE,
+    rhs: OperandValueExpressionOrList<DB, TB, RE>,
   ): HavingInterface<DB, TB>
 
   having<E>(expression: E): HavingInterface<DB, TB>

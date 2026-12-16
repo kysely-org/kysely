@@ -1,6 +1,12 @@
-import { type Expression, type Kysely, type SqlBool, sql } from '../index.js'
+import {
+  type Expression,
+  type ExpressionBuilder,
+  type Kysely,
+  type SqlBool,
+  sql,
+} from '../index.js'
 import type { Database } from '../shared.js'
-import { expectError } from 'tsd'
+import { expectError, expectType } from 'tsd'
 
 function testWhere(db: Kysely<Database>) {
   // Column name
@@ -173,4 +179,26 @@ function testWhere(db: Kysely<Database>) {
       .selectAll()
       .where((eb) => eb.selectFrom('pet').select('name')),
   )
+}
+
+function testWhereValueCallbackWithAnyDb(db: Kysely<any>) {
+  db.selectFrom('person')
+    .selectAll()
+    .where('id', 'in', (eb) => {
+      expectType<ExpressionBuilder<any, any>>(eb)
+      return eb.selectFrom('pet').select('owner_id')
+    })
+    .having('age', '>', (eb) => {
+      expectType<ExpressionBuilder<any, any>>(eb)
+      return eb.lit(18)
+    })
+
+  db.selectFrom('person')
+    .selectAll()
+    .where((eb) =>
+      eb('id', 'in', (eb2) => {
+        expectType<ExpressionBuilder<any, any>>(eb2)
+        return eb2.selectFrom('pet').select('owner_id')
+      }),
+    )
 }

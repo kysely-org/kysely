@@ -462,13 +462,10 @@ export class WheneableMergeQueryBuilder<
    *   delete
    * ```
    */
-  whenMatchedAnd<
-    RE extends ReferenceExpression<DB, TT | ST>,
-    VE extends OperandValueExpressionOrList<DB, TT | ST, RE>,
-  >(
+  whenMatchedAnd<RE extends ReferenceExpression<DB, TT | ST>>(
     lhs: RE,
     op: ComparisonOperatorExpression,
-    rhs: VE,
+    rhs: OperandValueExpressionOrList<DB, TT | ST, RE>,
   ): MatchedThenableMergeQueryBuilder<DB, TT, ST, TT | ST, O>
 
   whenMatchedAnd<E extends ExpressionOrFactory<DB, TT | ST, SqlBool>>(
@@ -579,13 +576,10 @@ export class WheneableMergeQueryBuilder<
    *   insert ("first_name", "last_name") values ($2, $3)
    * ```
    */
-  whenNotMatchedAnd<
-    RE extends ReferenceExpression<DB, ST>,
-    VE extends OperandValueExpressionOrList<DB, ST, RE>,
-  >(
+  whenNotMatchedAnd<RE extends ReferenceExpression<DB, ST>>(
     lhs: RE,
     op: ComparisonOperatorExpression,
-    rhs: VE,
+    rhs: OperandValueExpressionOrList<DB, ST, RE>,
   ): NotMatchedThenableMergeQueryBuilder<DB, TT, ST, O>
 
   whenNotMatchedAnd<E extends ExpressionOrFactory<DB, ST, SqlBool>>(
@@ -642,13 +636,10 @@ export class WheneableMergeQueryBuilder<
    *
    * Similar to {@link whenNotMatchedAnd}, but returns a {@link MatchedThenableMergeQueryBuilder}.
    */
-  whenNotMatchedBySourceAnd<
-    RE extends ReferenceExpression<DB, TT>,
-    VE extends OperandValueExpressionOrList<DB, TT, RE>,
-  >(
+  whenNotMatchedBySourceAnd<RE extends ReferenceExpression<DB, TT>>(
     lhs: RE,
     op: ComparisonOperatorExpression,
-    rhs: VE,
+    rhs: OperandValueExpressionOrList<DB, TT, RE>,
   ): MatchedThenableMergeQueryBuilder<DB, TT, ST, TT, O>
 
   whenNotMatchedBySourceAnd<E extends ExpressionOrFactory<DB, TT, SqlBool>>(
