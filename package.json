@@ -123,7 +123,7 @@
     "@types/pg-cursor": "2.7.2",
     "@types/semver": "7.7.1",
     "@types/sinon": "21.0.1",
-    "better-sqlite3": "12.8.0",
+    "better-sqlite3": "12.11.1",
     "chai": "6.2.2",
     "chai-as-promised": "8.0.2",
     "esbuild": "0.28.0",
