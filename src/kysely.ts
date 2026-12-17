@@ -1210,20 +1210,18 @@ export class ControlledTransaction<
   }
 
   /**
-   * Whether the transaction is committed.
+   * Whether the transaction is known to be committed.
    *
-   * Both this and {@link isRolledBack} are `false` after a failed
-   * {@link rollback}.
+   * Both this and {@link isRolledBack} can be `false` after {@link rollback}.
    */
   get isCommitted(): boolean {
     return this.#props.transactionState.status === 'committed'
   }
 
   /**
-   * Whether the transaction is rolled back.
+   * Whether the transaction is known to be rolled back.
    *
-   * Both this and {@link isCommitted} are `false` after a failed
-   * {@link rollback}.
+   * Both this and {@link isCommitted} can be `false` after {@link rollback}.
    */
   get isRolledBack(): boolean {
     return (
@@ -1321,9 +1319,10 @@ export class ControlledTransaction<
    * The connection is released even if the rollback fails, so the transaction
    * cannot be used afterwards in either case.
    *
-   * If the rollback fails, the transaction is in an unknown state and every
-   * action is rejected, another rollback included. Both {@link isCommitted} and
-   * {@link isRolledBack} are `false` in that case.
+   * If the rollback fails, or follows a failed {@link commit}, the transaction
+   * is in an unknown state and every action is rejected, another rollback
+   * included. Both {@link isCommitted} and {@link isRolledBack} are `false` in
+   * that case.
    *
    * Waits for the query that's already running to finish. Queries waiting for
    * the connection, and queries started after this command, are rejected.
@@ -1357,7 +1356,9 @@ export class ControlledTransaction<
     return new Command(async (): Promise<void> => {
       const { transactionState } = this.#props
 
-      if (!isUnknownAndNotReleased(transactionState)) {
+      const isUnknown = isUnknownAndNotReleased(transactionState)
+
+      if (!isUnknown) {
         assertNotCommittedOrRolledBack(transactionState)
       }
 
@@ -1371,7 +1372,7 @@ export class ControlledTransaction<
         // A failed rollback can't be meaningfully retried (e.g. dead connection).
         try {
           await this.#props.driver.rollbackTransaction(connection)
-          transactionState.status = 'rolled back'
+          transactionState.status = isUnknown ? 'unknown' : 'rolled back'
         } catch (error) {
           endTransactionOnError(transactionState, error)
 

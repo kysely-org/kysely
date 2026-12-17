@@ -1752,9 +1752,13 @@ describe('custom dialect: controlled transaction', () => {
     await expect(trx.commit().execute()).to.be.rejectedWith('commit failed')
 
     await trx.rollback().execute()
-    expect(rollbackSpy.calledOnce).to.be.true
     expect(releaseSpy.calledOnce).to.be.true
-    expect(trx.isRolledBack).to.be.true
+    expect(trx.isCommitted).to.be.false
+    expect(trx.isRolledBack).to.be.false
+    await expect(trx.rollback().execute()).to.be.rejectedWith(
+      'Transaction is in an unknown state',
+    )
+    expect(rollbackSpy.calledOnce).to.be.true
   })
 
   for (const command of ['commit', 'rollback'] as const) {
