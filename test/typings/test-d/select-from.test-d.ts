@@ -174,3 +174,34 @@ async function testFromAliasMatchingTableName(db: Kysely<Database>) {
     db.selectFrom('person as pet').selectAll().where('species', '=', 'cat'),
   )
 }
+
+async function testFromUnion(db: Kysely<Database>, anyDb: Kysely<any>) {
+  const dynamicTables =
+    Math.random() < 0.5
+      ? db.dynamic.table('person').as('t')
+      : db.dynamic.table('pet').as('t')
+
+  db.selectFrom(dynamicTables)
+
+  const dynamicTableOrSubquery =
+    Math.random() < 0.5
+      ? db.dynamic.table('person').as('t')
+      : db.selectFrom('pet').select('id').as('t')
+
+  db.selectFrom(dynamicTableOrSubquery)
+
+  const table = Math.random().toString()
+
+  const anyDynamicTableOrSubquery =
+    Math.random() < 0.5
+      ? anyDb.dynamic.table(table).as('t')
+      : anyDb
+          .selectFrom(anyDb.dynamic.table(table).as('t'))
+          .selectAll('t')
+          .as('t')
+
+  anyDb
+    .selectFrom(anyDynamicTableOrSubquery)
+    .leftJoin('pet as p', (join) => join.onRef('p.owner_id', '=', 't.id'))
+    .select('p.name')
+}

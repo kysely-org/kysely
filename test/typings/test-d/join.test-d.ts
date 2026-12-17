@@ -673,3 +673,36 @@ async function testJoinOnValueTypes(db: Kysely<Database>) {
       ),
   )
 }
+
+async function testJoinUnion(db: Kysely<Database>, anyDb: Kysely<any>) {
+  const dynamicTables =
+    Math.random() < 0.5
+      ? db.dynamic.table('person').as('t')
+      : db.dynamic.table('pet').as('t')
+
+  db.selectFrom('movie').innerJoin(dynamicTables, 't.id', 'movie.id')
+
+  const dynamicTableOrSubquery =
+    Math.random() < 0.5
+      ? db.dynamic.table('person').as('t')
+      : db.selectFrom('pet').select('id').as('t')
+
+  db.selectFrom('movie').leftJoin(dynamicTableOrSubquery, 't.id', 'movie.id')
+
+  const table = Math.random().toString()
+
+  const anyDynamicTableOrSubquery =
+    Math.random() < 0.5
+      ? anyDb.dynamic.table(table).as('t')
+      : anyDb
+          .selectFrom(anyDb.dynamic.table(table).as('t'))
+          .selectAll('t')
+          .as('t')
+
+  const [r1] = await anyDb
+    .selectFrom('movie')
+    .innerJoin(anyDynamicTableOrSubquery, 't.id', 'movie.id')
+    .select('t.id')
+    .execute()
+  expectType<{ id: any }>(r1)
+}

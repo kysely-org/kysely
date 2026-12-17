@@ -60,7 +60,7 @@ bench('kysely..innerJoin(table, join => join.on(column, op, value))', () =>
   query.innerJoin('table_000a8a0cb7f265a624c851d3e7f8b946', (join) =>
     join.on('my_table.col_1d726898491fbca9a8dac855d2be1be8', '=', 123),
   ),
-).types([2200, 'instantiations'])
+).types([2199, 'instantiations'])
 
 bench('kysely..updateTable(table).set(column, value)', () =>
   update.set('col_1d726898491fbca9a8dac855d2be1be8', 123),

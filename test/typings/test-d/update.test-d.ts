@@ -319,3 +319,12 @@ async function testUpdateValueTypes(db: Kysely<Database>) {
       .where((eb) => eb('age', '>', '30')),
   )
 }
+
+async function testUpdateTableUnion(db: Kysely<Database>) {
+  const dynamicTables =
+    Math.random() < 0.5
+      ? db.dynamic.table('person').as('t')
+      : db.dynamic.table('pet').as('t')
+
+  db.updateTable(dynamicTables)
+}

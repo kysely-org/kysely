@@ -441,3 +441,12 @@ async function testDeleteValueTypes(db: Kysely<Database>) {
     db.deleteFrom('pet').where((eb) => eb('species', '=', 'not_a_species')),
   )
 }
+
+async function testDeleteFromUnion(db: Kysely<Database>) {
+  const dynamicTables =
+    Math.random() < 0.5
+      ? db.dynamic.table('person').as('t')
+      : db.dynamic.table('pet').as('t')
+
+  db.deleteFrom(dynamicTables)
+}
