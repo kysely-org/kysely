@@ -1303,12 +1303,12 @@ describe('custom dialect: controlled transaction', () => {
     expect(trx.isRolledBack).to.be.false
     await expect(
       trx.selectFrom('person').selectAll().execute(),
-    ).to.be.rejectedWith('Transaction rollback has already failed')
+    ).to.be.rejectedWith('Transaction is in an unknown state')
     await expect(trx.commit().execute()).to.be.rejectedWith(
-      'Transaction rollback has already failed',
+      'Transaction is in an unknown state',
     )
     await expect(trx.rollback().execute()).to.be.rejectedWith(
-      'Transaction rollback has already failed',
+      'Transaction is in an unknown state',
     )
     expect(querySpy.notCalled).to.be.true
     expect(releaseSpy.calledOnce).to.be.true
@@ -1733,10 +1733,10 @@ describe('custom dialect: controlled transaction', () => {
     expect(trx.isCommitted).to.be.false
     expect(trx.isRolledBack).to.be.false
     await expect(trx.rollback().execute()).to.be.rejectedWith(
-      'Transaction rollback has already failed',
+      'Transaction is in an unknown state',
     )
     expect(() => trx.getExecutor().provideConnection(consumer)).to.throw(
-      'Transaction rollback has already failed',
+      'Transaction is in an unknown state',
     )
     expect(consumer.notCalled).to.be.true
     expect(releaseSpy.calledOnce).to.be.true

@@ -1321,9 +1321,10 @@ export class ControlledTransaction<
    * The connection is released even if the rollback fails, so the transaction
    * cannot be used afterwards in either case.
    *
-   * If the rollback fails, or an earlier {@link commit} left the transaction in
-   * an unknown state, Kysely can't tell whether the transaction was committed or
-   * rolled back, so both {@link isCommitted} and {@link isRolledBack} are `false`.
+   * If the rollback fails, the transaction is in an unknown state and every
+   * action is rejected, another rollback included. In that case, or if an earlier
+   * {@link commit} left the transaction in an unknown state, both
+   * {@link isCommitted} and {@link isRolledBack} are `false`.
    *
    * Waits for the query that's already running to finish. Queries waiting for
    * the connection, and queries started after this command, are rejected.
@@ -1357,7 +1358,7 @@ export class ControlledTransaction<
     return new Command(async (): Promise<void> => {
       const { transactionState } = this.#props
 
-      const isUnknown = transactionState.status === 'unknown'
+      const isUnknown = isUnknownAndNotReleased(transactionState)
 
       if (!isUnknown) {
         assertNotCommittedOrRolledBack(transactionState)
@@ -1378,11 +1379,12 @@ export class ControlledTransaction<
           endTransactionOnError(transactionState, error)
 
           if (transactionState.status === 'rolling back') {
-            transactionState.status = 'rollback failed'
+            transactionState.status = 'unknown'
           }
 
           throw error
         } finally {
+          transactionState.isReleased = true
           this.#props.connection.release()
         }
       })
@@ -1676,10 +1678,10 @@ interface ControlledTransactionState {
     | 'committed'
     | 'rolling back'
     | 'rolled back'
-    | 'rollback failed'
     | 'aborted'
     | 'unknown'
     | 'ended'
+  isReleased?: boolean
   readonly release?: () => void
 }
 
@@ -1756,7 +1758,7 @@ class NotCommittedOrRolledBackAssertingExecutor implements QueryExecutor {
     options?: AbortableOperationOptions,
   ): Promise<T> {
     try {
-      if (this.#transactionState.status !== 'unknown') {
+      if (!isUnknownAndNotReleased(this.#transactionState)) {
         assertNotCommittedOrRolledBack(this.#transactionState)
       }
     } catch (error) {
@@ -1859,6 +1861,12 @@ class NotCommittedOrRolledBackAssertingExecutor implements QueryExecutor {
   }
 }
 
+function isUnknownAndNotReleased(
+  transactionState: ControlledTransactionState,
+): boolean {
+  return transactionState.status === 'unknown' && !transactionState.isReleased
+}
+
 function assertNotCommittedOrRolledBack(
   transactionState: ControlledTransactionState,
 ): void {
@@ -1876,10 +1884,6 @@ function assertNotCommittedOrRolledBack(
 
   if (transactionState.status === 'unknown') {
     throw new Error('Transaction is in an unknown state')
-  }
-
-  if (transactionState.status === 'rollback failed') {
-    throw new Error('Transaction rollback has already failed')
   }
 
   if (transactionState.status === 'ended') {
