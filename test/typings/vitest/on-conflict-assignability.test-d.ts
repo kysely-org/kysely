@@ -259,3 +259,32 @@ test('accepts helpers scoped to excluded in conflict update values', () => {
     oc.column('id').doUpdateSet({ date }),
   )
 })
+
+test('rejects helpers with incompatible column types in conflict update values', () => {
+  const db = null! as Kysely<{ target: { id: number } }>
+  const id = (eb: ExpressionBuilder<{ target: { id: string } }, 'target'>) =>
+    eb.lit(1)
+
+  db.insertInto('target').onConflict((oc) =>
+    oc.column('id').doUpdateSet({
+      // @ts-expect-error target.id is a number, not a string
+      id,
+    }),
+  )
+})
+
+test('rejects full-schema helpers in conflict update values when select and update types differ', () => {
+  type Database = {
+    target: { id: number; date: ColumnType<Date, string, string> }
+  }
+
+  const db = null! as Kysely<Database>
+  const id = (eb: ExpressionBuilder<Database, 'target'>) => eb.ref('target.id')
+
+  db.insertInto('target').onConflict((oc) =>
+    oc.column('id').doUpdateSet({
+      // @ts-expect-error the helper reads date as Date, conflict updates read it as string
+      id,
+    }),
+  )
+})

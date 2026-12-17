@@ -37,6 +37,7 @@ import type { ColumnUpdateNode } from './column-update-node.js'
 import type { LimitNode } from './limit-node.js'
 import type { OffsetNode } from './offset-node.js'
 import type { OnConflictNode } from './on-conflict-node.js'
+import type { OnConflictDoSelectNode } from './on-conflict-do-select-node.js'
 import type { CreateIndexNode } from './create-index-node.js'
 import type { ListNode } from './list-node.js'
 import type { DropIndexNode } from './drop-index-node.js'
@@ -149,6 +150,7 @@ export abstract class OperationNodeVisitor {
     LimitNode: this.visitLimit.bind(this),
     OffsetNode: this.visitOffset.bind(this),
     OnConflictNode: this.visitOnConflict.bind(this),
+    OnConflictDoSelectNode: this.visitOnConflictDoSelect.bind(this),
     OnDuplicateKeyNode: this.visitOnDuplicateKey.bind(this),
     CreateIndexNode: this.visitCreateIndex.bind(this),
     DropIndexNode: this.visitDropIndex.bind(this),
@@ -251,6 +253,7 @@ export abstract class OperationNodeVisitor {
   protected abstract visitLimit(node: LimitNode): void
   protected abstract visitOffset(node: OffsetNode): void
   protected abstract visitOnConflict(node: OnConflictNode): void
+  protected abstract visitOnConflictDoSelect(node: OnConflictDoSelectNode): void
   protected abstract visitOnDuplicateKey(node: OnDuplicateKeyNode): void
   protected abstract visitCreateIndex(node: CreateIndexNode): void
   protected abstract visitDropIndex(node: DropIndexNode): void

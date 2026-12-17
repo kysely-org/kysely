@@ -8,7 +8,11 @@ import {
   parseReferentialBinaryOperation,
 } from '../parser/binary-operation-parser.js'
 import type { ExpressionOrFactory } from '../parser/expression-parser.js'
-import type { ReferenceExpression } from '../parser/reference-parser.js'
+import type {
+  ReferenceExpression,
+  LooseReferenceExpression,
+  ValidReferenceExpression,
+} from '../parser/reference-parser.js'
 import { freeze } from '../util/object-utils.js'
 import type { SqlBool } from '../util/type-utils.js'
 
@@ -28,8 +32,8 @@ export class JoinBuilder<
    *
    * See {@link WhereInterface.where} for documentation and examples.
    */
-  on<RE extends ReferenceExpression<DB, TB>>(
-    lhs: RE,
+  on<RE extends LooseReferenceExpression<DB, TB>>(
+    lhs: ValidReferenceExpression<DB, TB, RE>,
     op: ComparisonOperatorExpression,
     rhs: OperandValueExpressionOrList<DB, TB, RE>,
   ): JoinBuilder<DB, TB>

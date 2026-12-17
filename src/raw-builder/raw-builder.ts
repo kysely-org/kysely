@@ -16,6 +16,13 @@ import type {
 } from '../expression/expression.js'
 import { isOperationNodeSource } from '../operation-node/operation-node-source.js'
 import type { AbortableQueryOptions } from '../util/abort.js'
+import type { StreamOptions } from '../util/streamable.js'
+import type {
+  StandardSchemaV1,
+  ValidRowSchema,
+} from '../util/standard-schema.js'
+import { ParseRowsPlugin } from '../plugin/parse-rows/parse-rows-plugin.js'
+import type { SelectQueryBuilder } from '../query-builder/select-query-builder.js'
 
 /**
  * An instance of this class can be used to create raw SQL snippets or queries.
@@ -141,6 +148,22 @@ export interface RawBuilder<O> extends AliasableExpression<O> {
     options?: AbortableQueryOptions,
   ): Promise<QueryResult<O>>
 
+  /**
+   * Executes the raw query and streams the rows.
+   */
+  stream(
+    executorOrProvider: QueryExecutorProvider,
+    options?: StreamOptions | StreamOptions['chunkSize'],
+  ): AsyncIterableIterator<O>
+
+  /**
+   * Similar to {@link SelectQueryBuilder.$parseRows}, checked against `O` in
+   * `sql<O>`.
+   */
+  $parseRows<S extends StandardSchemaV1>(
+    rowSchema: S & ValidRowSchema<O, S>,
+  ): Pick<RawBuilder<StandardSchemaV1.InferOutput<S>>, 'execute' | 'stream'>
+
   toOperationNode(): RawNode
 }
 
@@ -196,6 +219,35 @@ class RawBuilderImpl<O> implements RawBuilder<O> {
     const executor = this.#getExecutor(executorProvider)
 
     return executor.executeQuery<O>(this.#compile(executor), options)
+  }
+
+  async *stream(
+    executorProvider: QueryExecutorProvider,
+    chunkSizeOrOptions?: StreamOptions | StreamOptions['chunkSize'],
+  ): AsyncIterableIterator<O> {
+    const executor = this.#getExecutor(executorProvider)
+
+    if (typeof chunkSizeOrOptions !== 'object') {
+      chunkSizeOrOptions = {
+        chunkSize: chunkSizeOrOptions,
+      }
+    }
+
+    const stream = executor.stream<O>(
+      this.#compile(executor),
+      chunkSizeOrOptions.chunkSize ?? 100,
+      chunkSizeOrOptions,
+    )
+
+    for await (const item of stream) {
+      yield* item.rows
+    }
+  }
+
+  $parseRows(
+    rowSchema: StandardSchemaV1,
+  ): Pick<RawBuilder<unknown>, 'execute' | 'stream'> {
+    return this.withPlugin(new ParseRowsPlugin(rowSchema))
   }
 
   #getExecutor(executorProvider?: QueryExecutorProvider): QueryExecutor {

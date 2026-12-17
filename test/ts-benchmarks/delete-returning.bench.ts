@@ -17,48 +17,48 @@ bench.baseline(() => {
 
 bench('kysely.deleteFrom(table).returning(column)', () =>
   deleteQuery.returning('col_164b7896ec8e770207febe0812c5f052'),
-).types([866, 'instantiations'])
+).types([850, 'instantiations'])
 
 bench('kysely.deleteFrom(table)..returning(~column)', () =>
   // @ts-expect-error
   deleteQuery.returning('col_164b7896ec8e770207febe0812c5f052_'),
-).types([8803, 'instantiations'])
+).types([8787, 'instantiations'])
 
 bench('kysely.deleteFrom(table)..returning(table.column)', () =>
   deleteQuery.returning('my_table.col_164b7896ec8e770207febe0812c5f052'),
-).types([836, 'instantiations'])
+).types([820, 'instantiations'])
 
 bench('kysely.deleteFrom(table)..returning(~table.column)', () =>
   // @ts-expect-error
   deleteQuery.returning('my_table_.col_164b7896ec8e770207febe0812c5f052'),
-).types([8803, 'instantiations'])
+).types([8787, 'instantiations'])
 
 bench('kysely.deleteFrom(table)..returning(table.column as alias)', () =>
   deleteQuery.returning('my_table.col_164b7896ec8e770207febe0812c5f052 as foo'),
-).types([791, 'instantiations'])
+).types([775, 'instantiations'])
 
 bench('kysely.deleteFrom(table)..returning(column as alias)', () =>
   deleteQuery.returning('col_164b7896ec8e770207febe0812c5f052 as foo'),
-).types([833, 'instantiations'])
+).types([817, 'instantiations'])
 
 bench('kysely.deleteFrom(table)..returningAll()', () =>
   deleteQuery.returningAll(),
-).types([688, 'instantiations'])
+).types([684, 'instantiations'])
 
 bench('kyselyAny.deleteFrom(table)..returning(column)', () =>
   deleteQueryAny.returning('col_164b7896ec8e770207febe0812c5f052'),
-).types([718, 'instantiations'])
+).types([699, 'instantiations'])
 
 bench('kyselyAny.deleteFrom(table)..returning(table.column)', () =>
   deleteQueryAny.returning('my_table.col_164b7896ec8e770207febe0812c5f052'),
-).types([688, 'instantiations'])
+).types([669, 'instantiations'])
 
 bench('kyselyAny.deleteFrom(table)..returning(table.column as alias)', () =>
   deleteQueryAny.returning(
     'my_table.col_164b7896ec8e770207febe0812c5f052 as foo',
   ),
-).types([643, 'instantiations'])
+).types([624, 'instantiations'])
 
 bench('kyselyAny.deleteFrom(table)..returningAll()', () =>
   deleteQueryAny.returningAll(),
-).types([135, 'instantiations'])
+).types([131, 'instantiations'])

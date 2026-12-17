@@ -1,3 +1,4 @@
+import { ParseRowsPlugin } from '../plugin/parse-rows/parse-rows-plugin.js'
 import type { AliasedExpression, Expression } from '../expression/expression.js'
 import { InsertQueryNode } from '../operation-node/insert-query-node.js'
 import { MergeQueryNode } from '../operation-node/merge-query-node.js'
@@ -21,7 +22,11 @@ import {
   parseJoin,
 } from '../parser/join-parser.js'
 import { parseMergeThen, parseMergeWhen } from '../parser/merge-parser.js'
-import type { ReferenceExpression } from '../parser/reference-parser.js'
+import type {
+  ReferenceExpression,
+  LooseReferenceExpression,
+  ValidReferenceExpression,
+} from '../parser/reference-parser.js'
 import type {
   ReturningAllRow,
   ReturningCallbackRow,
@@ -36,6 +41,7 @@ import {
 import type {
   ShadowTableWith,
   TableExpression,
+  ValidTableExpression,
 } from '../parser/table-parser.js'
 import { parseTop } from '../parser/top-parser.js'
 import type {
@@ -48,6 +54,11 @@ import type { CompiledQuery } from '../query-compiler/compiled-query.js'
 import { NOOP_QUERY_EXECUTOR } from '../query-executor/noop-query-executor.js'
 import type { QueryExecutor } from '../query-executor/query-executor.js'
 import type { AbortableQueryOptions } from '../util/abort.js'
+import type {
+  StandardSchemaV1,
+  ValidRowSchema,
+} from '../util/standard-schema.js'
+import type { Insertable, Selectable, Updateable } from '../util/column-type.js'
 import type { Compilable } from '../util/compilable.js'
 import type {
   Executable,
@@ -56,6 +67,7 @@ import type {
 import { freeze } from '../util/object-utils.js'
 import type { QueryId } from '../util/query-id.js'
 import type {
+  IsAny,
   SimplifyResult,
   SimplifySingleResult,
   SqlBool,
@@ -72,10 +84,22 @@ import type {
 } from './output-interface.js'
 import type { MultiTableReturningInterface } from './returning-interface.js'
 import { UpdateQueryBuilder } from './update-query-builder.js'
+import type { SelectQueryBuilder } from './select-query-builder.js'
 
 export class MergeQueryBuilder<DB, TT extends keyof DB, O>
   implements MultiTableReturningInterface<DB, TT, O>, OutputInterface<DB, TT, O>
 {
+  // Keep the schema mapped for table-subset assignability on TypeScript 5.
+  declare protected readonly '~DB': IsAny<DB> extends true
+    ? any
+    : {
+        [T in keyof DB]: {
+          select: () => Selectable<DB[T]>
+          insert: (row: Insertable<DB[T]>) => void
+          update: (row: Updateable<DB[T]>) => void
+        }
+      }
+
   readonly #props: MergeQueryBuilderProps
 
   constructor(props: MergeQueryBuilderProps) {
@@ -205,7 +229,7 @@ export class MergeQueryBuilder<DB, TT extends keyof DB, O>
     K1 extends JoinReferenceExpression<DB, TT, TE>,
     K2 extends JoinReferenceExpression<DB, TT, TE>,
   >(
-    sourceTable: TE,
+    sourceTable: ValidTableExpression<DB, TE>,
     k1: K1,
     k2: K2,
   ): ExtractWheneableMergeQueryBuilder<DB, TT, TE, O>
@@ -214,7 +238,7 @@ export class MergeQueryBuilder<DB, TT extends keyof DB, O>
     TE extends TableExpression<DB, TT>,
     const FN extends JoinCallbackExpression<DB, TT, TE>,
   >(
-    sourceTable: TE,
+    sourceTable: ValidTableExpression<DB, TE>,
     callback: FN,
   ): ExtractWheneableMergeQueryBuilder<DB, TT, TE, O>
 
@@ -463,10 +487,10 @@ export class WheneableMergeQueryBuilder<
    * ```
    */
   whenMatchedAnd<
-    RE extends ReferenceExpression<DB, TT | ST>,
+    RE extends LooseReferenceExpression<DB, TT | ST>,
     VE extends OperandValueExpressionOrList<DB, TT | ST, RE>,
   >(
-    lhs: RE,
+    lhs: ValidReferenceExpression<DB, TT | ST, RE>,
     op: ComparisonOperatorExpression,
     rhs: VE,
   ): MatchedThenableMergeQueryBuilder<DB, TT, ST, TT | ST, O>
@@ -580,10 +604,10 @@ export class WheneableMergeQueryBuilder<
    * ```
    */
   whenNotMatchedAnd<
-    RE extends ReferenceExpression<DB, ST>,
+    RE extends LooseReferenceExpression<DB, ST>,
     VE extends OperandValueExpressionOrList<DB, ST, RE>,
   >(
-    lhs: RE,
+    lhs: ValidReferenceExpression<DB, ST, RE>,
     op: ComparisonOperatorExpression,
     rhs: VE,
   ): NotMatchedThenableMergeQueryBuilder<DB, TT, ST, O>
@@ -643,10 +667,10 @@ export class WheneableMergeQueryBuilder<
    * Similar to {@link whenNotMatchedAnd}, but returns a {@link MatchedThenableMergeQueryBuilder}.
    */
   whenNotMatchedBySourceAnd<
-    RE extends ReferenceExpression<DB, TT>,
+    RE extends LooseReferenceExpression<DB, TT>,
     VE extends OperandValueExpressionOrList<DB, TT, RE>,
   >(
-    lhs: RE,
+    lhs: ValidReferenceExpression<DB, TT, RE>,
     op: ComparisonOperatorExpression,
     rhs: VE,
   ): MatchedThenableMergeQueryBuilder<DB, TT, ST, TT, O>
@@ -877,6 +901,21 @@ export class WheneableMergeQueryBuilder<
     return new WheneableMergeQueryBuilder({
       ...this.#props,
     }) as any
+  }
+
+  /**
+   * Similar to {@link SelectQueryBuilder.$parseRows}.
+   */
+  $parseRows<S extends StandardSchemaV1, R>(
+    this: Compilable<R>,
+    rowSchema: S & ValidRowSchema<R, S>,
+  ): Executable<StandardSchemaV1.InferOutput<S>>
+
+  $parseRows(rowSchema: StandardSchemaV1): Executable<any> {
+    return new WheneableMergeQueryBuilder({
+      ...this.#props,
+      executor: this.#props.executor.withPlugin(new ParseRowsPlugin(rowSchema)),
+    }) as never
   }
 
   toOperationNode(): MergeQueryNode {
@@ -1132,13 +1171,16 @@ export class MatchedThenableMergeQueryBuilder<
   ): WheneableMergeQueryBuilder<DB, TT, ST, O>
 
   thenUpdateSet<
-    RE extends ReferenceExpression<DB, TT>,
+    RE extends LooseReferenceExpression<DB, TT>,
     VE extends ValueExpression<
       DB,
       UT,
       ExtractUpdateTypeFromReferenceExpression<DB, TT, RE>
     >,
-  >(key: RE, value: VE): WheneableMergeQueryBuilder<DB, TT, ST, O>
+  >(
+    key: ValidReferenceExpression<DB, TT, RE>,
+    value: VE,
+  ): WheneableMergeQueryBuilder<DB, TT, ST, O>
 
   thenUpdateSet(...args: any[]): any {
     // @ts-ignore not sure how to type this so it won't complain about set(...args).

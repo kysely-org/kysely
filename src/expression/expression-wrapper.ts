@@ -11,7 +11,10 @@ import {
   parseValueBinaryOperationOrExpression,
 } from '../parser/binary-operation-parser.js'
 import type { OperandExpression } from '../parser/expression-parser.js'
-import type { ReferenceExpression } from '../parser/reference-parser.js'
+import type {
+  LooseReferenceExpression,
+  ValidReferenceExpression,
+} from '../parser/reference-parser.js'
 import type { KyselyTypeError } from '../util/type-error.js'
 import type { SqlBool } from '../util/type-utils.js'
 import type {
@@ -134,10 +137,10 @@ export class ExpressionWrapper<
    * ```
    */
   or<
-    RE extends ReferenceExpression<DB, TB>,
+    RE extends LooseReferenceExpression<DB, TB>,
     VE extends OperandValueExpressionOrList<DB, TB, RE>,
   >(
-    lhs: RE,
+    lhs: ValidReferenceExpression<DB, TB, RE>,
     op: ComparisonOperatorExpression,
     rhs: VE,
   ): T extends SqlBool
@@ -219,10 +222,10 @@ export class ExpressionWrapper<
    * ```
    */
   and<
-    RE extends ReferenceExpression<DB, TB>,
+    RE extends LooseReferenceExpression<DB, TB>,
     VE extends OperandValueExpressionOrList<DB, TB, RE>,
   >(
-    lhs: RE,
+    lhs: ValidReferenceExpression<DB, TB, RE>,
     op: ComparisonOperatorExpression,
     rhs: VE,
   ): T extends SqlBool
@@ -358,9 +361,13 @@ export class OrWrapper<
    * See {@link ExpressionWrapper.or} for examples.
    */
   or<
-    RE extends ReferenceExpression<DB, TB>,
+    RE extends LooseReferenceExpression<DB, TB>,
     VE extends OperandValueExpressionOrList<DB, TB, RE>,
-  >(lhs: RE, op: ComparisonOperatorExpression, rhs: VE): OrWrapper<DB, TB, T>
+  >(
+    lhs: ValidReferenceExpression<DB, TB, RE>,
+    op: ComparisonOperatorExpression,
+    rhs: VE,
+  ): OrWrapper<DB, TB, T>
 
   or<E extends OperandExpression<SqlBool>>(expression: E): OrWrapper<DB, TB, T>
 
@@ -442,9 +449,13 @@ export class AndWrapper<
    * See {@link ExpressionWrapper.and} for examples.
    */
   and<
-    RE extends ReferenceExpression<DB, TB>,
+    RE extends LooseReferenceExpression<DB, TB>,
     VE extends OperandValueExpressionOrList<DB, TB, RE>,
-  >(lhs: RE, op: ComparisonOperatorExpression, rhs: VE): AndWrapper<DB, TB, T>
+  >(
+    lhs: ValidReferenceExpression<DB, TB, RE>,
+    op: ComparisonOperatorExpression,
+    rhs: VE,
+  ): AndWrapper<DB, TB, T>
 
   and<E extends OperandExpression<SqlBool>>(
     expression: E,
