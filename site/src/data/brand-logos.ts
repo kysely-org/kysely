@@ -472,6 +472,13 @@ export const brandLogos: Record<string, BrandLogo> = {
     viewBox: '0 0 6530 1601',
     id: 'tldraw',
   },
+  // Official HBAI-Ltd/Toonflow-app packages/assets/logo.svg: the pen and
+  // film reel mark, cropped to its outline.
+  Toonflow: {
+    label: 'Toonflow',
+    viewBox: '316 173 1459 1703',
+    id: 'toonflow',
+  },
   // Official lockup: liketrek/TREK client/public/logo-light.svg; its white
   // fills inherit currentColor and the icon's clip+rect flattens to a
   // direct path (the clip path already carried the four-facet shape).
