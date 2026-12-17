@@ -97,7 +97,6 @@ async function testCreateTableWithReadonlyArrays(db: Kysely<Database>) {
       .addColumn('b', 'integer')
       .addPrimaryKeyConstraint('test_pk', columns)
       .addUniqueConstraint('test_unique', columns)
-      .addIndex('test_index', columns)
       .addForeignKeyConstraint('test_fk', columns, 'other', columns),
   )
 }

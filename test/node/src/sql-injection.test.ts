@@ -335,7 +335,7 @@ for (const dialect of DIALECTS) {
       })
     }
 
-    if (sqlSpec === 'postgres' || sqlSpec === 'mssql') {
+    if (dialect === 'postgres' || dialect === 'mssql') {
       it('should not allow JSON path injection via backslash escape in $.key JSON paths', async () => {
         const injection = 'x\\" == 0 || $.auth.login_count > 0 || $.z == $.\\'
 
@@ -344,7 +344,7 @@ for (const dialect of DIALECTS) {
           .select((eb) =>
             eb
               .fn(
-                sqlSpec === 'postgres'
+                dialect === 'postgres'
                   ? 'jsonb_path_query_first'
                   : 'json_value',
                 ['profile', eb.jsonPath<'profile'>().key(injection as never)],
@@ -378,11 +378,11 @@ for (const dialect of DIALECTS) {
           .select((eb) =>
             eb
               .fn(
-                sqlSpec === 'postgres'
+                dialect === 'postgres'
                   ? 'jsonb_path_query_first'
                   : 'json_value',
                 [
-                  sqlSpec === 'postgres' ? sql`cast(${json} as jsonb)` : json,
+                  dialect === 'postgres' ? sql`cast(${json} as jsonb)` : json,
                   eb.jsonPath<'profile'>().key('a\\b' as never),
                 ],
               )

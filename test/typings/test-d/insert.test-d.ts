@@ -1,5 +1,6 @@
 import { expectError, expectType } from 'tsd'
 import {
+  type ColumnType,
   type Insertable,
   type InsertResult,
   type Kysely,
@@ -306,4 +307,26 @@ function testInsertable() {
   // non-object as argument.
   expectError(foo(3))
   expectError(foo(Symbol.for('thing')))
+}
+
+async function testOnConflictUpdateReadsNonUpdatableColumns(
+  db: Kysely<{
+    target: {
+      id: ColumnType<number, never, never>
+      n: number
+    }
+  }>,
+) {
+  const r = await db
+    .insertInto('target')
+    .values({ n: 1 })
+    .onConflict((oc) =>
+      oc.column('n').doUpdateSet((eb) => ({
+        n: eb.ref('excluded.id'),
+      })),
+    )
+    .returning('id')
+    .executeTakeFirstOrThrow()
+
+  expectType<{ id: number }>(r)
 }
