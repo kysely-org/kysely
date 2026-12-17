@@ -338,6 +338,8 @@ async function testUsingReadonlyArray(db: Kysely<Database>) {
     .executeTakeFirstOrThrow()
 
   expectType<DeleteResult>(r)
+}
+
 async function testDeleteWithOuterJoins(db: Kysely<Database>) {
   const r1 = await db
     .deleteFrom('person')
