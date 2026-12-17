@@ -47,7 +47,8 @@ export type From<DB, TE> = DrainOuterGeneric<{
  * are `string`.
  */
 export type ShadowTableWith<DB, A extends keyof any, R> = string extends
-  A | keyof DB
+  | A
+  | keyof DB
   ? DB & { [C in A]: R }
   : ShadowMapped<DB, A, R>
 

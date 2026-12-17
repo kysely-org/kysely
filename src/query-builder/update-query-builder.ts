@@ -1387,7 +1387,12 @@ type OuterJoinedBuilder<
   O,
   A extends keyof any,
   R,
-> = UpdateQueryBuilder<OuterJoinedBuilderDB<DB, Exclude<TB, UT>, A, R>, UT, TB | A, O>
+> = UpdateQueryBuilder<
+  OuterJoinedBuilderDB<DB, Exclude<TB, UT>, A, R>,
+  UT,
+  TB | A,
+  O
+>
 
 type OuterJoinedBuilderDB<
   DB,

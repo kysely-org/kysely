@@ -1,9 +1,5 @@
 import { expectType } from 'tsd'
-import type {
-  CreateIndexBuilder,
-  CreateViewBuilder,
-  Kysely,
-} from '../index.js'
+import type { CreateIndexBuilder, CreateViewBuilder, Kysely } from '../index.js'
 import type { Database } from '../shared.js'
 
 async function testCreateIndexWithReadonlyColumns(db: Kysely<Database>) {
