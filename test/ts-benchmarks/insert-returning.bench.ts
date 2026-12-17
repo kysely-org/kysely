@@ -17,29 +17,29 @@ bench.baseline(() => {
 
 bench('kysely.insertInto(table).returning(column)', () =>
   insertQuery.returning('col_164b7896ec8e770207febe0812c5f052'),
-).types([826, 'instantiations'])
+).types([827, 'instantiations'])
 
 bench('kysely.insertInto(table)..returning(~column)', () =>
   // @ts-expect-error
   insertQuery.returning('col_164b7896ec8e770207febe0812c5f052_'),
-).types([8783, 'instantiations'])
+).types([8784, 'instantiations'])
 
 bench('kysely.insertInto(table)..returning(table.column)', () =>
   insertQuery.returning('my_table.col_164b7896ec8e770207febe0812c5f052'),
-).types([796, 'instantiations'])
+).types([797, 'instantiations'])
 
 bench('kysely.insertInto(table)..returning(~table.column)', () =>
   // @ts-expect-error
   insertQuery.returning('my_table_.col_164b7896ec8e770207febe0812c5f052'),
-).types([8783, 'instantiations'])
+).types([8784, 'instantiations'])
 
 bench('kysely.insertInto(table)..returning(table.column as alias)', () =>
   insertQuery.returning('my_table.col_164b7896ec8e770207febe0812c5f052 as foo'),
-).types([751, 'instantiations'])
+).types([752, 'instantiations'])
 
 bench('kysely.insertInto(table)..returning(column as alias)', () =>
   insertQuery.returning('col_164b7896ec8e770207febe0812c5f052 as foo'),
-).types([793, 'instantiations'])
+).types([794, 'instantiations'])
 
 bench('kysely.insertInto(table)..returningAll()', () =>
   insertQuery.returningAll(),
@@ -47,17 +47,17 @@ bench('kysely.insertInto(table)..returningAll()', () =>
 
 bench('kyselyAny.insertInto(table)..returning(column)', () =>
   insertQueryAny.returning('col_164b7896ec8e770207febe0812c5f052'),
-).types([729, 'instantiations'])
+).types([730, 'instantiations'])
 
 bench('kyselyAny.insertInto(table)..returning(table.column)', () =>
   insertQueryAny.returning('my_table.col_164b7896ec8e770207febe0812c5f052'),
-).types([699, 'instantiations'])
+).types([700, 'instantiations'])
 
 bench('kyselyAny.insertInto(table)..returning(table.column as alias)', () =>
   insertQueryAny.returning(
     'my_table.col_164b7896ec8e770207febe0812c5f052 as foo',
   ),
-).types([654, 'instantiations'])
+).types([655, 'instantiations'])
 
 bench('kyselyAny.insertInto(table)..returningAll()', () =>
   insertQueryAny.returningAll(),
