@@ -5,7 +5,7 @@ import type {
   ExpressionBuilder,
   FunctionModule,
   Kysely,
-} from '../../../dist/index.js'
+} from '../../../dist/esm/index.js'
 import { accept, type DatabaseAB } from './assignability.fixtures.js'
 
 test('expression builders with tables in scope are assignable to an empty scope', () => {

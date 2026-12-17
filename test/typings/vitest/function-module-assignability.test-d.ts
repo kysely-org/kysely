@@ -1,5 +1,5 @@
 import { test } from 'vitest'
-import type { FunctionModule } from '../../../dist/index.js'
+import type { FunctionModule } from '../../../dist/esm/index.js'
 import { accept, type DatabaseAB } from './assignability.fixtures.js'
 
 type Functions<DB, TB extends keyof DB = keyof DB> = {
