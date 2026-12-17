@@ -13,8 +13,6 @@ export default defineConfig({
       checker: './node_modules/typescript/bin/tsc',
       enabled: true,
       only: true,
-      // Avoid Vitest's shared incremental cache and honor the tsconfig setting.
-      build: true,
       include: ['test/typings/vitest/**/*.test-d.ts'],
       // TODO: remove once TypeScript 5 accepts these assignments, e.g. when the
       // schema markers from `next` land.

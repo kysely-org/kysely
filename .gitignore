@@ -5,5 +5,4 @@ node_modules
 .vscode
 .idea
 tsconfig.tsbuildinfo
-/test/typings/tsconfig.vitest*.tsbuildinfo
 .attest
