@@ -10,7 +10,7 @@ packages:
 allowBuilds:
   core-js: false # site dependency, useless scripts
   core-js-pure: false # site dependency, useless scripts
-  esbuild@0.28.2: true # tsx@4.3.1 / docusaurus dependency || direct.
+  esbuild@0.28.2: true # tsx@4.23.16 / docusaurus dependency || direct.
   sharp: false # wrangler dependency, useless scripts
   workerd@1.20261208.1: true # wrangler@4.173.1 dependency
 
@@ -18,15 +18,16 @@ auditConfig:
   # Don't show in `pnpm audit`.
   # https://pnpm.io/cli/audit#auditconfigignoreghsas
   ignoreGhsas:
-    # @azure/msal-node@5.x.x
-    - GHSA-xcx6-jx8p-x3h5
-    # braces@3.x.x
-    - GHSA-vfj7-8cjw-p6xm
-    # deepmerge@4.x.x
-    - GHSA-gcqx-w48m-w2h4
-    # glob@13.x.x
+    # css-what@6.x.x, fixed in 8.x.x only
+    - GHSA-2xp8-p559-r942
+    - GHSA-4x64-245j-54h4
+    - GHSA-9j36-46c5-8qff
+    # glob@13.x.x, fixed in 14.x.x only
     - GHSA-3g3m-2fjr-6pw4
-    # minimatch@3.x.x || 10.x.x
+    - GHSA-c6wh-w8c3-cv3g
+    - GHSA-qxr8-q827-836c
+    # minimatch@10.x.x, fixed in 11.x.x only
+    - GHSA-c859-jr93-m5j4
     - GHSA-g3hv-75wg-m249
     # postcss-selector-parser@6.x.x
     - GHSA-rj75-hqrm-r3gf
@@ -83,55 +84,41 @@ minimumReleaseAgeExclude:
   - kysely-typeorm@0.4.0
 
 overrides:
-  # https://github.com/advisories/GHSA-27r3-jxmh-p828
-  body-parser@>=1.0.0 <1.20.9: 1.20.9
-  # https://github.com/advisories/GHSA-6j4f-fj2g-mc7p
-  # https://github.com/advisories/GHSA-qhr7-859c-m2p7
-  # https://github.com/advisories/GHSA-q2hr-2g5m-vwhr
-  brace-expansion@>=1.0.0 <1.1.21: 1.1.21
-  brace-expansion@>=5.0.0 <5.0.12: 5.0.12
-  # https://github.com/advisories/GHSA-vc2v-76pw-4v95
-  compression@>=1.0.0 <1.8.2: 1.8.2
-  # https://github.com/advisories/GHSA-p98j-92pf-mc4p
-  # https://github.com/advisories/GHSA-6688-9rhm-gjv2
-  # https://github.com/advisories/GHSA-cg2g-xh64-v4q7
-  # https://github.com/advisories/GHSA-mrv2-3pqr-j5jr
-  dompurify@>=3.0.0 <3.4.17: 3.4.17
-  # https://github.com/advisories/GHSA-qw65-cvwx-89v3
-  # https://github.com/advisories/GHSA-hrr3-gc8f-f4qj
-  # https://github.com/advisories/GHSA-w74x-v6f9-j3xg
-  # https://github.com/advisories/GHSA-wjr9-j795-jxcr
-  fast-uri@>=3.0.0 <3.1.9: 3.1.9
-  # https://github.com/advisories/GHSA-q3jh-wrc6-jgq8
-  # https://github.com/advisories/GHSA-8r9p-f939-6h3c
-  # https://github.com/advisories/GHSA-mrwp-f3q8-3g9p
-  follow-redirects@>=1.0.0 <1.16.2: 1.16.2
-  # https://github.com/advisories/GHSA-ch52-4w7c-c8xp
-  http-cache-semantics@>=4.0.0 <4.3.0: 4.3.0
-  # https://github.com/advisories/GHSA-6h2x-m376-mqjq
-  # https://github.com/advisories/GHSA-wr44-6hxh-3jwq
-  # https://github.com/advisories/GHSA-4528-x5fx-h6hg
-  joi@>=17.0.0 <17.13.9: 17.13.9
-  # https://github.com/advisories/GHSA-587h-7wmj-h5pm
-  launch-editor@>=2.0.0 <2.14.2: 2.14.2
-  # https://github.com/advisories/GHSA-rj75-hqrm-r3gf
-  postcss-selector-parser@>=7.0.0 <7.1.6: 7.1.6
-  # https://github.com/advisories/GHSA-jqcg-44mw-7w3h
-  proxy-addr@>=2.0.0 <2.0.8: 2.0.8
+  # https://github.com/advisories/GHSA-ghv9-86vm-4v8m
+  # https://github.com/advisories/GHSA-m6qr-m48x-3xhh
+  # https://github.com/advisories/GHSA-w3gc-668g-rf8f
+  cross-spawn@>=7.0.0 <7.1.1: 7.1.1
+  # https://github.com/advisories/GHSA-qm7q-q8h9-jg8q
+  # https://github.com/advisories/GHSA-hrxw-jjj6-2g2j
+  dompurify@>=3.0.0 <3.5.0: 3.5.0
+  # https://github.com/advisories/GHSA-vp89-2qrg-8fwc
+  # https://github.com/advisories/GHSA-hvp5-3mrg-q5hg
+  http-proxy-middleware@>=2.0.0 <2.0.12: 2.0.12
   # https://github.com/advisories/GHSA-x5fp-wj9c-mxmx
   # https://github.com/advisories/GHSA-6pq8-jhm2-2vcw
+  # https://github.com/advisories/GHSA-4mjr-xmp4-gh2g
   qs@>=6.0.0 <6.16.1: 6.16.1
-  # https://github.com/advisories/GHSA-5c6j-r48x-rmvq
-  # https://github.com/advisories/GHSA-qj8w-gfj5-8c6v
-  # https://github.com/advisories/GHSA-gfhx-hw2g-v5hg
-  # https://github.com/advisories/GHSA-m5mm-p8h7-m29v
-  serialize-javascript@>=7.0.0 <7.1.3: 7.1.3
-  # https://github.com/advisories/GHSA-pqg4-j6r4-53mv
-  shell-quote@>=1.0.0 <1.11.0: 1.11.0
-  # https://github.com/advisories/GHSA-68fv-2mgg-jv7q
-  source-map-js@>=1.0.0 <1.2.2: 1.2.2
-  # https://github.com/advisories/GHSA-w5hq-g745-h8pq
-  uuid@>=11.0.0 <11.1.1: 11.1.1
+  # https://github.com/advisories/GHSA-rfgr-cjwv-66j6
+  semver@>=5.0.0 <5.7.3: 5.7.3
+  semver@>=6.0.0 <6.3.2: 6.3.2
+  semver@>=7.0.0 <7.8.6: 7.8.6
+  # https://github.com/advisories/GHSA-6jpm-p5cq-9q44
+  terser@>=5.0.0 <5.51.3: 5.51.3
+  # https://github.com/advisories/GHSA-g84c-rxfj-3j2c
+  webpack-dev-middleware@>=7.0.0 <7.4.6: 7.4.6
+  # sockjs@0.3.24 dependency, 0.8.0 only disables draft-75/76 by default.
+  # https://github.com/advisories/GHSA-c4gv-fww2-jp3r
+  # https://github.com/advisories/GHSA-v36f-rjg3-3v46
+  # https://github.com/advisories/GHSA-9g4r-f5gq-qjrr
+  # https://github.com/advisories/GHSA-7487-9gcw-9w8w
+  # https://github.com/advisories/GHSA-v674-7268-hvqh
+  # https://github.com/advisories/GHSA-j7r2-xppq-m353
+  # https://github.com/advisories/GHSA-mxfr-rg9v-vp3c
+  # https://github.com/advisories/GHSA-pgmr-8h6h-x8vv
+  websocket-driver@>=0.7.0 <0.8.3: 0.8.3
+  # https://github.com/advisories/GHSA-37g9-w4hg-h9qr
+  ws@>=7.0.0 <7.5.14: 7.5.14
+  ws@>=8.0.0 <8.23.0: 8.23.0
 
 # Run attest's TypeScript 7 completions on the checker it already warmed, so
 # callback completions don't depend on the order attest requests them in.
@@ -153,7 +140,7 @@ trustPolicy: no-downgrade
 # A list of package selectors that should be excluded from the trust policy check.
 # https://pnpm.io/settings#trustpolicyexclude
 trustPolicyExclude:
-  - semver@5.7.2 || 6.3.1 # tsd@0.20.0 || @docusaurus/core@3.10.0 dependency - https://socket.dev/npm/package/semver/overview/5.7.2 || https://socket.dev/npm/package/semver/overview/6.3.1
+  - webpack-dev-middleware@7.4.6 # site dependency - 7.x backport published by its maintainer without provenance, after 8.x moved to trusted publishing - https://socket.dev/npm/package/webpack-dev-middleware/overview/7.4.6
   - objection@4.4.6 # site dependency - publishing moved to GitHub Actions in ditojs/objection after Vincit revoked maintainer access - https://github.com/Vincit/objection.js/issues/2813
 
 updateConfig:
