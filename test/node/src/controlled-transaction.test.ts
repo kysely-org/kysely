@@ -1350,7 +1350,6 @@ describe('controlled transaction', () => {
     expect(releaseSpy.calledOnce).to.be.true
   })
 
-
   it('should release the connection if the transaction fails to begin', async () => {
     const beginError = new Error('begin failed')
     sandbox.stub(driver, 'beginTransaction').rejects(beginError)
@@ -1399,8 +1398,6 @@ describe('controlled transaction', () => {
     expect(releaseSpy.calledOnce).to.be.true
   })
 
-
-
   it('should abort the transaction when a stream reports an automatic rollback', async () => {
     const trx = await db.startTransaction().execute()
     const rollbackError = new SqliteError(
@@ -1430,14 +1427,13 @@ describe('controlled transaction', () => {
     expect(releaseSpy.calledOnce).to.be.true
   })
 
-
   it('should mark a SQLite stream error that ends the transaction', async () => {
     const rollbackError = new SqliteError(
       'database or disk is full',
       'SQLITE_FULL',
     )
-    const database = {
-      inTransaction: false as boolean,
+    const database: SqliteDatabase & { inTransaction: boolean } = {
+      inTransaction: false,
       close() {},
       prepare(sql: string) {
         return {
@@ -1453,7 +1449,7 @@ describe('controlled transaction', () => {
           },
         }
       },
-    } satisfies SqliteDatabase
+    }
     const sqliteDb = new Kysely<Database>({
       dialect: new SqliteDialect({ database }),
     })
@@ -1475,7 +1471,6 @@ describe('controlled transaction', () => {
       await sqliteDb.destroy()
     }
   })
-
 
   it('should reject retrying a failed commit', async () => {
     const commandError = new Error('commit failed')
