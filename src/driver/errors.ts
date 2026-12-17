@@ -12,7 +12,7 @@ const ABORTED_TRANSACTION_ERROR_PROPERTY: unique symbol = Symbol.for(
 export class AbortedTransactionError extends Error {
   override name = 'AbortedTransactionError'
 
-  constructor(options?: ErrorOptions) {
+  constructor(options?: { cause?: unknown }) {
     super(withCauseMessage('Transaction was aborted', options), options)
     markAsAbortedTransactionErrorOrThrow(this)
   }
@@ -54,7 +54,7 @@ const COMMITTED_TRANSACTION_ERROR_PROPERTY: unique symbol = Symbol.for(
 export class CommittedTransactionError extends Error {
   override name = 'CommittedTransactionError'
 
-  constructor(options?: ErrorOptions) {
+  constructor(options?: { cause?: unknown }) {
     super(
       withCauseMessage('Transaction is already committed', options),
       options,
@@ -92,7 +92,10 @@ export function markAsCommittedTransactionErrorOrThrow(error: unknown): void {
   mark(error, COMMITTED_TRANSACTION_ERROR_PROPERTY, CommittedTransactionError)
 }
 
-function withCauseMessage(message: string, options?: ErrorOptions): string {
+function withCauseMessage(
+  message: string,
+  options?: { cause?: unknown },
+): string {
   const cause = options?.cause
 
   return isObject(cause) && isString(cause.message)
@@ -107,7 +110,7 @@ function isMarked(error: unknown, property: symbol): boolean {
 function mark(
   error: unknown,
   property: symbol,
-  ErrorClass: new (options?: ErrorOptions) => Error,
+  ErrorClass: new (options?: { cause?: unknown }) => Error,
 ): void {
   if (!isObject(error) || !Object.isExtensible(error)) {
     throw new ErrorClass({ cause: error })
