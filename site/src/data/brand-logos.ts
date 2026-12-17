@@ -216,6 +216,13 @@ export const brandLogos: Record<string, BrandLogo> = {
     viewBox: '3.89 2.18 14.22 18.43',
     id: 'fastgpt',
   },
+  // Official wefortis.com header wordmark (683908c8cbef8b41806ae9db_logo.svg);
+  // its single #0F3C55 fill inherits currentColor.
+  Fortis: {
+    label: 'Fortis',
+    viewBox: '0 0 85 28',
+    id: 'fortis',
+  },
   Founderpath: {
     label: 'Founderpath',
     viewBox: '0 0 167 28',
