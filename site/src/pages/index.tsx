@@ -430,6 +430,7 @@ const LOGO_WITH_NAME = new Set([
   'Supabase Lite',
   'Tamery',
   'Teable',
+  'Toonflow',
   'Tunarr',
   'Uniswap',
   'US Tax Court',
