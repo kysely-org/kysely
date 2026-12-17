@@ -1754,11 +1754,7 @@ describe('custom dialect: controlled transaction', () => {
     await trx.rollback().execute()
     expect(rollbackSpy.calledOnce).to.be.true
     expect(releaseSpy.calledOnce).to.be.true
-    expect(trx.isCommitted).to.be.false
-    expect(trx.isRolledBack).to.be.false
-    await expect(trx.rollback().execute()).to.be.rejectedWith(
-      'Transaction has already ended',
-    )
+    expect(trx.isRolledBack).to.be.true
   })
 
   for (const command of ['commit', 'rollback'] as const) {

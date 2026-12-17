@@ -1210,9 +1210,9 @@ export class ControlledTransaction<
   }
 
   /**
-   * Whether the transaction is known to be committed.
+   * Whether the transaction is committed.
    *
-   * Can be `false` together with {@link isRolledBack} even after calling
+   * Both this and {@link isRolledBack} are `false` after a failed
    * {@link rollback}.
    */
   get isCommitted(): boolean {
@@ -1220,9 +1220,9 @@ export class ControlledTransaction<
   }
 
   /**
-   * Whether the transaction is known to be rolled back.
+   * Whether the transaction is rolled back.
    *
-   * Can be `false` together with {@link isCommitted} even after calling
+   * Both this and {@link isCommitted} are `false` after a failed
    * {@link rollback}.
    */
   get isRolledBack(): boolean {
@@ -1322,9 +1322,8 @@ export class ControlledTransaction<
    * cannot be used afterwards in either case.
    *
    * If the rollback fails, the transaction is in an unknown state and every
-   * action is rejected, another rollback included. In that case, or if an earlier
-   * {@link commit} left the transaction in an unknown state, both
-   * {@link isCommitted} and {@link isRolledBack} are `false`.
+   * action is rejected, another rollback included. Both {@link isCommitted} and
+   * {@link isRolledBack} are `false` in that case.
    *
    * Waits for the query that's already running to finish. Queries waiting for
    * the connection, and queries started after this command, are rejected.
@@ -1358,9 +1357,7 @@ export class ControlledTransaction<
     return new Command(async (): Promise<void> => {
       const { transactionState } = this.#props
 
-      const isUnknown = isUnknownAndNotReleased(transactionState)
-
-      if (!isUnknown) {
+      if (!isUnknownAndNotReleased(transactionState)) {
         assertNotCommittedOrRolledBack(transactionState)
       }
 
@@ -1374,7 +1371,7 @@ export class ControlledTransaction<
         // A failed rollback can't be meaningfully retried (e.g. dead connection).
         try {
           await this.#props.driver.rollbackTransaction(connection)
-          transactionState.status = isUnknown ? 'ended' : 'rolled back'
+          transactionState.status = 'rolled back'
         } catch (error) {
           endTransactionOnError(transactionState, error)
 
@@ -1680,7 +1677,6 @@ interface ControlledTransactionState {
     | 'rolled back'
     | 'aborted'
     | 'unknown'
-    | 'ended'
   isReleased?: boolean
   readonly release?: () => void
 }
@@ -1884,10 +1880,6 @@ function assertNotCommittedOrRolledBack(
 
   if (transactionState.status === 'unknown') {
     throw new Error('Transaction is in an unknown state')
-  }
-
-  if (transactionState.status === 'ended') {
-    throw new Error('Transaction has already ended')
   }
 
   if (transactionState.status !== 'active') {
