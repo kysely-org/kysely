@@ -312,6 +312,13 @@
     "hidden": true
   },
   {
+    "name": "Fortis",
+    "href": "https://www.linkedin.com/posts/awinogradov_hiring-fullstackengineer-typescript-share-7478124920560844800-yQXy/",
+    "group": "production",
+    "jobPosting": true,
+    "provenAt": "2026-07-01"
+  },
+  {
     "name": "Founderpath",
     "href": "https://github.com/kysely-org/kysely/issues/320#issuecomment-1659420634",
     "group": "production",
