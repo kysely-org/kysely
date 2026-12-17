@@ -1,3 +1,9 @@
 {
-  "type": "module"
+  "name": "kysely-ts-benchmarks",
+  "type": "module",
+  "private": true,
+  "devDependencies": {
+    "@ark/attest": "0.59.11",
+    "typescript": "7.1.1-rc"
+  }
 }

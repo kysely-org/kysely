@@ -55,7 +55,11 @@ import {
 } from './no-result-error.js'
 import type { HavingInterface } from './having-interface.js'
 import { IdentifierNode } from '../operation-node/identifier-node.js'
-import type { Explainable, ExplainFormat } from '../util/explainable.js'
+import type { Explainable } from '../util/explainable.js'
+import {
+  type ExplainFormat,
+  parseExplainFormat,
+} from '../parser/explain-parser.js'
 import {
   type SetOperandExpression,
   parseSetOperations,
@@ -407,11 +411,11 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
    * where "pet"."name" = $1
    * ```
    */
-  distinctOn<RE extends ReferenceExpression<DB, TB>>(
+  distinctOn<RE extends ReferenceExpression<DB, TB> | (keyof O & string)>(
     selections: ReadonlyArray<RE>,
   ): SelectQueryBuilder<DB, TB, O>
 
-  distinctOn<RE extends ReferenceExpression<DB, TB>>(
+  distinctOn<RE extends ReferenceExpression<DB, TB> | (keyof O & string)>(
     selection: RE,
   ): SelectQueryBuilder<DB, TB, O>
 
@@ -746,47 +750,65 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
 
   /**
    * Just like {@link innerJoin} but adds a `right join` instead of an `inner join`.
+   *
+   * Everything selected before this call becomes nullable, including
+   * selections that can't be `null`, like literals. Kysely doesn't track
+   * where a selection came from, so this is a conservative choice: annoyingly
+   * imprecise, but downstream code is never told a value can't be `null` when
+   * it can. Select them after the join, or use {@link $narrowType}, to keep
+   * their non-nullable types.
    */
   rightJoin<
     TE extends TableExpression<DB, TB>,
     K1 extends JoinReferenceExpression<DB, TB, TE>,
     K2 extends JoinReferenceExpression<DB, TB, TE>,
+    R,
   >(
+    this: Compilable<R>,
     table: TE,
     k1: K1,
     k2: K2,
-  ): SelectQueryBuilderWithRightJoin<DB, TB, O, TE>
+  ): SelectQueryBuilderWithRightJoin<DB, TB, R, TE>
 
   rightJoin<
     TE extends TableExpression<DB, TB>,
     FN extends JoinCallbackExpression<DB, TB, TE>,
+    R,
   >(
+    this: Compilable<R>,
     table: TE,
     callback: FN,
-  ): SelectQueryBuilderWithRightJoin<DB, TB, O, TE>
+  ): SelectQueryBuilderWithRightJoin<DB, TB, R, TE>
 
   /**
    * Just like {@link innerJoin} but adds a `full join` instead of an `inner join`.
    *
    * This is only supported by some dialects like PostgreSQL, MS SQL Server and SQLite.
+   *
+   * Like {@link rightJoin}, everything selected before this call becomes
+   * nullable, including selections that can't be `null`.
    */
   fullJoin<
     TE extends TableExpression<DB, TB>,
     K1 extends JoinReferenceExpression<DB, TB, TE>,
     K2 extends JoinReferenceExpression<DB, TB, TE>,
+    R,
   >(
+    this: Compilable<R>,
     table: TE,
     k1: K1,
     k2: K2,
-  ): SelectQueryBuilderWithFullJoin<DB, TB, O, TE>
+  ): SelectQueryBuilderWithFullJoin<DB, TB, R, TE>
 
   fullJoin<
     TE extends TableExpression<DB, TB>,
     FN extends JoinCallbackExpression<DB, TB, TE>,
+    R,
   >(
+    this: Compilable<R>,
     table: TE,
     callback: FN,
-  ): SelectQueryBuilderWithFullJoin<DB, TB, O, TE>
+  ): SelectQueryBuilderWithFullJoin<DB, TB, R, TE>
 
   /**
    * Just like {@link innerJoin} but adds a `cross join` instead of an `inner join`.
@@ -1901,53 +1923,60 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
    *   )
    * ```
    */
-  $asTuple<K1 extends keyof O, K2 extends Exclude<keyof O, K1>>(
+  $asTuple<R, K1 extends keyof R, K2 extends Exclude<keyof R, K1>>(
+    this: Compilable<R>,
     key1: K1,
     key2: K2,
-  ): keyof O extends K1 | K2
-    ? ExpressionWrapper<DB, TB, [O[K1], O[K2]]>
+  ): keyof R extends K1 | K2
+    ? ExpressionWrapper<DB, TB, [R[K1], R[K2]]>
     : KyselyTypeError<'$asTuple() call failed: All selected columns must be provided as arguments'>
 
   $asTuple<
-    K1 extends keyof O,
-    K2 extends Exclude<keyof O, K1>,
-    K3 extends Exclude<keyof O, K1 | K2>,
+    R,
+    K1 extends keyof R,
+    K2 extends Exclude<keyof R, K1>,
+    K3 extends Exclude<keyof R, K1 | K2>,
   >(
+    this: Compilable<R>,
     key1: K1,
     key2: K2,
     key3: K3,
-  ): keyof O extends K1 | K2 | K3
-    ? ExpressionWrapper<DB, TB, [O[K1], O[K2], O[K3]]>
+  ): keyof R extends K1 | K2 | K3
+    ? ExpressionWrapper<DB, TB, [R[K1], R[K2], R[K3]]>
     : KyselyTypeError<'$asTuple() call failed: All selected columns must be provided as arguments'>
 
   $asTuple<
-    K1 extends keyof O,
-    K2 extends Exclude<keyof O, K1>,
-    K3 extends Exclude<keyof O, K1 | K2>,
-    K4 extends Exclude<keyof O, K1 | K2 | K3>,
+    R,
+    K1 extends keyof R,
+    K2 extends Exclude<keyof R, K1>,
+    K3 extends Exclude<keyof R, K1 | K2>,
+    K4 extends Exclude<keyof R, K1 | K2 | K3>,
   >(
+    this: Compilable<R>,
     key1: K1,
     key2: K2,
     key3: K3,
     key4: K4,
-  ): keyof O extends K1 | K2 | K3 | K4
-    ? ExpressionWrapper<DB, TB, [O[K1], O[K2], O[K3], O[K4]]>
+  ): keyof R extends K1 | K2 | K3 | K4
+    ? ExpressionWrapper<DB, TB, [R[K1], R[K2], R[K3], R[K4]]>
     : KyselyTypeError<'$asTuple() call failed: All selected columns must be provided as arguments'>
 
   $asTuple<
-    K1 extends keyof O,
-    K2 extends Exclude<keyof O, K1>,
-    K3 extends Exclude<keyof O, K1 | K2>,
-    K4 extends Exclude<keyof O, K1 | K2 | K3>,
-    K5 extends Exclude<keyof O, K1 | K2 | K3 | K4>,
+    R,
+    K1 extends keyof R,
+    K2 extends Exclude<keyof R, K1>,
+    K3 extends Exclude<keyof R, K1 | K2>,
+    K4 extends Exclude<keyof R, K1 | K2 | K3>,
+    K5 extends Exclude<keyof R, K1 | K2 | K3 | K4>,
   >(
+    this: Compilable<R>,
     key1: K1,
     key2: K2,
     key3: K3,
     key4: K4,
     key5: K5,
-  ): keyof O extends K1 | K2 | K3 | K4 | K5
-    ? ExpressionWrapper<DB, TB, [O[K1], O[K2], O[K3], O[K4], O[K5]]>
+  ): keyof R extends K1 | K2 | K3 | K4 | K5
+    ? ExpressionWrapper<DB, TB, [R[K1], R[K2], R[K3], R[K4], R[K5]]>
     : KyselyTypeError<'$asTuple() call failed: All selected columns must be provided as arguments'>
 
   /**
@@ -2699,7 +2728,7 @@ class SelectQueryBuilderImpl<
       ...this.#props,
       queryNode: QueryNode.cloneWithExplain(
         this.#props.queryNode,
-        format,
+        parseExplainFormat(format),
         options,
       ),
     })
@@ -2868,17 +2897,17 @@ export type SelectQueryBuilderWithRightJoin<
   TE extends TableExpression<DB, TB>,
 > =
   TableExpression<DB, TB> extends TE
-    ? JoinResultForUnknownTable<O>
+    ? JoinResultForUnknownTable<Nullable<O>>
     : TE extends `${infer T} as ${infer A}`
       ? T extends keyof DB
-        ? RightJoinedBuilder<DB, TB, O, A, DB[T]>
+        ? RightJoinedBuilder<DB, TB, Nullable<O>, A, DB[T]>
         : never
       : TE extends keyof DB
-        ? RightJoinedBuilder<DB, TB, O, TE, DB[TE]>
+        ? RightJoinedBuilder<DB, TB, Nullable<O>, TE, DB[TE]>
         : TE extends AliasedExpression<infer QO, infer QA>
-          ? RightJoinedBuilder<DB, TB, O, QA, QO>
+          ? RightJoinedBuilder<DB, TB, Nullable<O>, QA, QO>
           : TE extends (qb: any) => AliasedExpression<infer QO, infer QA>
-            ? RightJoinedBuilder<DB, TB, O, QA, QO>
+            ? RightJoinedBuilder<DB, TB, Nullable<O>, QA, QO>
             : never
 
 type RightJoinedBuilder<
@@ -2911,17 +2940,17 @@ export type SelectQueryBuilderWithFullJoin<
   TE extends TableExpression<DB, TB>,
 > =
   TableExpression<DB, TB> extends TE
-    ? JoinResultForUnknownTable<O>
+    ? JoinResultForUnknownTable<Nullable<O>>
     : TE extends `${infer T} as ${infer A}`
       ? T extends keyof DB
-        ? OuterJoinedBuilder<DB, TB, O, A, DB[T]>
+        ? OuterJoinedBuilder<DB, TB, Nullable<O>, A, DB[T]>
         : never
       : TE extends keyof DB
-        ? OuterJoinedBuilder<DB, TB, O, TE, DB[TE]>
+        ? OuterJoinedBuilder<DB, TB, Nullable<O>, TE, DB[TE]>
         : TE extends AliasedExpression<infer QO, infer QA>
-          ? OuterJoinedBuilder<DB, TB, O, QA, QO>
+          ? OuterJoinedBuilder<DB, TB, Nullable<O>, QA, QO>
           : TE extends (qb: any) => AliasedExpression<infer QO, infer QA>
-            ? OuterJoinedBuilder<DB, TB, O, QA, QO>
+            ? OuterJoinedBuilder<DB, TB, Nullable<O>, QA, QO>
             : never
 
 type OuterJoinedBuilder<

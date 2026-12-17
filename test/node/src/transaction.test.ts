@@ -1,7 +1,16 @@
 import * as sinon from 'sinon'
-import { Connection, ISOLATION_LEVEL } from 'tedious'
+import { setImmediate } from 'node:timers/promises'
+import * as Tarn from 'tarn'
+import * as Tedious from 'tedious'
+import {
+  Connection,
+  type ConnectionConfiguration,
+  ISOLATION_LEVEL,
+} from 'tedious'
 import {
   CompiledQuery,
+  Kysely,
+  MssqlDialect,
   MssqlDriver,
   MysqlDriver,
   PostgresDriver,
@@ -9,7 +18,18 @@ import {
   Transaction,
   TRANSACTION_ACCESS_MODES,
   AbortedTransactionError,
+  CommittedTransactionError,
+  type DatabaseConnection,
+  type Driver,
+  DummyDriver,
+  markAsAbortedTransactionErrorOrThrow,
+  markAsCommittedTransactionErrorOrThrow,
+  PostgresAdapter,
+  PostgresIntrospector,
+  PostgresQueryCompiler,
+  sql,
 } from '../../../dist/cjs/index.js'
+import { Deferred } from '../../../dist/cjs/util/deferred.js'
 
 import {
   clearDatabase,
@@ -20,6 +40,7 @@ import {
   Database,
   insertDefaultDataSet,
   DIALECTS,
+  DIALECT_CONFIGS,
 } from './test-setup.js'
 import { DatabaseError as PostgresError } from 'pg'
 import { SqliteError } from 'better-sqlite3'
@@ -181,6 +202,180 @@ for (const dialect of DIALECTS) {
       }
     }
 
+    if (dialect === 'sqlite') {
+      it('should handle an automatic rollback with an uncaught statement error', async () => {
+        const commitSpy = sandbox.spy(
+          SqliteDriver.prototype,
+          'commitTransaction',
+        )
+        const rollbackSpy = sandbox.spy(
+          SqliteDriver.prototype,
+          'rollbackTransaction',
+        )
+        const person = {
+          id: -1000000,
+          first_name: 'Foo',
+          gender: 'male',
+        } as const
+
+        const error = await ctx.db
+          .transaction()
+          .execute(async (trx) => {
+            await trx.insertInto('person').values(person).execute()
+            await trx.insertInto('person').orRollback().values(person).execute()
+          })
+          .catch((error: unknown) => error)
+
+        expect(error).to.be.instanceOf(SqliteError)
+        expect(commitSpy.notCalled).to.be.true
+        expect(rollbackSpy.notCalled).to.be.true
+        expect(
+          await ctx.db
+            .selectFrom('person')
+            .selectAll()
+            .where('id', '=', person.id)
+            .execute(),
+        ).to.eql([])
+      })
+
+      it('should handle an automatic rollback with a caught statement error', async () => {
+        const commitSpy = sandbox.spy(
+          SqliteDriver.prototype,
+          'commitTransaction',
+        )
+        const rollbackSpy = sandbox.spy(
+          SqliteDriver.prototype,
+          'rollbackTransaction',
+        )
+        const person = {
+          id: -1000000,
+          first_name: 'Foo',
+          gender: 'male',
+        } as const
+
+        const error = await ctx.db
+          .transaction()
+          .execute(async (trx) => {
+            await trx.insertInto('person').values(person).execute()
+            await expect(
+              trx.insertInto('person').orRollback().values(person).execute(),
+            ).to.be.rejectedWith(SqliteError)
+          })
+          .catch((error: unknown) => error)
+
+        expect(error).to.be.instanceOf(AbortedTransactionError)
+        expect(commitSpy.notCalled).to.be.true
+        expect(rollbackSpy.notCalled).to.be.true
+        expect(
+          await ctx.db
+            .selectFrom('person')
+            .selectAll()
+            .where('id', '=', person.id)
+            .execute(),
+        ).to.eql([])
+      })
+
+      it('should preserve a callback error thrown after an automatic rollback', async () => {
+        const rollbackSpy = sandbox.spy(
+          SqliteDriver.prototype,
+          'rollbackTransaction',
+        )
+        const callbackError = new Error('callback failed')
+        let escapedTrx: Transaction<Database> | undefined
+        const person = {
+          id: -1000000,
+          first_name: 'Foo',
+          gender: 'male',
+        } as const
+
+        await expect(
+          ctx.db.transaction().execute(async (trx) => {
+            escapedTrx = trx
+            await trx.insertInto('person').values(person).execute()
+            await expect(
+              trx.insertInto('person').orRollback().values(person).execute(),
+            ).to.be.rejectedWith(SqliteError)
+
+            throw callbackError
+          }),
+        ).to.be.rejectedWith(callbackError)
+
+        expect(rollbackSpy.notCalled).to.be.true
+        await expect(
+          escapedTrx!.selectFrom('person').selectAll().execute(),
+        ).to.be.rejectedWith(AbortedTransactionError)
+      })
+
+      it('should keep a single connection usable after an automatic rollback', async () => {
+        const person = {
+          id: -1000000,
+          first_name: 'Foo',
+          gender: 'male',
+        } as const
+
+        await ctx.db.connection().execute(async (conn) => {
+          await expect(
+            conn.transaction().execute(async (trx) => {
+              await trx.insertInto('person').values(person).execute()
+              await expect(
+                trx.insertInto('person').orRollback().values(person).execute(),
+              ).to.be.rejectedWith(SqliteError)
+            }),
+          ).to.be.rejectedWith(AbortedTransactionError)
+
+          expect(
+            await conn
+              .selectFrom('person')
+              .selectAll()
+              .where('id', '=', person.id)
+              .execute(),
+          ).to.eql([])
+
+          await conn.transaction().execute(async (trx) => {
+            await trx.insertInto('person').values(person).execute()
+          })
+        })
+
+        expect(
+          await ctx.db
+            .selectFrom('person')
+            .select('first_name')
+            .where('id', '=', person.id)
+            .executeTakeFirstOrThrow(),
+        ).to.eql({ first_name: 'Foo' })
+      })
+
+      it('should commit after a caught constraint violation that only rolls back the statement', async () => {
+        const person = {
+          id: -1000000,
+          first_name: 'Foo',
+          gender: 'male',
+        } as const
+
+        await ctx.db.transaction().execute(async (trx) => {
+          await trx.insertInto('person').values(person).execute()
+          await expect(
+            trx.insertInto('person').values(person).execute(),
+          ).to.be.rejectedWith(SqliteError)
+          expect(
+            await trx
+              .selectFrom('person')
+              .select('first_name')
+              .where('id', '=', person.id)
+              .executeTakeFirstOrThrow(),
+          ).to.eql({ first_name: 'Foo' })
+        })
+
+        expect(
+          await ctx.db
+            .selectFrom('person')
+            .select('first_name')
+            .where('id', '=', person.id)
+            .executeTakeFirstOrThrow(),
+        ).to.eql({ first_name: 'Foo' })
+      })
+    }
+
     if (dialect === 'postgres') {
       it('should reject a commit when a caught statement error aborted the transaction', async () => {
         let escapedTrx: Transaction<Database> | undefined
@@ -205,7 +400,7 @@ for (const dialect of DIALECTS) {
 
         await expect(
           escapedTrx!.selectFrom('person').selectAll().execute(),
-        ).to.be.rejectedWith('Transaction is already rolled back')
+        ).to.be.rejectedWith(AbortedTransactionError)
         expect(executedQueries.map((query) => query.sql)).to.not.include(
           'rollback',
         )
@@ -237,6 +432,132 @@ for (const dialect of DIALECTS) {
         })
 
         expect(result.first_name).to.equal('Foo')
+      })
+    }
+
+    if (dialect === 'mssql') {
+      it('should restore the default isolation level after a commit', async () => {
+        await ctx.db.connection().execute(async (conn) => {
+          await conn
+            .transaction()
+            .setIsolationLevel('serializable')
+            .execute(async (trx) => {
+              await trx.selectFrom('person').selectAll().execute()
+            })
+
+          expect(await getIsolationLevel(conn)).to.equal(
+            ISOLATION_LEVEL.READ_COMMITTED,
+          )
+        })
+      })
+
+      it('should restore the default isolation level after a rollback', async () => {
+        const error = new Error('rollback')
+
+        await ctx.db.connection().execute(async (conn) => {
+          await expect(
+            conn
+              .transaction()
+              .setIsolationLevel('serializable')
+              .execute(async (trx) => {
+                await trx.selectFrom('person').selectAll().execute()
+
+                throw error
+              }),
+          ).to.be.rejectedWith(error)
+
+          expect(await getIsolationLevel(conn)).to.equal(
+            ISOLATION_LEVEL.READ_COMMITTED,
+          )
+        })
+      })
+
+      it('should restore the isolation level the connection had before the transaction', async () => {
+        const db = createSingleConnectionDb({
+          connectionIsolationLevel: ISOLATION_LEVEL.SERIALIZABLE,
+        })
+
+        try {
+          await db.transaction().execute(async (trx) => {
+            expect(await getIsolationLevel(trx)).to.equal(
+              ISOLATION_LEVEL.READ_COMMITTED,
+            )
+          })
+
+          expect(await getIsolationLevel(db)).to.equal(
+            ISOLATION_LEVEL.SERIALIZABLE,
+          )
+        } finally {
+          await db.destroy()
+        }
+      })
+
+      it('should not begin a transaction when the session isolation level is unknown', async () => {
+        const { execSql } = Connection.prototype
+
+        sandbox.stub(Connection.prototype, 'execSql').callsFake(function (
+          this: Connection,
+          request,
+        ) {
+          if (
+            request.sqlTextOrProcedure?.includes('transaction_isolation_level')
+          ) {
+            request.sqlTextOrProcedure = 'select 0 as level'
+          }
+
+          return execSql.call(this, request)
+        })
+
+        await expect(
+          ctx.db
+            .transaction()
+            .setIsolationLevel('serializable')
+            .execute(async () => {}),
+        ).to.be.rejectedWith('Unknown isolation level: 0')
+
+        expect(tediousBeginTransactionSpy.notCalled).to.be.true
+      })
+
+      it('should close a connection when restoring its isolation level fails', async () => {
+        const { execSqlBatch } = Connection.prototype
+
+        sandbox.stub(Connection.prototype, 'execSqlBatch').callsFake(function (
+          this: Connection,
+          request,
+        ) {
+          if (
+            request.sqlTextOrProcedure ===
+            'set transaction isolation level read committed'
+          ) {
+            request.sqlTextOrProcedure = "raiserror('boom', 16, 1)"
+          }
+
+          return execSqlBatch.call(this, request)
+        })
+
+        const db = createSingleConnectionDb()
+
+        try {
+          const connectionId = await getConnectionId(db)
+
+          await db.connection().execute(async (conn) => {
+            await conn
+              .transaction()
+              .setIsolationLevel('serializable')
+              .execute(async (trx) => {
+                await trx.selectFrom('person').selectAll().execute()
+              })
+
+            await expect(getIsolationLevel(conn)).to.be.rejected
+          })
+
+          expect(await getConnectionId(db)).to.not.equal(connectionId)
+          expect(await getIsolationLevel(db)).to.equal(
+            ISOLATION_LEVEL.READ_COMMITTED,
+          )
+        } finally {
+          await db.destroy()
+        }
       })
     }
 
@@ -440,4 +761,377 @@ for (const dialect of DIALECTS) {
         .executeTakeFirst())
     }
   })
+}
+
+describe('custom dialect: transaction', () => {
+  const sandbox = sinon.createSandbox()
+  let driver: Driver
+  let connection: DatabaseConnection
+  let db: Kysely<Database>
+
+  beforeEach(async () => {
+    driver = new DummyDriver()
+    connection = await driver.acquireConnection()
+    sandbox.stub(driver, 'acquireConnection').resolves(connection)
+    db = new Kysely<Database>({
+      dialect: {
+        createAdapter: () => new PostgresAdapter(),
+        createDriver: () => driver,
+        createIntrospector: (db) => new PostgresIntrospector(db),
+        createQueryCompiler: () => new PostgresQueryCompiler(),
+      },
+    })
+  })
+
+  afterEach(async () => {
+    sandbox.restore()
+    await db.destroy()
+  })
+
+  it('should keep a callback transaction connection reserved until its callback exits after an automatic rollback', async () => {
+    const rollbackError = new AbortedTransactionError()
+    sandbox.stub(connection, 'executeQuery').rejects(rollbackError)
+    const releaseSpy = sandbox.spy(driver, 'releaseConnection')
+    const commitSpy = sandbox.spy(driver, 'commitTransaction')
+    const rollbackSpy = sandbox.spy(driver, 'rollbackTransaction')
+    const caught = new Deferred<void>()
+    const finishCallback = new Deferred<void>()
+    const transaction = expect(
+      db.transaction().execute(async (trx) => {
+        await expect(
+          trx.selectFrom('person').selectAll().execute(),
+        ).to.be.rejectedWith(rollbackError)
+        caught.resolve()
+        await finishCallback.promise
+      }),
+    ).to.be.rejectedWith(AbortedTransactionError)
+
+    await caught.promise
+    expect(releaseSpy.notCalled).to.be.true
+    finishCallback.resolve()
+    await transaction
+
+    expect(commitSpy.notCalled).to.be.true
+    expect(rollbackSpy.notCalled).to.be.true
+    expect(releaseSpy.calledOnce).to.be.true
+  })
+
+  it('should not commit or roll back a callback transaction when a query reports it is already committed', async () => {
+    const committedError = new CommittedTransactionError()
+    sandbox.stub(connection, 'executeQuery').rejects(committedError)
+    const commitSpy = sandbox.spy(driver, 'commitTransaction')
+    const rollbackSpy = sandbox.spy(driver, 'rollbackTransaction')
+    const releaseSpy = sandbox.spy(driver, 'releaseConnection')
+
+    await expect(
+      db.transaction().execute(async (trx) => {
+        await trx.selectFrom('person').selectAll().execute()
+      }),
+    ).to.be.rejectedWith(committedError)
+
+    expect(commitSpy.notCalled).to.be.true
+    expect(rollbackSpy.notCalled).to.be.true
+    expect(releaseSpy.calledOnce).to.be.true
+  })
+
+  it('should fail a callback transaction that returns after a query reported it is already committed', async () => {
+    sandbox
+      .stub(connection, 'executeQuery')
+      .rejects(new CommittedTransactionError())
+    const commitSpy = sandbox.spy(driver, 'commitTransaction')
+    const rollbackSpy = sandbox.spy(driver, 'rollbackTransaction')
+
+    await expect(
+      db.transaction().execute(async (trx) => {
+        await expect(
+          trx.selectFrom('person').selectAll().execute(),
+        ).to.be.rejectedWith(CommittedTransactionError)
+      }),
+    ).to.be.rejectedWith(CommittedTransactionError)
+
+    expect(commitSpy.notCalled).to.be.true
+    expect(rollbackSpy.notCalled).to.be.true
+  })
+
+  it('should not commit or roll back a callback transaction when committing reports it is already committed', async () => {
+    const committedError = new CommittedTransactionError()
+    sandbox.stub(driver, 'commitTransaction').rejects(committedError)
+    const rollbackSpy = sandbox.spy(driver, 'rollbackTransaction')
+
+    await expect(db.transaction().execute(async () => {})).to.be.rejectedWith(
+      committedError,
+    )
+
+    expect(rollbackSpy.notCalled).to.be.true
+  })
+
+  it('should not roll back a callback transaction when committing rethrows a marked error', async () => {
+    const committedError = new Error('there is no transaction in progress')
+    markAsCommittedTransactionErrorOrThrow(committedError)
+    sandbox.stub(driver, 'commitTransaction').rejects(committedError)
+    const rollbackSpy = sandbox.spy(driver, 'rollbackTransaction')
+
+    await expect(db.transaction().execute(async () => {})).to.be.rejectedWith(
+      committedError,
+    )
+
+    expect(rollbackSpy.notCalled).to.be.true
+  })
+
+  it('should reject a callback transaction when a swallowed stream error reports an automatic rollback', async () => {
+    const rollbackError = new SqliteError(
+      'database or disk is full',
+      'SQLITE_FULL',
+    )
+    markAsAbortedTransactionErrorOrThrow(rollbackError)
+    sandbox.stub(connection, 'streamQuery').callsFake(async function* () {
+      throw rollbackError
+    })
+    const commitSpy = sandbox.spy(driver, 'commitTransaction')
+    const rollbackSpy = sandbox.spy(driver, 'rollbackTransaction')
+
+    await expect(
+      db.transaction().execute(async (trx) => {
+        try {
+          for await (const _ of trx.selectFrom('person').selectAll().stream()) {
+          }
+        } catch {}
+      }),
+    ).to.be.rejectedWith(AbortedTransactionError)
+    expect(commitSpy.notCalled).to.be.true
+    expect(rollbackSpy.notCalled).to.be.true
+  })
+
+  it('should wait for an inflight query to finish before committing a callback transaction', async () => {
+    const queryFinished = new Deferred<void>()
+    sandbox.stub(connection, 'executeQuery').callsFake(async () => {
+      await queryFinished.promise
+      return { rows: [] }
+    })
+    const commitSpy = sandbox.spy(driver, 'commitTransaction')
+    const releaseSpy = sandbox.spy(driver, 'releaseConnection')
+
+    const transaction = db.transaction().execute(async (trx) => {
+      void trx.selectFrom('person').selectAll().execute()
+    })
+    await setImmediate()
+    expect(commitSpy.notCalled, 'commit waits for query').to.be.true
+    expect(releaseSpy.notCalled, 'connection is held').to.be.true
+
+    queryFinished.resolve()
+    await transaction
+    expect(commitSpy.calledOnce).to.be.true
+    expect(releaseSpy.calledOnce).to.be.true
+  })
+
+  it('should wait for an inflight query to finish before rolling back a callback transaction', async () => {
+    const queryError = new Error('query failed')
+    const queryFinished = new Deferred<void>()
+    const executeQueryStub = sandbox.stub(connection, 'executeQuery')
+    executeQueryStub.onFirstCall().rejects(queryError)
+    executeQueryStub.onSecondCall().callsFake(async () => {
+      await queryFinished.promise
+      return { rows: [] }
+    })
+    const rollbackSpy = sandbox.spy(driver, 'rollbackTransaction')
+    const releaseSpy = sandbox.spy(driver, 'releaseConnection')
+
+    const transaction = db
+      .transaction()
+      .execute(async (trx) => {
+        await Promise.all([
+          trx.selectFrom('person').selectAll().execute(),
+          trx.selectFrom('pet').selectAll().execute(),
+        ])
+      })
+      .catch((error: unknown) => error)
+    await setImmediate()
+    expect(executeQueryStub.calledTwice, 'second query is running').to.be.true
+    expect(rollbackSpy.notCalled, 'rollback waits for query').to.be.true
+    expect(releaseSpy.notCalled, 'connection is held').to.be.true
+
+    queryFinished.resolve()
+    expect(await transaction).to.equal(queryError)
+    expect(rollbackSpy.calledOnce).to.be.true
+    expect(rollbackSpy.calledAfter(executeQueryStub)).to.be.true
+    expect(releaseSpy.calledOnce).to.be.true
+  })
+
+  it('should not roll back a callback transaction when an inflight query reports an automatic rollback', async () => {
+    const queryError = new Error('query failed')
+    const rollbackError = new AbortedTransactionError()
+    const queryFinished = new Deferred<void>()
+    const executeQueryStub = sandbox.stub(connection, 'executeQuery')
+    executeQueryStub.onFirstCall().rejects(queryError)
+    executeQueryStub.onSecondCall().callsFake(async () => {
+      await queryFinished.promise
+      throw rollbackError
+    })
+    const rollbackSpy = sandbox.spy(driver, 'rollbackTransaction')
+    const releaseSpy = sandbox.spy(driver, 'releaseConnection')
+
+    const transaction = db
+      .transaction()
+      .execute(async (trx) => {
+        await Promise.all([
+          trx.selectFrom('person').selectAll().execute(),
+          trx.selectFrom('pet').selectAll().execute(),
+        ])
+      })
+      .catch((error: unknown) => error)
+    await setImmediate()
+
+    queryFinished.resolve()
+    expect(await transaction).to.equal(queryError)
+    expect(rollbackSpy.notCalled).to.be.true
+    expect(releaseSpy.calledOnce).to.be.true
+  })
+
+  it('should not commit a callback transaction when an inflight query reports an automatic rollback', async () => {
+    const queryFinished = new Deferred<void>()
+    sandbox.stub(connection, 'executeQuery').callsFake(async () => {
+      await queryFinished.promise
+      throw new AbortedTransactionError()
+    })
+    const commitSpy = sandbox.spy(driver, 'commitTransaction')
+    const rollbackSpy = sandbox.spy(driver, 'rollbackTransaction')
+    const releaseSpy = sandbox.spy(driver, 'releaseConnection')
+    let query: Promise<unknown> | undefined
+
+    const transaction = db.transaction().execute(async (trx) => {
+      query = trx.selectFrom('person').selectAll().execute()
+    })
+    await setImmediate()
+
+    queryFinished.resolve()
+    await expect(transaction).to.be.rejectedWith(AbortedTransactionError)
+    await expect(query).to.be.rejectedWith(AbortedTransactionError)
+    expect(commitSpy.notCalled).to.be.true
+    expect(rollbackSpy.notCalled).to.be.true
+    expect(releaseSpy.calledOnce).to.be.true
+  })
+
+  it('should run queries queued before a callback transaction returns', async () => {
+    const queryFinished = new Deferred<void>()
+    const executeQueryStub = sandbox
+      .stub(connection, 'executeQuery')
+      .callsFake(async () => {
+        await queryFinished.promise
+        return { rows: [] }
+      })
+    const commitSpy = sandbox.spy(driver, 'commitTransaction')
+
+    const transaction = db.transaction().execute(async (trx) => {
+      void trx.selectFrom('person').selectAll().execute()
+      void trx.selectFrom('pet').selectAll().execute()
+    })
+    await setImmediate()
+
+    queryFinished.resolve()
+    await transaction
+    expect(executeQueryStub.calledTwice).to.be.true
+    expect(commitSpy.calledOnce).to.be.true
+    expect(commitSpy.calledAfter(executeQueryStub)).to.be.true
+  })
+
+  it('should reject queries started after a callback transaction returns', async () => {
+    const queryFinished = new Deferred<void>()
+    const executeQueryStub = sandbox
+      .stub(connection, 'executeQuery')
+      .callsFake(async () => {
+        await queryFinished.promise
+        return { rows: [] }
+      })
+    const commitSpy = sandbox.spy(driver, 'commitTransaction')
+    let escapedTrx: Transaction<Database> | undefined
+
+    const transaction = db.transaction().execute(async (trx) => {
+      escapedTrx = trx
+      void trx.selectFrom('person').selectAll().execute()
+    })
+    await setImmediate()
+
+    await expect(
+      escapedTrx!.selectFrom('pet').selectAll().execute(),
+    ).to.be.rejectedWith('Transaction is already committing')
+
+    queryFinished.resolve()
+    await transaction
+    expect(executeQueryStub.calledOnce).to.be.true
+    expect(commitSpy.calledOnce).to.be.true
+  })
+
+  it('should not run queued queries before rolling back a callback transaction', async () => {
+    const queryError = new Error('query failed')
+    const queryFinished = new Deferred<void>()
+    const executeQueryStub = sandbox.stub(connection, 'executeQuery')
+    executeQueryStub.onFirstCall().rejects(queryError)
+    executeQueryStub.onSecondCall().callsFake(async () => {
+      await queryFinished.promise
+      return { rows: [] }
+    })
+    const rollbackSpy = sandbox.spy(driver, 'rollbackTransaction')
+    let queuedQuery: Promise<unknown> | undefined
+
+    const transaction = db
+      .transaction()
+      .execute(async (trx) => {
+        const queries = [
+          trx.selectFrom('person').selectAll().execute(),
+          trx.selectFrom('pet').selectAll().execute(),
+          trx.selectFrom('toy').selectAll().execute(),
+        ]
+        queuedQuery = queries[2].catch((error: unknown) => error)
+        await Promise.all(queries)
+      })
+      .catch((error: unknown) => error)
+    await setImmediate()
+
+    queryFinished.resolve()
+    expect(await transaction).to.equal(queryError)
+    expect(await queuedQuery)
+      .to.be.instanceOf(Error)
+      .with.property('message', 'Transaction is already rolled back')
+    expect(executeQueryStub.calledTwice).to.be.true
+    expect(rollbackSpy.calledOnce).to.be.true
+  })
+})
+
+function createSingleConnectionDb(
+  options?: ConnectionConfiguration['options'],
+): Kysely<Database> {
+  return new Kysely<Database>({
+    dialect: new MssqlDialect({
+      tarn: { ...Tarn, options: { max: 1, min: 0 } },
+      tedious: {
+        ...Tedious,
+        connectionFactory: () =>
+          new Connection({
+            ...DIALECT_CONFIGS.mssql,
+            options: { ...DIALECT_CONFIGS.mssql.options, ...options },
+          }),
+      },
+      validateConnections: false,
+    }),
+  })
+}
+
+async function getIsolationLevel(db: Kysely<Database>): Promise<number> {
+  const { rows } = await sql<{
+    level: number
+  }>`select transaction_isolation_level as level from sys.dm_exec_sessions where session_id = @@spid`.execute(
+    db,
+  )
+
+  return rows[0].level
+}
+
+async function getConnectionId(db: Kysely<Database>): Promise<string> {
+  const { rows } = await sql<{
+    id: string
+  }>`select connection_id as id from sys.dm_exec_connections where session_id = @@spid`.execute(
+    db,
+  )
+
+  return rows[0].id
 }

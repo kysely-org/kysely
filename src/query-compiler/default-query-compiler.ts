@@ -119,7 +119,8 @@ import type { QueryId } from '../util/query-id.js'
 import type { RenameConstraintNode } from '../operation-node/rename-constraint-node.js'
 
 const LIT_WRAP_REGEX = /'/g
-const JSON_PATH_MEMBER_WRAP_REGEX = /['"]/g
+const JSON_PATH_MEMBER_WRAP_REGEX = /[\\'"]/g
+const EXPLAIN_OPTIONS_FORBIDDEN_REGEX = /[#;)]|--|\/\*/
 
 export class DefaultQueryCompiler
   extends OperationNodeVisitor
@@ -437,6 +438,12 @@ export class DefaultQueryCompiler
     }
 
     if (node.joins) {
+      if (!node.using) {
+        throw new Error(
+          "Joins in a delete query are only supported after a `using` clause. In MySQL, also name the target table in `using`, e.g. `deleteFrom('pet').using('pet').leftJoin('person', ...)`.",
+        )
+      }
+
       this.append(' ')
       this.compileList(node.joins, ' ')
     }
@@ -1451,7 +1458,15 @@ export class DefaultQueryCompiler
       this.append(this.getLeftExplainOptionsWrapper())
 
       if (node.options) {
+        const optionsStart = this.getSql().length
+
         this.visitNode(node.options)
+
+        const options = this.getSql().slice(optionsStart)
+
+        if (EXPLAIN_OPTIONS_FORBIDDEN_REGEX.test(options)) {
+          throw new Error(`invalid explain options ${options}`)
+        }
 
         if (node.format) {
           this.append(this.getExplainOptionsDelimiter())
@@ -1825,7 +1840,7 @@ export class DefaultQueryCompiler
 
   protected sanitizeJSONPathMemberValue(value: string): string {
     return value.replace(JSON_PATH_MEMBER_WRAP_REGEX, (char) =>
-      char === "'" ? "''" : '\\"',
+      char === '\\' ? '\\\\' : char === "'" ? "''" : '\\"',
     )
   }
 

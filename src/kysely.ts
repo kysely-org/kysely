@@ -10,9 +10,11 @@ import type { DatabaseIntrospector } from './dialect/database-introspector.js'
 import { freeze, isObject, isUndefined } from './util/object-utils.js'
 import { RuntimeDriver } from './driver/runtime-driver.js'
 import {
+  AbortedTransactionError,
+  CommittedTransactionError,
   isAbortedTransactionError,
-  type AbortedTransactionError,
-} from './driver/aborted-transaction-error.js'
+  isCommittedTransactionError,
+} from './driver/errors.js'
 import { SingleConnectionProvider } from './driver/single-connection-provider.js'
 import {
   type Driver,
@@ -249,6 +251,13 @@ export class Kysely<DB>
    * 3. the exception is thrown again.
    * Otherwise the transaction is committed.
    *
+   * Before committing, waits for the transaction's inflight and queued queries
+   * to finish. Before rolling back, waits only for the query that's already
+   * running, and rejects the queued ones. Once the transaction starts
+   * committing or rolling back, new queries are rejected. An open stream counts
+   * as an inflight query, so a stream that is neither exhausted nor closed when
+   * the callback returns keeps the transaction from finishing.
+   *
    * The callback function passed to the {@link TransactionBuilder.execute | execute}
    * method gets the transaction object as its only argument. The transaction is
    * of type {@link Transaction} which inherits {@link Kysely}. Any query
@@ -363,7 +372,9 @@ export class Kysely<DB>
    *
    *   // ...
    * } catch (error) {
-   *   await trx.rollback().execute()
+   *   if (!trx.isCommitted && !trx.isRolledBack) {
+   *     await trx.rollback().execute()
+   *   }
    * }
    * ```
    *
@@ -419,7 +430,9 @@ export class Kysely<DB>
    *
    *   await trx.commit().execute()
    * } catch (error) {
-   *   await trx.rollback().execute()
+   *   if (!trx.isCommitted && !trx.isRolledBack) {
+   *     await trx.rollback().execute()
+   *   }
    * }
    * ```
    */
@@ -429,6 +442,14 @@ export class Kysely<DB>
 
   /**
    * Provides a kysely instance bound to a single database connection.
+   *
+   * Before releasing the connection, waits for the callback's ongoing queries
+   * to finish. Streams must be exhausted or closed, and controlled transactions
+   * committed or rolled back, before the callback returns. When consuming a
+   * stream with `for await`, exit the loop before returning.
+   *
+   * Queries started through the provided kysely instance after the callback
+   * settles are rejected.
    *
    * ### Examples
    *
@@ -636,6 +657,20 @@ export class Transaction<DB> extends Kysely<DB> {
     })
   }
 
+  // Base return overloads allow assignment to parent classes with fewer tables.
+  // Keep the transaction overload first for calls and last for ReturnType.
+  override withTables<
+    T extends Record<string, Record<string, any>>,
+  >(): Transaction<DrainOuterGeneric<DB & T>>
+
+  override withTables<T extends Record<string, Record<string, any>>>(): Kysely<
+    DrainOuterGeneric<DB & T>
+  >
+
+  override withTables<
+    T extends Record<string, Record<string, any>>,
+  >(): Transaction<DrainOuterGeneric<DB & T>>
+
   override withTables<
     T extends Record<string, Record<string, any>>,
   >(): Transaction<DrainOuterGeneric<DB & T>> {
@@ -719,21 +754,58 @@ export class ConnectionBuilder<DB> {
 
   async execute<T>(callback: (db: Kysely<DB>) => Promise<T>): Promise<T> {
     return this.#props.executor.provideConnection(async (connection) => {
-      const executor = this.#props.executor.withConnectionProvider(
-        new SingleConnectionProvider(connection),
-      )
+      const connectionState: ConnectionState = { status: 'active' }
+      const connectionProvider = new SingleConnectionProvider(connection)
+
+      const executor = this.#props.executor.withConnectionProvider({
+        provideConnection: (consumer) => {
+          assertNotReleased(connectionState)
+
+          return connectionProvider.provideConnection(async (connection) => {
+            assertNotReleased(connectionState)
+
+            return await consumer(connection)
+          })
+        },
+      })
 
       const db = new Kysely<DB>({
         ...this.#props,
         executor,
       })
 
-      return await callback(db)
+      try {
+        const result = await callback(db)
+
+        await executor.provideConnection(async () => {
+          connectionState.status = 'released'
+        })
+
+        return result
+      } catch (error) {
+        connectionState.status = 'releasing'
+
+        await connectionProvider.provideConnection(async () => {
+          connectionState.status = 'released'
+        })
+
+        throw error
+      }
     })
   }
 }
 
 interface ConnectionBuilderProps extends KyselyProps {}
+
+interface ConnectionState {
+  status: 'active' | 'releasing' | 'released'
+}
+
+function assertNotReleased(connectionState: ConnectionState): void {
+  if (connectionState.status !== 'active') {
+    throw new Error('Connection is already released')
+  }
+}
 
 export class TransactionBuilder<DB> {
   readonly #props: TransactionBuilderProps
@@ -767,10 +839,10 @@ export class TransactionBuilder<DB> {
         status: 'active',
       }
 
+      const connectionProvider = new SingleConnectionProvider(connection)
+
       const executor = new NotCommittedOrRolledBackAssertingExecutor(
-        this.#props.executor.withConnectionProvider(
-          new SingleConnectionProvider(connection),
-        ),
+        this.#props.executor.withConnectionProvider(connectionProvider),
         transactionState,
       )
 
@@ -786,16 +858,42 @@ export class TransactionBuilder<DB> {
 
         const result = await callback(transaction)
 
-        await this.#props.driver.commitTransaction(connection)
-        transactionState.status = 'committed'
+        if (transactionState.status === 'aborted') {
+          throw new AbortedTransactionError()
+        }
+
+        if (transactionState.status === 'committed') {
+          throw new CommittedTransactionError()
+        }
+
+        transactionState.status = 'committing'
+
+        await connectionProvider.provideConnection(async (connection) => {
+          if (transactionState.status !== 'committing') {
+            assertNotCommittedOrRolledBack(transactionState)
+          }
+
+          await this.#props.driver.commitTransaction(connection)
+          transactionState.status = 'committed'
+        })
 
         return result
       } catch (error) {
-        if (isAbortedTransactionError(error)) {
-          transactionState.status = 'aborted'
-        } else if (transactionBegun) {
-          await this.#props.driver.rollbackTransaction(connection)
-          transactionState.status = 'rolled back'
+        endTransactionOnError(transactionState, error)
+
+        if (
+          transactionBegun &&
+          (transactionState.status === 'active' ||
+            transactionState.status === 'committing')
+        ) {
+          transactionState.status = 'rolling back'
+
+          await connectionProvider.provideConnection(async (connection) => {
+            if (transactionState.status === 'rolling back') {
+              await this.#props.driver.rollbackTransaction(connection)
+              transactionState.status = 'rolled back'
+            }
+          })
         }
 
         throw error
@@ -850,7 +948,10 @@ export class ControlledTransactionBuilder<DB> {
     return new ControlledTransaction({
       ...props,
       connection,
-      transactionState: { status: 'active' },
+      transactionState: {
+        status: 'active',
+        release: connection.release,
+      },
       executor: this.#props.executor.withConnectionProvider(
         new SingleConnectionProvider(connection.connection),
       ),
@@ -866,6 +967,7 @@ export class ControlledTransaction<
     readonly transactionState: ControlledTransactionState
   }
   readonly #compileQuery: QueryCompiler['compileQuery']
+  readonly #connectionProvider: ConnectionProvider
 
   constructor(props: ControlledTransactionProps) {
     const controlledState: ControlledTransactionState =
@@ -885,6 +987,9 @@ export class ControlledTransaction<
     super(transactionProps)
 
     this.#props = freeze(controlledProps)
+    this.#connectionProvider = NotCommittedOrRolledBackAssertingExecutor[
+      PRIVATE_EXECUTOR_GETTER
+    ](controlledProps.executor)
 
     const queryId = createQueryId()
     this.#compileQuery = (node) =>
@@ -906,11 +1011,22 @@ export class ControlledTransaction<
    * Commits the transaction.
    *
    * If the database rolls back instead of committing, marks the transaction
-   * as rolled back, releases the connection and throws {@link AbortedTransactionError}.
+   * as aborted, releases the connection and throws the database error, or
+   * {@link AbortedTransactionError} if the database did not report an error.
    *
-   * Waits for ongoing queries to finish. Streams must be exhausted or closed
-   * before awaiting this command. When consuming a stream with `for await`,
-   * exit the loop before committing.
+   * If the driver reports that the transaction is already committed (e.g. by
+   * another library sharing the connection), marks the transaction as
+   * committed, releases the connection and throws the error, so
+   * {@link isCommitted} is `true` even though this command failed.
+   *
+   * If committing fails in any other way, the transaction is in an unknown
+   * state: it might still be open, or the database might have ended it. Every
+   * action except {@link rollback} is rejected, so it can only be rolled back.
+   *
+   * Waits for inflight and queued queries to finish. Queries started after
+   * this command are rejected. Streams must be exhausted or closed before
+   * awaiting this command. When consuming a stream with `for await`, exit the
+   * loop before committing.
    *
    * See {@link rollback}.
    *
@@ -927,7 +1043,9 @@ export class ControlledTransaction<
    *
    *   await trx.commit().execute()
    * } catch (error) {
-   *   await trx.rollback().execute()
+   *   if (!trx.isCommitted && !trx.isRolledBack) {
+   *     await trx.rollback().execute()
+   *   }
    * }
    *
    * async function doSomething(kysely: Kysely<Database>) {}
@@ -935,18 +1053,30 @@ export class ControlledTransaction<
    */
   commit(): Command<void> {
     return new Command(async (): Promise<void> => {
-      await this.#props.executor.provideConnection(async (connection) => {
+      const { transactionState } = this.#props
+
+      assertNotCommittedOrRolledBack(transactionState)
+
+      transactionState.status = 'committing'
+
+      await this.#connectionProvider.provideConnection(async (connection) => {
+        if (transactionState.status !== 'committing') {
+          assertNotCommittedOrRolledBack(transactionState)
+        }
+
         try {
           await this.#props.driver.commitTransaction(connection)
+          transactionState.status = 'committed'
         } catch (error) {
-          if (isAbortedTransactionError(error)) {
-            this.#props.transactionState.status = 'aborted'
-            this.#props.connection.release()
+          endTransactionOnError(transactionState, error)
+
+          if (transactionState.status === 'committing') {
+            transactionState.status = 'unknown'
           }
 
           throw error
         }
-        this.#props.transactionState.status = 'committed'
+
         this.#props.connection.release()
       })
     })
@@ -955,15 +1085,21 @@ export class ControlledTransaction<
   /**
    * Rolls back the transaction.
    *
-   * If a commit already reported that the database rolled back the transaction,
-   * succeeds without sending another rollback command.
+   * Throws {@link AbortedTransactionError} if a query or commit already reported
+   * that the database rolled back the transaction. The connection is already
+   * released in that case, and {@link isRolledBack} is `true`.
+   *
+   * Throws {@link CommittedTransactionError} if the transaction is already
+   * committed, including when a query or commit reported it. The connection is
+   * already released in that case, and {@link isCommitted} is `true`.
    *
    * The connection is released even if the rollback fails, so the transaction
    * cannot be used afterwards in either case.
    *
-   * Waits for ongoing queries to finish. Streams must be exhausted or closed
-   * before awaiting this command. When consuming a stream with `for await`,
-   * exit the loop before rolling back.
+   * Waits for the query that's already running to finish. Queries waiting for
+   * the connection, and queries started after this command, are rejected.
+   * Streams must be exhausted or closed before awaiting this command. When
+   * consuming a stream with `for await`, exit the loop before rolling back.
    *
    * See {@link commit} and {@link rollbackToSavepoint}.
    *
@@ -980,7 +1116,9 @@ export class ControlledTransaction<
    *
    *   await trx.commit().execute()
    * } catch (error) {
-   *   await trx.rollback().execute()
+   *   if (!trx.isCommitted && !trx.isRolledBack) {
+   *     await trx.rollback().execute()
+   *   }
    * }
    *
    * async function doSomething(kysely: Kysely<Database>) {}
@@ -988,16 +1126,24 @@ export class ControlledTransaction<
    */
   rollback(): Command<void> {
     return new Command(async (): Promise<void> => {
-      if (this.#props.transactionState.status === 'aborted') {
-        return
+      const { transactionState } = this.#props
+
+      if (transactionState.status !== 'unknown') {
+        assertNotCommittedOrRolledBack(transactionState)
       }
 
-      await this.#props.executor.provideConnection(async (connection) => {
+      transactionState.status = 'rolling back'
+
+      await this.#connectionProvider.provideConnection(async (connection) => {
+        if (transactionState.status !== 'rolling back') {
+          assertNotCommittedOrRolledBack(transactionState)
+        }
+
         // A failed rollback can't be meaningfully retried (e.g. dead connection).
         try {
           await this.#props.driver.rollbackTransaction(connection)
         } finally {
-          this.#props.transactionState.status = 'rolled back'
+          transactionState.status = 'rolled back'
           this.#props.connection.release()
         }
       })
@@ -1042,6 +1188,8 @@ export class ControlledTransaction<
   ): Command<ControlledTransaction<DB, [...S, SN]>> {
     return new Command(
       async (): Promise<ControlledTransaction<DB, [...S, SN]>> => {
+        assertNotCommittedOrRolledBack(this.#props.transactionState)
+
         await this.#props.executor.provideConnection(async (connection) => {
           await this.#props.driver.savepoint?.(
             connection,
@@ -1098,6 +1246,8 @@ export class ControlledTransaction<
       async (): Promise<
         ControlledTransaction<DB, RollbackToSavepoint<S, SN>>
       > => {
+        assertNotCommittedOrRolledBack(this.#props.transactionState)
+
         await this.#props.executor.provideConnection(async (connection) => {
           await this.#props.driver.rollbackToSavepoint?.(
             connection,
@@ -1157,6 +1307,8 @@ export class ControlledTransaction<
     : never {
     return new Command(
       async (): Promise<ControlledTransaction<DB, ReleaseSavepoint<S, SN>>> => {
+        assertNotCommittedOrRolledBack(this.#props.transactionState)
+
         await this.#props.executor.provideConnection(async (connection) => {
           await this.#props.driver.releaseSavepoint?.(
             connection,
@@ -1193,6 +1345,20 @@ export class ControlledTransaction<
     })
   }
 
+  // Base return overloads allow assignment to Kysely with fewer tables.
+  // Keep the controlled transaction overload first for calls and last for ReturnType.
+  override withTables<
+    T extends Record<string, Record<string, any>>,
+  >(): ControlledTransaction<DrainOuterGeneric<DB & T>, S>
+
+  override withTables<T extends Record<string, Record<string, any>>>(): Kysely<
+    DrainOuterGeneric<DB & T>
+  >
+
+  override withTables<
+    T extends Record<string, Record<string, any>>,
+  >(): ControlledTransaction<DrainOuterGeneric<DB & T>, S>
+
   override withTables<
     T extends Record<string, Record<string, any>>,
   >(): ControlledTransaction<DrainOuterGeneric<DB & T>, S> {
@@ -1201,7 +1367,15 @@ export class ControlledTransaction<
 }
 
 interface ControlledTransactionState {
-  status: 'active' | 'committed' | 'rolled back' | 'aborted'
+  status:
+    | 'active'
+    | 'committing'
+    | 'committed'
+    | 'rolling back'
+    | 'rolled back'
+    | 'aborted'
+    | 'unknown'
+  readonly release?: () => void
 }
 
 interface ControlledTransactionProps extends KyselyProps {
@@ -1224,24 +1398,14 @@ export class Command<T> {
   }
 }
 
-function assertNotCommittedOrRolledBack(
-  transactionState: ControlledTransactionState,
-): void {
-  if (transactionState.status === 'committed') {
-    throw new Error('Transaction is already committed')
-  }
-
-  if (transactionState.status !== 'active') {
-    throw new Error('Transaction is already rolled back')
-  }
-}
-
 /**
  * An executor wrapper that asserts that the transaction state is not committed
  * or rolled back when a query is executed.
  *
  * @internal
  */
+const PRIVATE_EXECUTOR_GETTER = Symbol('privateExecutorGetter')
+
 class NotCommittedOrRolledBackAssertingExecutor implements QueryExecutor {
   readonly #executor: QueryExecutor
   readonly #transactionState: ControlledTransactionState
@@ -1251,10 +1415,16 @@ class NotCommittedOrRolledBackAssertingExecutor implements QueryExecutor {
     transactionState: ControlledTransactionState,
   ) {
     this.#executor =
-      executor instanceof NotCommittedOrRolledBackAssertingExecutor
-        ? executor.#executor
-        : executor
+      NotCommittedOrRolledBackAssertingExecutor[PRIVATE_EXECUTOR_GETTER](
+        executor,
+      )
     this.#transactionState = transactionState
+  }
+
+  static [PRIVATE_EXECUTOR_GETTER](executor: QueryExecutor): QueryExecutor {
+    return executor instanceof NotCommittedOrRolledBackAssertingExecutor
+      ? executor.#executor
+      : executor
   }
 
   get adapter() {
@@ -1279,29 +1449,68 @@ class NotCommittedOrRolledBackAssertingExecutor implements QueryExecutor {
   provideConnection<T>(
     consumer: (connection: DatabaseConnection) => Promise<T>,
   ): Promise<T> {
-    assertNotCommittedOrRolledBack(this.#transactionState)
+    try {
+      if (this.#transactionState.status !== 'unknown') {
+        assertNotCommittedOrRolledBack(this.#transactionState)
+      }
+    } catch (error) {
+      const { status } = this.#transactionState
+
+      if (status === 'committing' || status === 'rolling back') {
+        return Promise.reject(error)
+      }
+
+      throw error
+    }
 
     return this.#executor.provideConnection(async (connection) => {
-      assertNotCommittedOrRolledBack(this.#transactionState)
-      return await consumer(connection)
+      const { status } = this.#transactionState
+
+      if (status !== 'committing' && status !== 'unknown') {
+        assertNotCommittedOrRolledBack(this.#transactionState)
+      }
+
+      try {
+        return await consumer(connection)
+      } catch (error) {
+        endTransactionOnError(this.#transactionState, error)
+
+        throw error
+      }
     })
   }
 
-  executeQuery<R>(compiledQuery: CompiledQuery<R>): Promise<QueryResult<R>> {
+  async executeQuery<R>(
+    compiledQuery: CompiledQuery<R>,
+  ): Promise<QueryResult<R>> {
     assertNotCommittedOrRolledBack(this.#transactionState)
-    return this.#executor
-      .withConnectionProvider(this)
-      .executeQuery(compiledQuery)
+
+    try {
+      return await this.#executor
+        .withConnectionProvider(this)
+        .executeQuery(compiledQuery)
+    } catch (error) {
+      endTransactionOnError(this.#transactionState, error)
+
+      throw error
+    }
   }
 
-  stream<R>(
+  async *stream<R>(
     compiledQuery: CompiledQuery<R>,
     chunkSize: number,
   ): AsyncIterableIterator<QueryResult<R>> {
     assertNotCommittedOrRolledBack(this.#transactionState)
-    return this.#executor
-      .withConnectionProvider(this)
-      .stream(compiledQuery, chunkSize)
+
+    try {
+      yield* this.#executor
+        .withConnectionProvider(this)
+        .stream(compiledQuery, chunkSize)
+    } catch (error) {
+      endTransactionOnError(this.#transactionState, error)
+
+      throw error
+    }
   }
 
   withConnectionProvider(
@@ -1340,4 +1549,51 @@ class NotCommittedOrRolledBackAssertingExecutor implements QueryExecutor {
       this.#transactionState,
     )
   }
+}
+
+function assertNotCommittedOrRolledBack(
+  transactionState: ControlledTransactionState,
+): void {
+  if (transactionState.status === 'aborted') {
+    throw new AbortedTransactionError()
+  }
+
+  if (transactionState.status === 'committed') {
+    throw new CommittedTransactionError()
+  }
+
+  if (transactionState.status === 'committing') {
+    throw new Error('Transaction is already committing')
+  }
+
+  if (transactionState.status === 'unknown') {
+    throw new Error('Transaction is in an unknown state')
+  }
+
+  if (transactionState.status !== 'active') {
+    throw new Error('Transaction is already rolled back')
+  }
+}
+
+function endTransactionOnError(
+  transactionState: ControlledTransactionState,
+  error: unknown,
+): void {
+  if (
+    transactionState.status !== 'active' &&
+    transactionState.status !== 'committing' &&
+    transactionState.status !== 'rolling back'
+  ) {
+    return
+  }
+
+  if (isAbortedTransactionError(error)) {
+    transactionState.status = 'aborted'
+  } else if (isCommittedTransactionError(error)) {
+    transactionState.status = 'committed'
+  } else {
+    return
+  }
+
+  transactionState.release?.()
 }

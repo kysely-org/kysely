@@ -41,6 +41,21 @@ export type From<DB, TE> = DrainOuterGeneric<{
       : never
 }>
 
+/**
+ * Shadows table `A` in `DB` with row type `R`, or adds it when `DB` has no
+ * table named `A`. Falls back to an intersection when `A` or the keys of `DB`
+ * are `string`.
+ */
+export type ShadowTableWith<DB, A extends keyof any, R> = string extends
+  | A
+  | keyof DB
+  ? DB & { [C in A]: R }
+  : ShadowMapped<DB, A, R>
+
+type ShadowMapped<DB, A extends keyof any, R> = {
+  [C in keyof DB | A]: C extends A ? R : C extends keyof DB ? DB[C] : never
+}
+
 export type FromTables<DB, TB extends keyof DB, TE> = DrainOuterGeneric<
   TB | ExtractAliasFromTableExpression<DB, TE>
 >

@@ -71,6 +71,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install
 
+      - name: Install benchmark dependencies
+        run: pnpm --dir test/ts-benchmarks install
+
       - name: Run benchmarks
         id: bench
         run: |

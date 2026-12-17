@@ -74,6 +74,50 @@ for (const dialect of DIALECTS) {
       await assertDidNotDropTable(ctx, 'person')
     })
 
+    it('should not allow SQL injection in explain formats', async () => {
+      await expect(
+        ctx.db
+          .selectFrom('person')
+          .selectAll()
+          .explain('json) select 1; drop table person; --' as never),
+      ).to.be.rejectedWith(
+        'invalid ExplainFormat json) select 1; drop table person; --',
+      )
+
+      await assertDidNotDropTable(ctx, 'person')
+    })
+
+    it('should not allow SQL injection in explain options', async () => {
+      await expect(
+        ctx.db
+          .selectFrom('person')
+          .selectAll()
+          .explain('json', sql.raw('analyze; drop table person --')),
+      ).to.be.rejectedWith(
+        'invalid explain options analyze; drop table person --',
+      )
+
+      await assertDidNotDropTable(ctx, 'person')
+    })
+
+    it('should not allow block comments in explain options', async () => {
+      await expect(
+        ctx.db
+          .selectFrom('person')
+          .selectAll()
+          .explain('json', sql.raw('analyze /*')),
+      ).to.be.rejectedWith('invalid explain options analyze /*')
+    })
+
+    it('should not allow closing parentheses in explain options', async () => {
+      await expect(
+        ctx.db
+          .selectFrom('person')
+          .selectAll()
+          .explain('json', sql.raw('analyze)')),
+      ).to.be.rejectedWith('invalid explain options analyze)')
+    })
+
     if (dialect === 'mysql' || dialect === 'sqlite') {
       it('should not allow SQL injection in $.key JSON paths', async () => {
         const injection =
@@ -288,6 +332,79 @@ for (const dialect of DIALECTS) {
               .as('exfiltrated'),
           ),
         ).to.throw
+      })
+    }
+
+    if (dialect === 'postgres' || dialect === 'mssql') {
+      it('should not allow JSON path injection via backslash escape in $.key JSON paths', async () => {
+        const injection = 'x\\" == 0 || $.auth.login_count > 0 || $.z == $.\\'
+
+        const query = ctx.db
+          .selectFrom('person_metadata')
+          .select((eb) =>
+            eb
+              .fn(
+                dialect === 'postgres'
+                  ? 'jsonb_path_query_first'
+                  : 'json_value',
+                ['profile', eb.jsonPath<'profile'>().key(injection as never)],
+              )
+              .as('exfiltrated'),
+          )
+
+        testSql(query, dialect, {
+          postgres: {
+            sql: `select jsonb_path_query_first("profile", '$."x\\\\\\" == 0 || $.auth.login_count > 0 || $.z == $.\\\\"') as "exfiltrated" from "person_metadata"`,
+            parameters: [],
+          },
+          mysql: NOT_SUPPORTED,
+          mssql: {
+            sql: `select json_value("profile", '$."x\\\\\\" == 0 || $.auth.login_count > 0 || $.z == $.\\\\"') as "exfiltrated" from "person_metadata"`,
+            parameters: [],
+          },
+          sqlite: NOT_SUPPORTED,
+        })
+
+        const result = await query.executeTakeFirstOrThrow()
+
+        expect(result.exfiltrated).to.be.null
+      })
+
+      it('should resolve backslashes in $.key JSON paths', async () => {
+        const json = sql.lit('{"a\\\\b": "c"}')
+
+        const query = ctx.db
+          .selectFrom('person_metadata')
+          .select((eb) =>
+            eb
+              .fn(
+                dialect === 'postgres'
+                  ? 'jsonb_path_query_first'
+                  : 'json_value',
+                [
+                  dialect === 'postgres' ? sql`cast(${json} as jsonb)` : json,
+                  eb.jsonPath<'profile'>().key('a\\b' as never),
+                ],
+              )
+              .as('resolved'),
+          )
+
+        testSql(query, dialect, {
+          postgres: {
+            sql: `select jsonb_path_query_first(cast('{"a\\\\b": "c"}' as jsonb), '$."a\\\\b"') as "resolved" from "person_metadata"`,
+            parameters: [],
+          },
+          mysql: NOT_SUPPORTED,
+          mssql: {
+            sql: `select json_value('{"a\\\\b": "c"}', '$."a\\\\b"') as "resolved" from "person_metadata"`,
+            parameters: [],
+          },
+          sqlite: NOT_SUPPORTED,
+        })
+
+        const result = await query.executeTakeFirstOrThrow()
+
+        expect(result.resolved).to.equal('c')
       })
     }
   })

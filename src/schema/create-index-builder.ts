@@ -160,7 +160,7 @@ export class CreateIndexBuilder<C = never>
    * ```
    */
   columns<CL extends string>(
-    columns: OrderedColumnName<CL>[],
+    columns: ReadonlyArray<OrderedColumnName<CL>>,
   ): CreateIndexBuilder<C | ExtractColumnNameFromOrderedColumnName<CL>> {
     return new CreateIndexBuilder({
       ...this.#props,

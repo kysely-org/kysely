@@ -227,6 +227,69 @@ jobs:
       - name: Run cloudflare workers test
         run: pnpm test:cloudflare-workers
 
+  typescript-completions:
+    name: TypeScript Completions
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@f808768d1510423e83855289c910610ca9b43176 # v2.17.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
+
+      - name: Use Node.js
+        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          cache: 'pnpm'
+          node-version: 24.x
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Install completions tests dependencies
+        run: pnpm --dir test/completions install
+
+      - name: Run completions tests
+        run: pnpm test:completions
+
+      - name: Type-check completions tests
+        run: pnpm --dir test/completions exec tsc -p . --noEmit
+
+  typescript-vitest:
+    name: TypeScript vitest typings
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@f808768d1510423e83855289c910610ca9b43176 # v2.17.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
+
+      - name: Use Node.js
+        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          cache: 'pnpm'
+          node-version: 24.x
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Build
+        run: pnpm build
+
+      - name: Run vitest typing tests
+        run: pnpm test:typings:vitest
+
   older-typescript-version:
     name: Older TypeScript version
     runs-on: ubuntu-latest
@@ -245,6 +308,9 @@ jobs:
             ~5.4.0, # 6.3.2024 https://devblogs.microsoft.com/typescript/announcing-typescript-5-4/
             ~5.8.0, # 28.2.2025 https://devblogs.microsoft.com/typescript/announcing-typescript-5-5/ https://devblogs.microsoft.com/typescript/announcing-typescript-5-6/ https://devblogs.microsoft.com/typescript/announcing-typescript-5-7/ https://devblogs.microsoft.com/typescript/announcing-typescript-5-8/
             ~5.9.0, # 1.8.2025 https://devblogs.microsoft.com/typescript/announcing-typescript-5-9/
+            ~6.0.0, # 23.3.2026 https://devblogs.microsoft.com/typescript/announcing-typescript-6-0/
+            ~7.0.0, # 8.7.2026 https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/
+            rc,
           ]
 
     steps:
@@ -278,13 +344,22 @@ jobs:
           echo "TSD_VERSION=$TSD_VERSION" >> $GITHUB_ENV
 
       - name: Install Typescript (${{ env.TS_VERSION }}) and TSD (${{ env.TSD_VERSION }})
-        run: pnpm i -D typescript@${{ env.TS_VERSION }} tsd@${{ env.TSD_VERSION }}
+        run: pnpm i -D typescript@${{ env.TS_VERSION }}${{ env.TSD_VERSION != 'null' && format(' tsd@{0}', env.TSD_VERSION) || '' }}
 
       - name: Exclude non-backward compatible tests
         run: pnpm script:exclude-test-files-for-backwards-compat
 
+      - name: Run vitest typing tests
+        if: ${{ contains(fromJSON('["~5.4.0", "~5.8.0", "~5.9.0", "~6.0.0", "~7.0.0", "rc"]'), matrix.typescript-version) }}
+        run: pnpm test:typings:vitest
+
       - name: Run tests with older TypeScript version
+        if: ${{ env.TSD_VERSION != 'null' }}
         run: pnpm test:typings${{ env.TS_VERSION != '~4.6.0' && env.TS_VERSION != '~4.7.0' && ' && pnpm test:node:build' || '' }}
+
+      - name: Build node tests with TypeScript (${{ env.TS_VERSION }})
+        if: ${{ env.TSD_VERSION == 'null' }}
+        run: pnpm test:node:build
 
   jsdocs:
     name: JSDocs

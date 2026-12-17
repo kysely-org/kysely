@@ -20,7 +20,7 @@ export type UniqueConstraintNodeProps = Omit<
 type UniqueConstraintNodeFactory = Readonly<{
   is(node: OperationNode): node is UniqueConstraintNode
   create(
-    columns: string[],
+    columns: ReadonlyArray<string>,
     constraintName?: string,
     nullsNotDistinct?: boolean,
   ): Readonly<UniqueConstraintNode>

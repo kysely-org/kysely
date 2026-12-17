@@ -215,9 +215,9 @@ export interface FunctionModule<DB, TB extends keyof DB> {
    * ```
    *
    * Sometimes a null is returned, e.g. when row count is 0, and no `group by`
-   * was used. It is highly recommended to include null in the output type union
-   * and handle null values in post-execute code, or wrap the function with a {@link coalesce}
-   * function.
+   * was used, or when `filterWhere` filters out every row in a group. It is highly
+   * recommended to include null in the output type union and handle null values
+   * in post-execute code, or wrap the function with a {@link coalesce} function.
    *
    * ```ts
    * await db.selectFrom('toy')
@@ -481,9 +481,9 @@ export interface FunctionModule<DB, TB extends keyof DB> {
    * ```
    *
    * Sometimes a null is returned, e.g. when row count is 0, and no `group by`
-   * was used. It is highly recommended to include null in the output type union
-   * and handle null values in post-execute code, or wrap the function with a {@link coalesce}
-   * function.
+   * was used, or when `filterWhere` filters out every row in a group. It is highly
+   * recommended to include null in the output type union and handle null values
+   * in post-execute code, or wrap the function with a {@link coalesce} function.
    *
    * ```ts
    * await db.selectFrom('toy')
@@ -537,9 +537,9 @@ export interface FunctionModule<DB, TB extends keyof DB> {
    * ```
    *
    * Sometimes a null is returned, e.g. when row count is 0, and no `group by`
-   * was used. It is highly recommended to include null in the output type union
-   * and handle null values in post-execute code, or wrap the function with a {@link coalesce}
-   * function.
+   * was used, or when `filterWhere` filters out every row in a group. It is highly
+   * recommended to include null in the output type union and handle null values
+   * in post-execute code, or wrap the function with a {@link coalesce} function.
    *
    * ```ts
    * await db.selectFrom('toy')
@@ -605,9 +605,9 @@ export interface FunctionModule<DB, TB extends keyof DB> {
    * ```
    *
    * Sometimes a null is returned, e.g. when row count is 0, and no `group by`
-   * was used. It is highly recommended to include null in the output type union
-   * and handle null values in post-execute code, or wrap the function with a {@link coalesce}
-   * function.
+   * was used, or when `filterWhere` filters out every row in a group. It is highly
+   * recommended to include null in the output type union and handle null values
+   * in post-execute code, or wrap the function with a {@link coalesce} function.
    *
    * ```ts
    * await db.selectFrom('toy')
@@ -654,12 +654,16 @@ export interface FunctionModule<DB, TB extends keyof DB> {
    */
   any<RE extends StringReference<DB, TB>>(
     expr: RE,
-  ): Exclude<
-    ExtractTypeFromReferenceExpression<DB, TB, RE>,
-    null
-  > extends ReadonlyArray<infer I>
-    ? ExpressionWrapper<DB, TB, I>
-    : KyselyTypeError<'any(expr) call failed: expr must be an array'>
+  ): IsNever<TB> extends true
+    ? // No column reference can be passed when TB is never. Avoid constraining
+      // assignability with the return type of this uncallable overload.
+      unknown
+    : Exclude<
+          ExtractTypeFromReferenceExpression<DB, TB, RE>,
+          null
+        > extends ReadonlyArray<infer I>
+      ? ExpressionWrapper<DB, TB, I>
+      : KyselyTypeError<'any(expr) call failed: expr must be an array'>
 
   any<T>(
     subquery: SelectQueryBuilderExpression<Record<string, T>>,

@@ -1,6 +1,20 @@
-import type { Kysely, UpdateResult } from '../index.js'
-import type { Database } from '../shared.js'
+import type { Kysely, Selectable, UpdateResult } from '../index.js'
+import type { Database, Person, Pet } from '../shared.js'
 import { expectType, expectError } from 'tsd'
+
+async function testUpdateTableAliasMatchingTableName(db: Kysely<Database>) {
+  db.updateTable('person as pet')
+    .set({ first_name: 'Jennifer' })
+    .where('pet.age', '>', 18)
+
+  expectError(db.updateTable('person as pet').set({ species: 'cat' }))
+  expectError(
+    db
+      .updateTable('person as pet')
+      .set({ first_name: 'Jennifer' })
+      .where('species', '=', 'cat'),
+  )
+}
 
 async function testUpdate(db: Kysely<Database>) {
   const r1 = await db
@@ -74,4 +88,164 @@ async function testUpdate(db: Kysely<Database>) {
   }
 
   db.updateTable('person').set(mutationObject)
+}
+
+async function testUpdateWithJoins(db: Kysely<Database>) {
+  const r1 = await db
+    .updateTable('person')
+    .from('pet')
+    .leftJoin('toy', 'toy.pet_id', 'pet.id')
+    .whereRef('person.id', '=', 'pet.owner_id')
+    .set({ last_name: 'Jennifer' })
+    .returning(['person.first_name', 'pet.name', 'toy.price'])
+    .executeTakeFirstOrThrow()
+
+  expectType<{ first_name: string; name: string; price: number | null }>(r1)
+
+  const r2 = await db
+    .updateTable('person')
+    .from('pet')
+    .rightJoin('toy', 'toy.pet_id', 'pet.id')
+    .whereRef('person.id', '=', 'pet.owner_id')
+    .set({ last_name: 'Jennifer' })
+    .returning(['person.first_name', 'pet.name', 'toy.price'])
+    .executeTakeFirstOrThrow()
+
+  expectType<{ first_name: string; name: string | null; price: number }>(r2)
+
+  const r3 = await db
+    .updateTable('person')
+    .from('pet')
+    .fullJoin('toy', 'toy.pet_id', 'pet.id')
+    .whereRef('person.id', '=', 'pet.owner_id')
+    .set({ last_name: 'Jennifer' })
+    .returning(['person.first_name', 'pet.name', 'toy.price'])
+    .executeTakeFirstOrThrow()
+
+  expectType<{
+    first_name: string
+    name: string | null
+    price: number | null
+  }>(r3)
+
+  const r4 = await db
+    .updateTable('person')
+    .from('pet')
+    .leftJoin('toy as movie', 'movie.pet_id', 'pet.id')
+    .whereRef('person.id', '=', 'pet.owner_id')
+    .set({ last_name: 'Jennifer' })
+    .returning(['person.first_name', 'movie.price'])
+    .executeTakeFirstOrThrow()
+
+  expectType<{ first_name: string; price: number | null }>(r4)
+
+  const r5 = await db
+    .updateTable('person as p')
+    .from('pet')
+    .rightJoin('toy', 'toy.pet_id', 'pet.id')
+    .whereRef('p.id', '=', 'pet.owner_id')
+    .set({ last_name: 'Jennifer' })
+    .returning(['p.first_name', 'pet.name', 'toy.price'])
+    .executeTakeFirstOrThrow()
+
+  expectType<{ first_name: string; name: string | null; price: number }>(r5)
+
+  const r6 = await db
+    .updateTable('person as p')
+    .from('pet')
+    .fullJoin('toy', 'toy.pet_id', 'pet.id')
+    .whereRef('p.id', '=', 'pet.owner_id')
+    .set({ last_name: 'Jennifer' })
+    .returning(['p.first_name', 'pet.name', 'toy.price'])
+    .executeTakeFirstOrThrow()
+
+  expectType<{
+    first_name: string
+    name: string | null
+    price: number | null
+  }>(r6)
+
+  const r7 = await db
+    .updateTable('person')
+    .from('pet')
+    .returning(['person.first_name', 'pet.name'])
+    .rightJoin('toy', 'toy.pet_id', 'pet.id')
+    .whereRef('person.id', '=', 'pet.owner_id')
+    .set({ last_name: 'Jennifer' })
+    .executeTakeFirstOrThrow()
+
+  expectType<{ first_name: string | null; name: string | null }>(r7)
+
+  const r8 = await db
+    .updateTable('person')
+    .from('person')
+    .output('inserted.first_name')
+    .rightJoin('pet', 'pet.owner_id', 'person.id')
+    .set({ last_name: 'Jennifer' })
+    .executeTakeFirstOrThrow()
+
+  expectType<{ first_name: string }>(r8)
+}
+
+async function testOutput(db: Kysely<Database>) {
+  const r1 = await db
+    .updateTable('pet')
+    .set({ name: 'Doggo' })
+    .outputAll('deleted')
+    .executeTakeFirstOrThrow()
+
+  expectType<Selectable<Pet>>(r1)
+
+  const query = db
+    .updateTable('person')
+    .from('pet')
+    .whereRef('person.id', '=', 'pet.owner_id')
+    .set({ first_name: 'Jennifer' })
+
+  const r2 = await query.output('inserted.id').executeTakeFirstOrThrow()
+
+  expectType<{ id: number }>(r2)
+
+  const r3 = await query
+    .output(['inserted.first_name', 'deleted.first_name as old_first_name'])
+    .executeTakeFirstOrThrow()
+
+  expectType<{ first_name: string; old_first_name: string }>(r3)
+
+  const r4 = await query
+    .output((eb) => ['inserted.age', eb.ref('deleted.age').as('old_age')])
+    .executeTakeFirstOrThrow()
+
+  expectType<{ age: number; old_age: number }>(r4)
+
+  const r5 = await query.outputAll('inserted').executeTakeFirstOrThrow()
+
+  expectType<Selectable<Person>>(r5)
+
+  const r6 = await query.output('deleted.first_name').executeTakeFirstOrThrow()
+
+  expectType<{ first_name: string }>(r6)
+
+  const r7 = await query.outputAll('deleted').executeTakeFirstOrThrow()
+
+  expectType<Selectable<Person>>(r7)
+
+  expectError(query.output('inserted.name'))
+  expectError(query.output(['inserted.species']))
+  expectError(query.output((eb) => [eb.ref('deleted.owner_id').as('owner')]))
+}
+
+async function testUpdateFromReadonlyArray(db: Kysely<Database>) {
+  const tables = ['pet', 'toy'] as const
+
+  const r = await db
+    .updateTable('person')
+    .from(tables)
+    .whereRef('person.id', '=', 'pet.owner_id')
+    .whereRef('toy.pet_id', '=', 'pet.id')
+    .set({ last_name: 'Jennifer' })
+    .returning(['person.first_name', 'pet.name', 'toy.price'])
+    .executeTakeFirstOrThrow()
+
+  expectType<{ first_name: string; name: string; price: number }>(r)
 }

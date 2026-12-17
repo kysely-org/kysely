@@ -11,8 +11,8 @@ import type {
 import type { ExpressionOrFactory } from '../parser/expression-parser.js'
 import {
   type InsertExpression,
-  type InsertObjectOrList,
-  type InsertObjectOrListFactory,
+  type InsertObject,
+  type InsertObjectFactory,
   parseInsertExpression,
 } from '../parser/insert-values-parser.js'
 import {
@@ -33,7 +33,10 @@ import {
   type SelectCallback,
   type SelectExpression,
 } from '../parser/select-parser.js'
-import type { TableExpression } from '../parser/table-parser.js'
+import type {
+  ShadowTableWith,
+  TableExpression,
+} from '../parser/table-parser.js'
 import { parseTop } from '../parser/top-parser.js'
 import type {
   ExtractUpdateTypeFromReferenceExpression,
@@ -48,7 +51,6 @@ import type { Compilable } from '../util/compilable.js'
 import { freeze } from '../util/object-utils.js'
 import type { QueryId } from '../util/query-id.js'
 import type {
-  ShallowRecord,
   SimplifyResult,
   SimplifySingleResult,
   SqlBool,
@@ -307,6 +309,20 @@ export class MergeQueryBuilder<DB, TT extends keyof DB, O>
         parseSelectAll(table),
       ),
     })
+  }
+
+  toOperationNode(): MergeQueryNode {
+    return this.#props.executor.transformQuery(
+      this.#props.queryNode,
+      this.#props.queryId,
+    )
+  }
+
+  compile(): CompiledQuery<O> {
+    return this.#props.executor.compileQuery(
+      this.toOperationNode(),
+      this.#props.queryId,
+    )
   }
 }
 
@@ -1208,11 +1224,11 @@ export class NotMatchedThenableMergeQueryBuilder<
    *   insert ("first_name", "last_name") values ($1, $2)
    * ```
    */
-  thenInsertValues<I extends InsertObjectOrList<DB, TT>>(
+  thenInsertValues<I extends InsertObject<DB, TT>>(
     insert: I,
   ): WheneableMergeQueryBuilder<DB, TT, ST, O>
 
-  thenInsertValues<IO extends InsertObjectOrListFactory<DB, TT, ST>>(
+  thenInsertValues<IO extends InsertObjectFactory<DB, TT, ST>>(
     insert: IO,
   ): WheneableMergeQueryBuilder<DB, TT, ST, O>
 
@@ -1243,22 +1259,12 @@ export type ExtractWheneableMergeQueryBuilder<
   O,
 > = TE extends `${infer T} as ${infer A}`
   ? T extends keyof DB
-    ? UsingBuilder<DB, TT, A, DB[T], O>
+    ? WheneableMergeQueryBuilder<ShadowTableWith<DB, A, DB[T]>, TT, A, O>
     : never
   : TE extends keyof DB
     ? WheneableMergeQueryBuilder<DB, TT, TE, O>
     : TE extends AliasedExpression<infer QO, infer QA>
-      ? UsingBuilder<DB, TT, QA, QO, O>
+      ? WheneableMergeQueryBuilder<ShadowTableWith<DB, QA, QO>, TT, QA, O>
       : TE extends (qb: any) => AliasedExpression<infer QO, infer QA>
-        ? UsingBuilder<DB, TT, QA, QO, O>
+        ? WheneableMergeQueryBuilder<ShadowTableWith<DB, QA, QO>, TT, QA, O>
         : never
-
-type UsingBuilder<
-  DB,
-  TT extends keyof DB,
-  A extends string,
-  R,
-  O,
-> = A extends keyof DB
-  ? WheneableMergeQueryBuilder<DB, TT, A, O>
-  : WheneableMergeQueryBuilder<DB & ShallowRecord<A, R>, TT, A, O>

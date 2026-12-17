@@ -92,6 +92,14 @@ async function testDelete(db: Kysely<Database>) {
   )
 }
 
+async function testDeleteFromAliasMatchingTableName(db: Kysely<Database>) {
+  db.deleteFrom('person as pet').where('first_name', '=', 'Jennifer')
+  db.deleteFrom('person as pet').where('pet.first_name', '=', 'Jennifer')
+
+  expectError(db.deleteFrom('person as pet').where('species', '=', 'cat'))
+  expectError(db.deleteFrom('person as pet').where('pet.species', '=', 'cat'))
+}
+
 async function testReturning(db: Kysely<Database>) {
   const r1 = await db
     .deleteFrom('person')
@@ -317,4 +325,59 @@ async function testOutput(db: Kysely<Database>) {
   // No prefix
   expectError(db.deleteFrom('person').output('id'))
   expectError(db.deleteFrom('person').outputAll())
+}
+
+async function testUsingReadonlyArray(db: Kysely<Database>) {
+  const tables = ['pet', 'toy'] as const
+
+  const r = await db
+    .deleteFrom('person')
+    .using(tables)
+    .where('pet.species', '=', 'cat')
+    .where('toy.price', '>', 10)
+    .executeTakeFirstOrThrow()
+
+  expectType<DeleteResult>(r)
+}
+
+async function testDeleteWithOuterJoins(db: Kysely<Database>) {
+  const r1 = await db
+    .deleteFrom('person')
+    .using('pet')
+    .rightJoin('toy', 'toy.pet_id', 'pet.id')
+    .whereRef('person.id', '=', 'pet.owner_id')
+    .returning(['pet.name', 'toy.price'])
+    .executeTakeFirstOrThrow()
+
+  expectType<{ name: string | null; price: number }>(r1)
+
+  const r2 = await db
+    .deleteFrom('person')
+    .using('pet')
+    .fullJoin('toy', 'toy.pet_id', 'pet.id')
+    .whereRef('person.id', '=', 'pet.owner_id')
+    .returning(['pet.name', 'toy.price'])
+    .executeTakeFirstOrThrow()
+
+  expectType<{ name: string | null; price: number | null }>(r2)
+
+  const r3 = await db
+    .deleteFrom('person')
+    .using('pet')
+    .leftJoin('toy as movie', 'movie.pet_id', 'pet.id')
+    .whereRef('person.id', '=', 'pet.owner_id')
+    .returning(['person.first_name', 'pet.name', 'movie.price'])
+    .executeTakeFirstOrThrow()
+
+  expectType<{ first_name: string; name: string; price: number | null }>(r3)
+
+  const r4 = await db
+    .deleteFrom('person')
+    .using('pet')
+    .returning(['person.first_name', 'pet.name'])
+    .fullJoin('toy', 'toy.pet_id', 'pet.id')
+    .whereRef('person.id', '=', 'pet.owner_id')
+    .executeTakeFirstOrThrow()
+
+  expectType<{ first_name: string | null; name: string | null }>(r4)
 }

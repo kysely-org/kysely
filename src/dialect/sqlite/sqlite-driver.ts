@@ -1,3 +1,4 @@
+import { markAsAbortedTransactionErrorOrThrow } from '../../driver/errors.js'
 import type {
   DatabaseConnection,
   QueryResult,
@@ -111,27 +112,34 @@ class SqliteConnection implements DatabaseConnection {
     this.#db = db
   }
 
-  executeQuery<O>(compiledQuery: CompiledQuery): Promise<QueryResult<O>> {
+  async executeQuery<O>(compiledQuery: CompiledQuery): Promise<QueryResult<O>> {
     const { sql, parameters } = compiledQuery
-    const stmt = this.#db.prepare(sql)
 
-    if (stmt.reader) {
-      return Promise.resolve({
-        rows: stmt.all(parameters) as O[],
-      })
+    const statement = this.#db.prepare(sql)
+
+    const inTransactionBefore = this.#db.inTransaction
+
+    try {
+      if (statement.reader) {
+        return {
+          rows: statement.all(parameters) as O[],
+        }
+      }
+
+      const { changes, lastInsertRowid } = statement.run(parameters)
+
+      return {
+        insertId: lastInsertRowid != null ? BigInt(lastInsertRowid) : undefined,
+        numAffectedRows: changes != null ? BigInt(changes) : undefined,
+        rows: [],
+      }
+    } catch (error) {
+      if (inTransactionBefore && this.#db.inTransaction === false) {
+        markAsAbortedTransactionErrorOrThrow(error)
+      }
+
+      throw error
     }
-
-    const { changes, lastInsertRowid } = stmt.run(parameters)
-
-    return Promise.resolve({
-      numAffectedRows:
-        changes !== undefined && changes !== null ? BigInt(changes) : undefined,
-      insertId:
-        lastInsertRowid !== undefined && lastInsertRowid !== null
-          ? BigInt(lastInsertRowid)
-          : undefined,
-      rows: [],
-    })
   }
 
   async *streamQuery<R>(
@@ -139,16 +147,27 @@ class SqliteConnection implements DatabaseConnection {
     _chunkSize: number,
   ): AsyncIterableIterator<QueryResult<R>> {
     const { sql, parameters, query } = compiledQuery
+
     const stmt = this.#db.prepare(sql)
-    if (SelectQueryNode.is(query)) {
-      const iter = stmt.iterate(parameters) as IterableIterator<R>
-      for (const row of iter) {
+
+    if (!SelectQueryNode.is(query)) {
+      throw new Error('Sqlite driver only supports streaming of select queries')
+    }
+
+    const inTransactionBefore = this.#db.inTransaction
+
+    try {
+      for (const row of stmt.iterate(parameters)) {
         yield {
-          rows: [row],
+          rows: [row as R],
         }
       }
-    } else {
-      throw new Error('Sqlite driver only supports streaming of select queries')
+    } catch (error) {
+      if (inTransactionBefore && this.#db.inTransaction === false) {
+        markAsAbortedTransactionErrorOrThrow(error)
+      }
+
+      throw error
     }
   }
 }

@@ -24,5 +24,7 @@ try {
 
   // ...
 } catch (error) {
-  await trx.rollback().execute()
+  if (!trx.isCommitted && !trx.isRolledBack) {
+    await trx.rollback().execute()
+  }
 }`
