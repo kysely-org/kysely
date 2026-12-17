@@ -1759,7 +1759,7 @@ describe('custom dialect: controlled transaction', () => {
 
   for (const command of ['commit', 'rollback'] as const) {
     const message = `Transaction is already ${command === 'commit' ? 'committed' : 'rolled back'}`
-    const queuedMessage = `Transaction is already ${command === 'commit' ? 'committing' : 'rolled back'}`
+    const queuedMessage = `Transaction is already ${command === 'commit' ? 'committing' : 'rolling back'}`
 
     it(`should reject saved commands after ${command}`, async () => {
       const trx = await startTransactionWithSavepoint()
@@ -1904,7 +1904,7 @@ describe('custom dialect: controlled transaction', () => {
     const completion = trx.rollback().execute()
     const query = expect(
       trx.selectFrom('person').selectAll().execute(),
-    ).to.be.rejectedWith('Transaction is already rolled back')
+    ).to.be.rejectedWith('Transaction is already rolling back')
 
     finished.reject(rollbackError)
     expect(await completion.catch((error: unknown) => error)).to.equal(
@@ -2162,7 +2162,7 @@ describe('custom dialect: controlled transaction', () => {
     await completion
     expect(await queuedQuery)
       .to.be.instanceOf(Error)
-      .with.property('message', 'Transaction is already rolled back')
+      .with.property('message', 'Transaction is already rolling back')
     expect(executeQueryStub.calledOnce).to.be.true
     expect(rollbackSpy.calledOnce).to.be.true
   })

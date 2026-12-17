@@ -1878,6 +1878,10 @@ function assertNotCommittedOrRolledBack(
     throw new Error('Transaction is already committing')
   }
 
+  if (transactionState.status === 'rolling back') {
+    throw new Error('Transaction is already rolling back')
+  }
+
   if (transactionState.status === 'unknown') {
     throw new Error('Transaction is in an unknown state')
   }
