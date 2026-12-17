@@ -1303,12 +1303,12 @@ describe('custom dialect: controlled transaction', () => {
     expect(trx.isRolledBack).to.be.false
     await expect(
       trx.selectFrom('person').selectAll().execute(),
-    ).to.be.rejectedWith('Transaction has already ended')
+    ).to.be.rejectedWith('Transaction rollback has already failed')
     await expect(trx.commit().execute()).to.be.rejectedWith(
-      'Transaction has already ended',
+      'Transaction rollback has already failed',
     )
     await expect(trx.rollback().execute()).to.be.rejectedWith(
-      'Transaction has already ended',
+      'Transaction rollback has already failed',
     )
     expect(querySpy.notCalled).to.be.true
     expect(releaseSpy.calledOnce).to.be.true
@@ -1715,6 +1715,31 @@ describe('custom dialect: controlled transaction', () => {
 
     await trx.getExecutor().provideConnection(consumer)
     expect(consumer.calledOnce).to.be.true
+  })
+
+  it('should reject every action after a failed commit and a failed rollback', async () => {
+    sandbox
+      .stub(driver, 'commitTransaction')
+      .rejects(new Error('commit failed'))
+    sandbox
+      .stub(driver, 'rollbackTransaction')
+      .rejects(new Error('rollback failed'))
+    const releaseSpy = sandbox.spy(driver, 'releaseConnection')
+    const trx = await db.startTransaction().execute()
+    await expect(trx.commit().execute()).to.be.rejectedWith('commit failed')
+    await expect(trx.rollback().execute()).to.be.rejectedWith('rollback failed')
+    const consumer = sandbox.spy(async () => undefined)
+
+    expect(trx.isCommitted).to.be.false
+    expect(trx.isRolledBack).to.be.false
+    await expect(trx.rollback().execute()).to.be.rejectedWith(
+      'Transaction rollback has already failed',
+    )
+    expect(() => trx.getExecutor().provideConnection(consumer)).to.throw(
+      'Transaction rollback has already failed',
+    )
+    expect(consumer.notCalled).to.be.true
+    expect(releaseSpy.calledOnce).to.be.true
   })
 
   it('should allow rolling back after a failed commit', async () => {

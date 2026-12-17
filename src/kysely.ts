@@ -1212,8 +1212,8 @@ export class ControlledTransaction<
   /**
    * Whether the transaction is known to be committed.
    *
-   * Can be `false` together with {@link isRolledBack} after the transaction has
-   * ended. See {@link rollback}.
+   * Can be `false` together with {@link isRolledBack} even after calling
+   * {@link rollback}.
    */
   get isCommitted(): boolean {
     return this.#props.transactionState.status === 'committed'
@@ -1222,8 +1222,8 @@ export class ControlledTransaction<
   /**
    * Whether the transaction is known to be rolled back.
    *
-   * Can be `false` together with {@link isCommitted} after the transaction has
-   * ended. See {@link rollback}.
+   * Can be `false` together with {@link isCommitted} even after calling
+   * {@link rollback}.
    */
   get isRolledBack(): boolean {
     return (
@@ -1378,7 +1378,7 @@ export class ControlledTransaction<
           endTransactionOnError(transactionState, error)
 
           if (transactionState.status === 'rolling back') {
-            transactionState.status = 'ended'
+            transactionState.status = 'rollback failed'
           }
 
           throw error
@@ -1676,6 +1676,7 @@ interface ControlledTransactionState {
     | 'committed'
     | 'rolling back'
     | 'rolled back'
+    | 'rollback failed'
     | 'aborted'
     | 'unknown'
     | 'ended'
@@ -1875,6 +1876,10 @@ function assertNotCommittedOrRolledBack(
 
   if (transactionState.status === 'unknown') {
     throw new Error('Transaction is in an unknown state')
+  }
+
+  if (transactionState.status === 'rollback failed') {
+    throw new Error('Transaction rollback has already failed')
   }
 
   if (transactionState.status === 'ended') {
