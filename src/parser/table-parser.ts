@@ -44,7 +44,7 @@ export type ValidAliasedTables<DB, TE> = [TE] extends [
   `${infer T} as ${string}`,
 ]
   ? ValidAliasedTable<DB, T>
-  : TE
+  : never
 
 type ValidTableExpressionElement<DB, E> = E extends `${infer T} as ${string}`
   ? ValidAliasedTable<DB, T>

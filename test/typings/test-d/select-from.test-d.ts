@@ -174,3 +174,22 @@ async function testFromAliasMatchingTableName(db: Kysely<Database>) {
     db.selectFrom('person as pet').selectAll().where('species', '=', 'cat'),
   )
 }
+
+async function testFromAliasedTableOrSubqueryUnion(
+  db: Kysely<Record<string, Record<string, unknown>>>,
+) {
+  const table = Math.random().toString()
+
+  const host =
+    Math.random() < 0.5
+      ? (`${table} as h` as const)
+      : db.selectFrom(`${table} as h`).selectAll('h').as('h')
+
+  const [r1] = await db
+    .selectFrom(host)
+    .leftJoin(`${table} as f`, (join) => join.onRef('f.id', '=', 'h.id'))
+    .select('h.id')
+    .execute()
+
+  expectType<{ id: unknown }>(r1)
+}
