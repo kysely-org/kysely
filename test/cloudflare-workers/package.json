@@ -9,6 +9,6 @@
     "hono": "catalog:http"
   },
   "devDependencies": {
-    "wrangler": "4.173.1"
+    "wrangler": "4.175.0"
   }
 }
