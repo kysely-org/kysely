@@ -282,8 +282,8 @@ importers:
         specifier: 3.1.2
         version: 3.1.2
       tedious:
-        specifier: 20.5.0
-        version: 20.5.0(supports-color@8.1.1)
+        specifier: 20.6.0
+        version: 20.6.0(supports-color@8.1.1)
       tsd:
         specifier: 0.33.0
         version: 0.33.0
@@ -380,7 +380,7 @@ importers:
         version: 5.0.3
       knex:
         specifier: 3.3.0
-        version: 3.3.0(better-sqlite3@13.2.0)(mysql2@3.27.0)(pg@8.23.1)(supports-color@10.2.2)(tedious@20.5.0)
+        version: 3.3.0(better-sqlite3@13.2.0)(mysql2@3.27.0)(pg@8.23.1)(supports-color@10.2.2)(tedious@20.6.0)
       kysely-sequelize:
         specifier: 0.2.0
         version: 0.2.0(kysely@0.29.9)(sequelize@6.37.8)
@@ -422,7 +422,7 @@ importers:
         version: 0.2.2
       sequelize:
         specifier: 6.37.8
-        version: 6.37.8(mysql2@3.27.0)(pg@8.23.1)(supports-color@10.2.2)(tedious@20.5.0)
+        version: 6.37.8(mysql2@3.27.0)(pg@8.23.1)(supports-color@10.2.2)(tedious@20.6.0)
       shiki:
         specifier: 4.6.1
         version: 4.6.1
@@ -7862,8 +7862,8 @@ packages:
     resolution: {integrity: sha512-3RTvqKZcK/17jnJ8rMKFXbyNogywTs1z0gVPPwFsJGX46rkmUHOdIaSQ/aVO1rS7nH+soiXiWk7rvUXxndm8Dg==}
     engines: {node: '>=8.0.0'}
 
-  tedious@20.5.0:
-    resolution: {integrity: sha512-B7ka6DFQiaVdy4dmtvkwrybZsB7sI9J0gq9j9BrmOxsp3MxCxZcv3//IRsj9c945haB/7mDhaCzqbkrb/oH4jA==}
+  tedious@20.6.0:
+    resolution: {integrity: sha512-AckkhW02Aw8QPf3i7PlJTLDT+4jCIPd/kLu1dX1zejTgqAlxtStiE/mOlmyn3lSgq1ul+3AhsNzB4R5J8aGpBg==}
     engines: {node: '>=22'}
 
   terser-webpack-plugin@5.6.0:
@@ -13852,7 +13852,7 @@ snapshots:
       '@types/better-sqlite3': 9.6.0
       '@types/pg': 8.23.1
       better-sqlite3: 13.2.0
-      knex: 3.3.0(better-sqlite3@13.2.0)(mysql2@3.27.0)(pg@8.23.1)(supports-color@10.2.2)(tedious@20.5.0)
+      knex: 3.3.0(better-sqlite3@13.2.0)(mysql2@3.27.0)(pg@8.23.1)(supports-color@10.2.2)(tedious@20.6.0)
       kysely: 0.29.9
       mysql2: 3.27.0(@types/node@26.6.12)
       pg: 8.23.1
@@ -15059,7 +15059,7 @@ snapshots:
 
   kleur@4.1.5: {}
 
-  knex@3.3.0(better-sqlite3@13.2.0)(mysql2@3.27.0)(pg@8.23.1)(supports-color@10.2.2)(tedious@20.5.0):
+  knex@3.3.0(better-sqlite3@13.2.0)(mysql2@3.27.0)(pg@8.23.1)(supports-color@10.2.2)(tedious@20.6.0):
     dependencies:
       colorette: 2.0.19
       commander: 10.0.1
@@ -15079,14 +15079,14 @@ snapshots:
       better-sqlite3: 13.2.0
       mysql2: 3.27.0(@types/node@26.6.12)
       pg: 8.23.1
-      tedious: 20.5.0(supports-color@10.2.2)
+      tedious: 20.6.0(supports-color@10.2.2)
     transitivePeerDependencies:
       - supports-color
 
   kysely-sequelize@0.2.0(kysely@0.29.9)(sequelize@6.37.8):
     dependencies:
       kysely: 0.29.9
-      sequelize: 6.37.8(mysql2@3.27.0)(pg@8.23.1)(supports-color@10.2.2)(tedious@20.5.0)
+      sequelize: 6.37.8(mysql2@3.27.0)(pg@8.23.1)(supports-color@10.2.2)(tedious@20.6.0)
 
   kysely-supabase@0.3.0(kysely@0.29.9)(supabase@3.6.0):
     dependencies:
@@ -16095,7 +16095,7 @@ snapshots:
     dependencies:
       ajv: 8.18.0
       ajv-formats: 3.0.1
-      knex: 3.3.0(better-sqlite3@13.2.0)(mysql2@3.27.0)(pg@8.23.1)(supports-color@10.2.2)(tedious@20.5.0)
+      knex: 3.3.0(better-sqlite3@13.2.0)(mysql2@3.27.0)(pg@8.23.1)(supports-color@10.2.2)(tedious@20.6.0)
     optionalDependencies:
       typescript: 7.0.2
 
@@ -17357,7 +17357,7 @@ snapshots:
 
   sequelize-pool@7.1.0: {}
 
-  sequelize@6.37.8(mysql2@3.27.0)(pg@8.23.1)(supports-color@10.2.2)(tedious@20.5.0):
+  sequelize@6.37.8(mysql2@3.27.0)(pg@8.23.1)(supports-color@10.2.2)(tedious@20.6.0):
     dependencies:
       '@types/debug': 4.1.13
       '@types/validator': 13.15.10
@@ -17378,7 +17378,7 @@ snapshots:
     optionalDependencies:
       mysql2: 3.27.0(@types/node@26.6.12)
       pg: 8.23.1
-      tedious: 20.5.0(supports-color@10.2.2)
+      tedious: 20.6.0(supports-color@10.2.2)
     transitivePeerDependencies:
       - supports-color
 
@@ -17769,7 +17769,7 @@ snapshots:
 
   tarn@3.1.2: {}
 
-  tedious@20.5.0(supports-color@10.2.2):
+  tedious@20.6.0(supports-color@10.2.2):
     dependencies:
       '@azure/core-auth': 1.10.1(supports-color@10.2.2)
       '@azure/identity': 4.14.1(supports-color@10.2.2)
@@ -17783,7 +17783,7 @@ snapshots:
       - supports-color
     optional: true
 
-  tedious@20.5.0(supports-color@8.1.1):
+  tedious@20.6.0(supports-color@8.1.1):
     dependencies:
       '@azure/core-auth': 1.10.1(supports-color@8.1.1)
       '@azure/identity': 4.14.1(supports-color@8.1.1)
