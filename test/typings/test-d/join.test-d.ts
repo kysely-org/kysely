@@ -525,3 +525,62 @@ async function testSelectionsBeforeOuterJoins(db: Kysely<Database>) {
 
   expectType<{ first_name: string | null; name: string | null }>(r2)
 }
+
+async function testJoinWithSubqueryCallbackAlias(db: Kysely<Database>) {
+  const r1 = await db
+    .selectFrom('person')
+    .innerJoin(
+      (eb) => eb.selectFrom('pet').select('pet.owner_id').as('x'),
+      'x.owner_id',
+      'person.id',
+    )
+    .select(['person.first_name', 'x.owner_id'])
+    .executeTakeFirstOrThrow()
+
+  expectType<{ first_name: string; owner_id: number }>(r1)
+
+  const r2 = await db
+    .selectFrom('person')
+    .leftJoin(
+      (eb) => eb.selectFrom('pet').select('pet.owner_id').as('x'),
+      'x.owner_id',
+      'person.id',
+    )
+    .select(['person.first_name', 'x.owner_id'])
+    .executeTakeFirstOrThrow()
+
+  expectType<{ first_name: string; owner_id: number | null }>(r2)
+
+  db.mergeInto('person')
+    .using(
+      (eb) => eb.selectFrom('pet').select('pet.owner_id').as('x'),
+      'x.owner_id',
+      'person.id',
+    )
+    .whenMatched()
+    .thenUpdateSet({ first_name: (eb) => eb.ref('person.first_name') })
+
+  db.updateTable('person')
+    .innerJoin(
+      (eb) => eb.selectFrom('pet').select('pet.owner_id').as('x'),
+      'x.owner_id',
+      'person.id',
+    )
+    .set({ first_name: 'a' })
+
+  db.deleteFrom('person').innerJoin(
+    (eb) => eb.selectFrom('pet').select('pet.owner_id').as('x'),
+    'x.owner_id',
+    'person.id',
+  )
+
+  expectError(
+    db
+      .selectFrom('person')
+      .innerJoin(
+        (eb) => eb.selectFrom('pet').select('pet.owner_id').as('x'),
+        'x.non_existent',
+        'person.id',
+      ),
+  )
+}

@@ -56,6 +56,7 @@ import {
   parseExplainFormat,
 } from '../parser/explain-parser.js'
 import type { AliasedExpression, Expression } from '../expression/expression.js'
+import type { ExpressionBuilder } from '../expression/expression-builder.js'
 import {
   type ComparisonOperatorExpression,
   type OperandValueExpressionOrList,
@@ -365,6 +366,16 @@ export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
    * ```
    */
   innerJoin<
+    R extends AliasedExpression<any, any>,
+    K1 extends JoinReferenceExpression<DB, TB, R>,
+    K2 extends JoinReferenceExpression<DB, TB, R>,
+  >(
+    table: (eb: ExpressionBuilder<DB, TB>) => R,
+    k1: K1,
+    k2: K2,
+  ): UpdateQueryBuilderWithInnerJoin<DB, UT, TB, O, R>
+
+  innerJoin<
     TE extends TableExpression<DB, TB>,
     K1 extends JoinReferenceExpression<DB, TB, TE>,
     K2 extends JoinReferenceExpression<DB, TB, TE>,
@@ -386,6 +397,16 @@ export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
   /**
    * Just like {@link innerJoin} but adds a left join instead of an inner join.
    */
+  leftJoin<
+    R extends AliasedExpression<any, any>,
+    K1 extends JoinReferenceExpression<DB, TB, R>,
+    K2 extends JoinReferenceExpression<DB, TB, R>,
+  >(
+    table: (eb: ExpressionBuilder<DB, TB>) => R,
+    k1: K1,
+    k2: K2,
+  ): UpdateQueryBuilderWithLeftJoin<DB, UT, TB, O, R>
+
   leftJoin<
     TE extends TableExpression<DB, TB>,
     K1 extends JoinReferenceExpression<DB, TB, TE>,
@@ -416,6 +437,18 @@ export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
    * `returning` after the join, or use {@link $narrowType}, to keep their
    * non-nullable types.
    */
+  rightJoin<
+    AE extends AliasedExpression<any, any>,
+    K1 extends JoinReferenceExpression<DB, TB, AE>,
+    K2 extends JoinReferenceExpression<DB, TB, AE>,
+    R,
+  >(
+    this: Compilable<R>,
+    table: (eb: ExpressionBuilder<DB, TB>) => AE,
+    k1: K1,
+    k2: K2,
+  ): UpdateQueryBuilderWithRightJoin<DB, UT, TB, R, AE>
+
   rightJoin<
     TE extends TableExpression<DB, TB>,
     K1 extends JoinReferenceExpression<DB, TB, TE>,
@@ -448,6 +481,18 @@ export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
    * Like {@link rightJoin}, everything returned before this call becomes
    * nullable, including values that can't be `null`.
    */
+  fullJoin<
+    AE extends AliasedExpression<any, any>,
+    K1 extends JoinReferenceExpression<DB, TB, AE>,
+    K2 extends JoinReferenceExpression<DB, TB, AE>,
+    R,
+  >(
+    this: Compilable<R>,
+    table: (eb: ExpressionBuilder<DB, TB>) => AE,
+    k1: K1,
+    k2: K2,
+  ): UpdateQueryBuilderWithFullJoin<DB, UT, TB, R, AE>
+
   fullJoin<
     TE extends TableExpression<DB, TB>,
     K1 extends JoinReferenceExpression<DB, TB, TE>,
