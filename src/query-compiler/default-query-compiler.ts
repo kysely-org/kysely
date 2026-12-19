@@ -842,11 +842,12 @@ export class DefaultQueryCompiler
       this.append(' ')
     }
 
-    this.append('set ')
-
-    if (node.updates) {
-      this.compileList(node.updates)
+    if (!node.updates?.length) {
+      throw new Error('update query has no updates')
     }
+
+    this.append('set ')
+    this.compileList(node.updates)
 
     if (node.output) {
       this.append(' ')
@@ -939,6 +940,10 @@ export class DefaultQueryCompiler
     if (node.doNothing === true) {
       this.append(' do nothing')
     } else if (node.updates) {
+      if (node.updates.length === 0) {
+        throw new Error('on conflict do update set has no updates')
+      }
+
       this.append(' do update set ')
       this.compileList(node.updates)
 
@@ -950,6 +955,10 @@ export class DefaultQueryCompiler
   }
 
   protected override visitOnDuplicateKey(node: OnDuplicateKeyNode): void {
+    if (node.updates.length === 0) {
+      throw new Error('on duplicate key update has no updates')
+    }
+
     this.append('on duplicate key update ')
     this.compileList(node.updates)
   }
