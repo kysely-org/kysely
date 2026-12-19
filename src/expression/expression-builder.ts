@@ -169,14 +169,10 @@ export interface ExpressionBuilder<DB, TB extends keyof DB> {
    * )
    * ```
    */
-  <
-    RE extends ReferenceExpression<DB, TB>,
-    OP extends BinaryOperatorExpression,
-    VE extends OperandValueExpressionOrList<DB, TB, RE>,
-  >(
+  <RE extends ReferenceExpression<DB, TB>, OP extends BinaryOperatorExpression>(
     lhs: RE,
     op: OP,
-    rhs: VE,
+    rhs: OperandValueExpressionOrList<DB, TB, RE>,
   ): ExpressionWrapper<
     DB,
     TB,
@@ -1099,11 +1095,10 @@ export interface ExpressionBuilder<DB, TB extends keyof DB> {
   parens<
     RE extends ReferenceExpression<DB, TB>,
     OP extends BinaryOperatorExpression,
-    VE extends OperandValueExpressionOrList<DB, TB, RE>,
   >(
     lhs: RE,
     op: OP,
-    rhs: VE,
+    rhs: OperandValueExpressionOrList<DB, TB, RE>,
   ): ExpressionWrapper<
     DB,
     TB,

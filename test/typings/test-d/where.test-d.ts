@@ -174,3 +174,38 @@ function testWhere(db: Kysely<Database>) {
       .where((eb) => eb.selectFrom('pet').select('name')),
   )
 }
+
+async function testWhereValueCallbackWithAnyDB(db: Kysely<any>) {
+  db.selectFrom('person')
+    .selectAll()
+    .where('id', 'in', (eb) => eb.selectFrom('pet').select('owner_id'))
+
+  db.selectFrom('person')
+    .selectAll()
+    .having('id', 'in', (eb) => eb.selectFrom('pet').select('owner_id'))
+
+  db.selectFrom('person')
+    .selectAll()
+    .where((eb) =>
+      eb('id', 'in', (innerEb) => innerEb.selectFrom('pet').select('owner_id')),
+    )
+
+  db.updateTable('person')
+    .set({ first_name: 'a' })
+    .where('id', 'in', (eb) => eb.selectFrom('pet').select('owner_id'))
+
+  db.deleteFrom('person').where('id', 'in', (eb) =>
+    eb.selectFrom('pet').select('owner_id'),
+  )
+
+  db.selectFrom('person').select((eb) =>
+    eb
+      .case()
+      .when('id', 'in', (innerEb) =>
+        innerEb.selectFrom('pet').select('owner_id'),
+      )
+      .then(1)
+      .end()
+      .as('x'),
+  )
+}

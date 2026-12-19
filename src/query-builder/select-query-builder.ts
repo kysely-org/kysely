@@ -103,13 +103,10 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
     Executable<O>,
     Explainable,
     Streamable<O> {
-  where<
-    RE extends ReferenceExpression<DB, TB>,
-    VE extends OperandValueExpressionOrList<DB, TB, RE>,
-  >(
+  where<RE extends ReferenceExpression<DB, TB>>(
     lhs: RE,
     op: ComparisonOperatorExpression,
-    rhs: VE,
+    rhs: OperandValueExpressionOrList<DB, TB, RE>,
   ): SelectQueryBuilder<DB, TB, O>
 
   where<E extends ExpressionOrFactory<DB, TB, SqlBool>>(
@@ -125,13 +122,10 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
     rhs: RRE,
   ): SelectQueryBuilder<DB, TB, O>
 
-  having<
-    RE extends ReferenceExpression<DB, TB>,
-    VE extends OperandValueExpressionOrList<DB, TB, RE>,
-  >(
+  having<RE extends ReferenceExpression<DB, TB>>(
     lhs: RE,
     op: ComparisonOperatorExpression,
-    rhs: VE,
+    rhs: OperandValueExpressionOrList<DB, TB, RE>,
   ): SelectQueryBuilder<DB, TB, O>
 
   having<E extends ExpressionOrFactory<DB, TB, SqlBool>>(
