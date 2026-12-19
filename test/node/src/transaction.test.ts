@@ -11,6 +11,7 @@ import {
   CompiledQuery,
   MssqlDialect,
   MssqlDriver,
+  MysqlDialect,
   MysqlDriver,
   PGliteDriver,
   PostgresDriver,
@@ -1154,5 +1155,134 @@ describe('custom dialect: transaction', () => {
       .with.property('message', 'Transaction is already rolled back')
     expect(executeQueryStub.calledTwice).to.be.true
     expect(rollbackSpy.calledOnce).to.be.true
+  })
+})
+
+describe('mysql driver: transaction', () => {
+  const sandbox = sinon.createSandbox()
+
+  afterEach(() => {
+    sandbox.restore()
+  })
+
+  function createMockPool() {
+    const queryStub = sandbox.stub()
+    const releaseStub = sandbox.stub()
+    const destroyStub = sandbox.stub()
+    const connection = {
+      config: {},
+      connect: sandbox.stub(),
+      destroy: destroyStub,
+      query: queryStub,
+      release: releaseStub,
+      threadId: 1,
+    }
+    const pool = {
+      getConnection: (cb: (err: unknown, conn: typeof connection) => void) =>
+        cb(null, connection),
+      end: (cb: (err: unknown) => void) => cb(null),
+    }
+    const db = new Kysely<Database>({
+      dialect: new MysqlDialect({
+        pool: pool as never,
+      }),
+    })
+
+    return { db, queryStub, releaseStub, destroyStub }
+  }
+
+  it('should discard the connection when rollback fails in db.transaction()', async () => {
+    const { db, queryStub, releaseStub, destroyStub } = createMockPool()
+    queryStub.callsFake(
+      (
+        sqlText: string,
+        _params: unknown,
+        cb: (err: unknown, res?: unknown) => void,
+      ) => {
+        if (sqlText === 'rollback') {
+          cb(new Error('rollback failed'))
+        } else {
+          cb(null, [])
+        }
+      },
+    )
+
+    try {
+      await expect(
+        db.transaction().execute(async () => {
+          throw new Error('oops')
+        }),
+      ).to.be.rejectedWith('rollback failed')
+
+      expect(destroyStub.calledOnce).to.be.true
+      expect(releaseStub.notCalled).to.be.true
+    } finally {
+      await db.destroy()
+    }
+  })
+
+  it('should discard the connection when rollback fails in db.startTransaction()', async () => {
+    const { db, queryStub, releaseStub, destroyStub } = createMockPool()
+    queryStub.callsFake(
+      (
+        sqlText: string,
+        _params: unknown,
+        cb: (err: unknown, res?: unknown) => void,
+      ) => {
+        if (sqlText === 'rollback') {
+          cb(new Error('rollback failed'))
+        } else {
+          cb(null, [])
+        }
+      },
+    )
+
+    try {
+      const trx = await db.startTransaction().execute()
+      await expect(trx.rollback().execute()).to.be.rejectedWith(
+        'rollback failed',
+      )
+
+      expect(destroyStub.calledOnce).to.be.true
+      expect(releaseStub.notCalled).to.be.true
+    } finally {
+      await db.destroy()
+    }
+  })
+
+  it('should reject follow-up queries on the same connection after rollback fails inside db.connection()', async () => {
+    const { db, queryStub, releaseStub, destroyStub } = createMockPool()
+    queryStub.callsFake(
+      (
+        sqlText: string,
+        _params: unknown,
+        cb: (err: unknown, res?: unknown) => void,
+      ) => {
+        if (sqlText === 'rollback') {
+          cb(new Error('rollback failed'))
+        } else {
+          cb(null, [])
+        }
+      },
+    )
+
+    try {
+      await db.connection().execute(async (conn) => {
+        await expect(
+          conn.transaction().execute(async () => {
+            throw new Error('oops')
+          }),
+        ).to.be.rejectedWith('rollback failed')
+
+        await expect(
+          conn.selectFrom('person').selectAll().execute(),
+        ).to.be.rejectedWith('MySQL connection has been discarded')
+      })
+
+      expect(destroyStub.calledOnce).to.be.true
+      expect(releaseStub.notCalled).to.be.true
+    } finally {
+      await db.destroy()
+    }
   })
 })

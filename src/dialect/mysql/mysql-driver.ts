@@ -20,6 +20,7 @@ import type {
 } from './mysql-dialect-config.js'
 
 const PRIVATE_RELEASE_METHOD: unique symbol = Symbol()
+const PRIVATE_MARK_FOR_DISCARD_METHOD: unique symbol = Symbol()
 
 export class MysqlDriver implements Driver {
   readonly #config: MysqlDialectConfig
@@ -93,8 +94,13 @@ export class MysqlDriver implements Driver {
     await connection.executeQuery(CompiledQuery.raw('commit'))
   }
 
-  async rollbackTransaction(connection: DatabaseConnection): Promise<void> {
-    await connection.executeQuery(CompiledQuery.raw('rollback'))
+  async rollbackTransaction(connection: MysqlConnection): Promise<void> {
+    try {
+      await connection.executeQuery(CompiledQuery.raw('rollback'))
+    } catch (err) {
+      connection[PRIVATE_MARK_FOR_DISCARD_METHOD]()
+      throw err
+    }
   }
 
   async savepoint(
@@ -174,6 +180,7 @@ class MysqlConnection implements DatabaseConnection {
   readonly #controlConnection: MysqlDialectConfig['controlConnection']
   #cid?: number
   #queryId?: QueryId
+  #discarded?: boolean
 
   constructor(
     connection: MysqlPoolConnection,
@@ -202,6 +209,8 @@ class MysqlConnection implements DatabaseConnection {
     if (threadId != null) {
       this.#cid = threadId
     } else {
+      this.#assertNotDiscarded()
+
       const [{ cid }] = (await this.#executeQuery(
         CompiledQuery.raw(`select connection_id() as cid`),
       )) as never as [{ cid: string }]
@@ -211,6 +220,8 @@ class MysqlConnection implements DatabaseConnection {
   }
 
   async executeQuery<O>(compiledQuery: CompiledQuery): Promise<QueryResult<O>> {
+    this.#assertNotDiscarded()
+
     try {
       // this helps ensure we don't cancel the wrong query when aborted.
       this.#queryId = compiledQuery.queryId
@@ -265,6 +276,8 @@ class MysqlConnection implements DatabaseConnection {
     compiledQuery: CompiledQuery,
     _chunkSize: number,
   ): AsyncIterableIterator<QueryResult<O>> {
+    this.#assertNotDiscarded()
+
     // this helps ensure we don't cancel the wrong query when aborted.
     this.#queryId = compiledQuery.queryId
 
@@ -297,7 +310,21 @@ class MysqlConnection implements DatabaseConnection {
   }
 
   [PRIVATE_RELEASE_METHOD](): void {
-    this.#connection.release()
+    if (this.#discarded) {
+      this.#connection.destroy()
+    } else {
+      this.#connection.release()
+    }
+  }
+
+  [PRIVATE_MARK_FOR_DISCARD_METHOD](): void {
+    this.#discarded = true
+  }
+
+  #assertNotDiscarded(): void {
+    if (this.#discarded) {
+      throw new Error('MySQL connection has been discarded')
+    }
   }
 
   #executeQuery(compiledQuery: CompiledQuery): Promise<MysqlQueryResult> {
