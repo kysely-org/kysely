@@ -34,6 +34,7 @@ import { Deferred } from '../../util/deferred.js'
 const PRIVATE_RESET_METHOD: unique symbol = Symbol()
 const PRIVATE_DESTROY_METHOD: unique symbol = Symbol()
 const PRIVATE_VALIDATE_METHOD: unique symbol = Symbol()
+const PRIVATE_IS_DISCARDED_METHOD: unique symbol = Symbol()
 
 export class MssqlDriver implements Driver {
   readonly #config: MssqlDialectConfig
@@ -122,7 +123,10 @@ export class MssqlDriver implements Driver {
   }
 
   async releaseConnection(connection: MssqlConnection): Promise<void> {
-    if (this.#config.resetConnectionsOnRelease) {
+    if (
+      this.#config.resetConnectionsOnRelease &&
+      !connection[PRIVATE_IS_DISCARDED_METHOD]()
+    ) {
       await connection[PRIVATE_RESET_METHOD]()
     }
 
@@ -141,6 +145,7 @@ class MssqlConnection implements DatabaseConnection {
   readonly #isolationLevels: IsolationLevels
   readonly #tedious: Tedious
   #inflightRequest: MssqlRequest<any> | undefined
+  #discarded?: boolean
 
   constructor(
     connection: TediousConnection,
@@ -154,6 +159,8 @@ class MssqlConnection implements DatabaseConnection {
   }
 
   async beginTransaction(settings: TransactionSettings): Promise<void> {
+    this.#assertNotDiscarded()
+
     const { isolationLevel } = settings
 
     const tediousIsolationLevel = isolationLevel
@@ -200,6 +207,8 @@ class MssqlConnection implements DatabaseConnection {
   }
 
   async commitTransaction(): Promise<void> {
+    this.#assertNotDiscarded()
+
     await new Promise((resolve, reject) =>
       this.#connection.commitTransaction((error) => {
         if (error) reject(error)
@@ -252,6 +261,8 @@ class MssqlConnection implements DatabaseConnection {
   }
 
   async executeQuery<O>(compiledQuery: CompiledQuery): Promise<QueryResult<O>> {
+    this.#assertNotDiscarded()
+
     try {
       const { rowCount, rows } = await this.#execute(compiledQuery)
 
@@ -265,6 +276,8 @@ class MssqlConnection implements DatabaseConnection {
   }
 
   async rollbackTransaction(savepointName?: string): Promise<void> {
+    this.#assertNotDiscarded()
+
     try {
       await new Promise((resolve, reject) =>
         this.#connection.rollbackTransaction((error) => {
@@ -272,14 +285,22 @@ class MssqlConnection implements DatabaseConnection {
           else resolve(undefined)
         }, savepointName),
       )
-    } finally {
+    } catch (err) {
       if (!savepointName) {
+        this.#discarded = true
+      }
+
+      throw err
+    } finally {
+      if (!savepointName && !this.#discarded) {
         await this.#restoreIsolationLevel()
       }
     }
   }
 
   async savepoint(savepointName: string): Promise<void> {
+    this.#assertNotDiscarded()
+
     await new Promise((resolve, reject) =>
       this.#connection.saveTransaction((error) => {
         if (error) reject(error)
@@ -292,6 +313,8 @@ class MssqlConnection implements DatabaseConnection {
     compiledQuery: CompiledQuery,
     chunkSize: number,
   ): AsyncIterableIterator<QueryResult<O>> {
+    this.#assertNotDiscarded()
+
     this.#inflightRequest = new MssqlRequest<O>({
       compiledQuery,
       streamChunkSize: chunkSize,
@@ -401,6 +424,8 @@ class MssqlConnection implements DatabaseConnection {
   }
 
   async [PRIVATE_RESET_METHOD](): Promise<void> {
+    this.#assertNotDiscarded()
+
     await new Promise<void>((resolve, reject) => {
       this.#connection.reset((error) => {
         if (error) {
@@ -413,7 +438,7 @@ class MssqlConnection implements DatabaseConnection {
   }
 
   async [PRIVATE_VALIDATE_METHOD](query: boolean): Promise<boolean> {
-    if (this.#hasSocketError || this.#isConnectionClosed()) {
+    if (this.#discarded || this.#hasSocketError || this.#isConnectionClosed()) {
       return false
     }
 
@@ -427,6 +452,16 @@ class MssqlConnection implements DatabaseConnection {
       return true
     } catch {
       return false
+    }
+  }
+
+  [PRIVATE_IS_DISCARDED_METHOD](): boolean {
+    return Boolean(this.#discarded)
+  }
+
+  #assertNotDiscarded(): void {
+    if (this.#discarded) {
+      throw new Error('MSSQL connection has been discarded')
     }
   }
 

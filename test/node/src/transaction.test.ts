@@ -1,4 +1,5 @@
 import * as sinon from 'sinon'
+import { EventEmitter } from 'node:events'
 import { setImmediate } from 'node:timers/promises'
 import * as Tarn from 'tarn'
 import * as Tedious from 'tedious'
@@ -1154,5 +1155,188 @@ describe('custom dialect: transaction', () => {
       .with.property('message', 'Transaction is already rolled back')
     expect(executeQueryStub.calledTwice).to.be.true
     expect(rollbackSpy.calledOnce).to.be.true
+  })
+})
+
+describe('mssql driver: transaction', () => {
+  const sandbox = sinon.createSandbox()
+
+  afterEach(() => {
+    sandbox.restore()
+  })
+
+  function createMockMssqlDb() {
+    const connections: Array<{
+      close: sinon.SinonStub
+      rollbackTransaction: sinon.SinonStub
+    }> = []
+
+    const db = new Kysely<Database>({
+      dialect: new MssqlDialect({
+        tarn: {
+          ...Tarn,
+          options: { min: 0, max: 1 },
+        },
+        tedious: {
+          ...Tedious,
+          Request: class MockRequest extends EventEmitter {
+            readonly sql: string
+            readonly cb: (err: unknown, rowCount: number) => void
+            constructor(
+              sql: string,
+              cb: (err: unknown, rowCount: number) => void,
+            ) {
+              super()
+              this.sql = sql
+              this.cb = cb
+            }
+            addParameter() {
+              return this
+            }
+          } as never,
+          connectionFactory: () => {
+            const closeStub = sandbox.stub().callsFake(function (this: {
+              emit: (ev: string) => void
+            }) {
+              this.emit('end')
+            })
+            const rollbackStub = sandbox
+              .stub()
+              .callsFake((cb: (err?: unknown) => void) =>
+                cb(new Error('rollback failed')),
+              )
+
+            const listeners = new Map<string, Array<(...args: any[]) => void>>()
+            const conn = {
+              closed: false,
+              on(ev: string, fn: (...args: any[]) => void) {
+                const arr = listeners.get(ev) ?? []
+                arr.push(fn)
+                listeners.set(ev, arr)
+                return this
+              },
+              once(ev: string, fn: (...args: any[]) => void) {
+                const wrapper = (...args: any[]) => {
+                  this.off(ev, wrapper)
+                  fn(...args)
+                }
+                return this.on(ev, wrapper)
+              },
+              off(ev: string, fn: (...args: any[]) => void) {
+                listeners.set(
+                  ev,
+                  (listeners.get(ev) ?? []).filter((f) => f !== fn),
+                )
+                return this
+              },
+              emit(ev: string, ...args: any[]) {
+                for (const fn of [...(listeners.get(ev) ?? [])]) {
+                  fn(...args)
+                }
+              },
+              connect: (cb: (err?: unknown) => void) => cb(),
+              close: closeStub,
+              beginTransaction: (cb: (err?: unknown) => void) => cb(),
+              commitTransaction: (cb: (err?: unknown) => void) => cb(),
+              rollbackTransaction: rollbackStub,
+              execSql: (
+                req: EventEmitter & {
+                  sql: string
+                  cb: (err: unknown, rowCount: number) => void
+                },
+              ) => {
+                queueMicrotask(() => {
+                  if (req.sql.includes('sys.dm_exec_sessions')) {
+                    req.emit('row', [
+                      { metadata: { colName: 'level' }, value: 2 },
+                    ])
+                  }
+                  req.cb(null, 0)
+                  req.emit('requestCompleted')
+                })
+              },
+              cancel: () => false,
+              reset: (cb: (err?: unknown) => void) => cb(),
+            }
+            connections.push({
+              close: closeStub,
+              rollbackTransaction: rollbackStub,
+            })
+            return conn as never
+          },
+        },
+      }),
+    })
+
+    return { db, connections }
+  }
+
+  it('should discard the connection when rollback fails in db.transaction()', async () => {
+    const { db, connections } = createMockMssqlDb()
+
+    try {
+      await expect(
+        db.transaction().execute(async () => {
+          throw new Error('oops')
+        }),
+      ).to.be.rejectedWith('rollback failed')
+
+      // Next transaction must acquire a fresh connection (old one destroyed)
+      await db
+        .startTransaction()
+        .execute()
+        .then((t) => t.commit().execute())
+      expect(connections).to.have.lengthOf(2)
+      expect(connections[0].close.calledOnce).to.be.true
+    } finally {
+      await db.destroy()
+    }
+  })
+
+  it('should discard the connection when rollback fails in db.startTransaction()', async () => {
+    const { db, connections } = createMockMssqlDb()
+
+    try {
+      const trx = await db.startTransaction().execute()
+      await expect(trx.rollback().execute()).to.be.rejectedWith(
+        'rollback failed',
+      )
+
+      await db
+        .startTransaction()
+        .execute()
+        .then((t) => t.commit().execute())
+      expect(connections).to.have.lengthOf(2)
+      expect(connections[0].close.calledOnce).to.be.true
+    } finally {
+      await db.destroy()
+    }
+  })
+
+  it('should reject follow-up queries on the same connection after rollback fails inside db.connection()', async () => {
+    const { db, connections } = createMockMssqlDb()
+
+    try {
+      await db.connection().execute(async (conn) => {
+        await expect(
+          conn.transaction().execute(async () => {
+            throw new Error('oops')
+          }),
+        ).to.be.rejectedWith('rollback failed')
+
+        await expect(
+          conn.selectFrom('person').selectAll().execute(),
+        ).to.be.rejectedWith('MSSQL connection has been discarded')
+      })
+
+      await db
+        .startTransaction()
+        .execute()
+        .then((t) => t.commit().execute())
+      expect(connections).to.have.lengthOf(2)
+      expect(connections[0].close.calledOnce).to.be.true
+    } finally {
+      await db.destroy()
+    }
   })
 })
