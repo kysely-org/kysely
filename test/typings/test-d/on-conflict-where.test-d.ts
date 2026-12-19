@@ -137,3 +137,14 @@ function testImmutableSetColumns() {
       .where('person.employerId', '=', 1)
   })
 }
+
+function testEmptyDoUpdateSetRejected() {
+  db.insertInto('person').onConflict((oc) =>
+    // @ts-expect-error empty object is not allowed in doUpdateSet
+    oc.column('id').doUpdateSet({}),
+  )
+  db.insertInto('person').onConflict((oc) =>
+    // @ts-expect-error empty object returned from callback is not allowed in doUpdateSet
+    oc.column('id').doUpdateSet(() => ({})),
+  )
+}

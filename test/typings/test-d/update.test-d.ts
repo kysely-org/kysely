@@ -249,3 +249,33 @@ async function testUpdateFromReadonlyArray(db: Kysely<Database>) {
 
   expectType<{ first_name: string; name: string; price: number }>(r)
 }
+
+function testEmptyUpdateRejected(db: Kysely<Database>) {
+  expectError(db.updateTable('person').set({}))
+  expectError(db.updateTable('person').set(() => ({})))
+
+  expectError(
+    db
+      .insertInto('person')
+      .values({
+        first_name: 'Jennifer',
+        gender: 'female',
+      })
+      .onDuplicateKeyUpdate({}),
+  )
+  expectError(
+    db
+      .insertInto('person')
+      .values({
+        first_name: 'Jennifer',
+        gender: 'female',
+      })
+      .onDuplicateKeyUpdate(() => ({})),
+  )
+
+  // All-undefined values are allowed in types (e.g. dynamic optional fields) and
+  // validated at compile time.
+  const maybeLastName: string | undefined = undefined
+  db.updateTable('person').set({ last_name: maybeLastName })
+  db.updateTable('person').set({ last_name: undefined })
+}

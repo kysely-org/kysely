@@ -984,5 +984,37 @@ for (const dialect of DIALECTS) {
         expect(result.last_name).to.equal('Barson')
       })
     }
+
+    it('should throw at compile time when an update query has no updates', () => {
+      expect(() =>
+        ctx.db.updateTable('person').where('id', '=', 1).compile(),
+      ).to.throw('update query has no updates')
+
+      expect(() =>
+        ctx.db
+          .updateTable('person')
+          .set({ last_name: undefined })
+          .where('id', '=', 1)
+          .compile(),
+      ).to.throw('update query has no updates')
+
+      expect(() =>
+        ctx.db
+          .insertInto('person')
+          .values({ first_name: 'Jennifer', gender: 'female' })
+          .onConflict((oc) =>
+            oc.column('id').doUpdateSet({ last_name: undefined }),
+          )
+          .compile(),
+      ).to.throw('on conflict do update set has no updates')
+
+      expect(() =>
+        ctx.db
+          .insertInto('person')
+          .values({ first_name: 'Jennifer', gender: 'female' })
+          .onDuplicateKeyUpdate({ last_name: undefined })
+          .compile(),
+      ).to.throw('on duplicate key update has no updates')
+    })
   })
 }
