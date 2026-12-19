@@ -75,7 +75,7 @@ export class PostgresDriver implements Driver {
   }
 
   async beginTransaction(
-    connection: DatabaseConnection,
+    connection: PostgresConnection,
     settings: TransactionSettings,
   ): Promise<void> {
     let sql = 'begin'
@@ -92,7 +92,7 @@ export class PostgresDriver implements Driver {
       }
     }
 
-    await connection.executeQuery(CompiledQuery.raw(sql))
+    await this.#executeTransactionControl(connection, sql)
   }
 
   async commitTransaction(connection: DatabaseConnection): Promise<void> {
@@ -108,8 +108,15 @@ export class PostgresDriver implements Driver {
   }
 
   async rollbackTransaction(connection: PostgresConnection): Promise<void> {
+    await this.#executeTransactionControl(connection, 'rollback')
+  }
+
+  async #executeTransactionControl(
+    connection: PostgresConnection,
+    sql: string,
+  ): Promise<void> {
     try {
-      await connection.executeQuery(CompiledQuery.raw('rollback'))
+      await connection.executeQuery(CompiledQuery.raw(sql))
     } catch (err) {
       connection[PRIVATE_MARK_FOR_DISCARD_METHOD]()
       throw err

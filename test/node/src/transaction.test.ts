@@ -26,6 +26,7 @@ import {
   markAsAbortedTransactionErrorOrThrow,
   markAsCommittedTransactionErrorOrThrow,
   PostgresAdapter,
+  PostgresDialect,
   PostgresIntrospector,
   PostgresQueryCompiler,
   sql,
@@ -1154,5 +1155,84 @@ describe('custom dialect: transaction', () => {
       .with.property('message', 'Transaction is already rolled back')
     expect(executeQueryStub.calledTwice).to.be.true
     expect(rollbackSpy.calledOnce).to.be.true
+  })
+})
+
+describe('postgres driver: transaction', () => {
+  const sandbox = sinon.createSandbox()
+
+  afterEach(() => {
+    sandbox.restore()
+  })
+
+  function createMockPool() {
+    const queryStub = sandbox.stub()
+    const releaseStub = sandbox.stub()
+    const client = {
+      query: queryStub,
+      release: releaseStub,
+    }
+    const pool = {
+      connect: sandbox.stub().resolves(client),
+      end: sandbox.stub().resolves(),
+    }
+    const db = new Kysely<Database>({
+      dialect: new PostgresDialect({
+        pool: pool as never,
+      }),
+    })
+
+    return { db, queryStub, releaseStub }
+  }
+
+  it('should discard the client when begin times out in db.transaction()', async () => {
+    const { db, queryStub, releaseStub } = createMockPool()
+    queryStub.rejects(new Error('Query read timeout'))
+
+    try {
+      await expect(db.transaction().execute(async () => {})).to.be.rejectedWith(
+        'Query read timeout',
+      )
+
+      expect(releaseStub.calledOnceWithExactly(true)).to.be.true
+    } finally {
+      await db.destroy()
+    }
+  })
+
+  it('should discard the client when begin times out in db.startTransaction()', async () => {
+    const { db, queryStub, releaseStub } = createMockPool()
+    queryStub.rejects(new Error('Query read timeout'))
+
+    try {
+      await expect(db.startTransaction().execute()).to.be.rejectedWith(
+        'Query read timeout',
+      )
+
+      expect(releaseStub.calledOnceWithExactly(true)).to.be.true
+    } finally {
+      await db.destroy()
+    }
+  })
+
+  it('should reject follow-up queries on the same connection after begin fails inside db.connection()', async () => {
+    const { db, queryStub, releaseStub } = createMockPool()
+    queryStub.rejects(new Error('Query read timeout'))
+
+    try {
+      await db.connection().execute(async (conn) => {
+        await expect(
+          conn.transaction().execute(async () => {}),
+        ).to.be.rejectedWith('Query read timeout')
+
+        await expect(
+          conn.selectFrom('person').selectAll().execute(),
+        ).to.be.rejectedWith('Postgres connection has been discarded')
+      })
+
+      expect(releaseStub.calledOnceWithExactly(true)).to.be.true
+    } finally {
+      await db.destroy()
+    }
   })
 })
