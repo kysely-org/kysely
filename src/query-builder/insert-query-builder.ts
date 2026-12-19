@@ -19,6 +19,7 @@ import type {
   SimplifySingleResult,
 } from '../util/type-utils.js'
 import {
+  type NonEmptyUpdateObjectExpression,
   type UpdateObjectExpression,
   parseUpdateObjectExpression,
 } from '../parser/update-set-parser.js'
@@ -937,8 +938,8 @@ export class InsertQueryBuilder<DB, TB extends keyof DB, out O>
    * on duplicate key update `updated_at` = ?
    * ```
    */
-  onDuplicateKeyUpdate(
-    update: UpdateObjectExpression<DB, TB, TB>,
+  onDuplicateKeyUpdate<U extends UpdateObjectExpression<DB, TB, TB>>(
+    update: NonEmptyUpdateObjectExpression<DB, TB, TB, U>,
   ): InsertQueryBuilder<DB, TB, O> {
     return new InsertQueryBuilder({
       ...this.#props,

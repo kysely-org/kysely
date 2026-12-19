@@ -12,6 +12,7 @@ import {
 import type { ExpressionOrFactory } from '../parser/expression-parser.js'
 import type { ReferenceExpression } from '../parser/reference-parser.js'
 import {
+  type NonEmptyUpdateObjectExpression,
   type UpdateObjectExpression,
   parseUpdateObjectExpression,
 } from '../parser/update-set-parser.js'
@@ -248,11 +249,18 @@ export class OnConflictBuilder<
    *  "last_name" = excluded."last_name"
    * ```
    */
-  doUpdateSet(
-    update: UpdateObjectExpression<
+  doUpdateSet<
+    U extends UpdateObjectExpression<
       OnConflictUpdateDatabase<DB, TB>,
       OnConflictTables<TB>,
       OnConflictTables<TB>
+    >,
+  >(
+    update: NonEmptyUpdateObjectExpression<
+      OnConflictUpdateDatabase<DB, TB>,
+      OnConflictTables<TB>,
+      OnConflictTables<TB>,
+      U
     >,
   ): OnConflictUpdateBuilder<OnConflictDatabase<DB, TB>, OnConflictTables<TB>> {
     return new OnConflictUpdateBuilder({

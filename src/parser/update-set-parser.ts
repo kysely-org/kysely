@@ -13,6 +13,7 @@ import {
   type ReferenceExpression,
 } from './reference-parser.js'
 import type { AnyColumn, DrainOuterGeneric } from '../util/type-utils.js'
+import type { KyselyTypeError } from '../util/type-error.js'
 
 export type UpdateObject<
   DB,
@@ -37,6 +38,26 @@ export type UpdateObjectExpression<
   TB extends keyof DB,
   UT extends keyof DB = TB,
 > = UpdateObject<DB, TB, UT> | UpdateObjectFactory<DB, TB, UT>
+
+type NonEmptyUpdateObject<DB, UT extends keyof DB, U> = 0 extends 1 & U
+  ? unknown
+  : [keyof U] extends [never]
+    ? KyselyTypeError<'update object cannot be empty'>
+    : [Exclude<keyof U, AnyColumn<DB, UT>>] extends [never]
+      ? unknown
+      : KyselyTypeError<`column '${Exclude<keyof U, AnyColumn<DB, UT>> & string}' does not exist in table`>
+
+export type NonEmptyUpdateObjectExpression<
+  DB,
+  TB extends keyof DB,
+  UT extends keyof DB,
+  U extends UpdateObjectExpression<DB, TB, UT>,
+> =
+  U extends UpdateObjectFactory<DB, TB, UT>
+    ? (
+        eb: ExpressionBuilder<DB, TB>,
+      ) => ReturnType<U> & NonEmptyUpdateObject<DB, UT, ReturnType<U>>
+    : U & NonEmptyUpdateObject<DB, UT, U>
 
 export type ExtractUpdateTypeFromReferenceExpression<
   DB,

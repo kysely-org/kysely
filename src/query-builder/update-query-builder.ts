@@ -37,6 +37,7 @@ import type {
 } from '../util/type-utils.js'
 import { UpdateQueryNode } from '../operation-node/update-query-node.js'
 import {
+  type NonEmptyUpdateObjectExpression,
   type UpdateObjectExpression,
   type ExtractUpdateTypeFromReferenceExpression,
   parseUpdate,
@@ -747,8 +748,8 @@ export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
    *   and `person`.`id` = ?
    * ```
    */
-  set(
-    update: UpdateObjectExpression<DB, TB, UT>,
+  set<U extends UpdateObjectExpression<DB, TB, UT>>(
+    update: NonEmptyUpdateObjectExpression<DB, TB, UT, U>,
   ): UpdateQueryBuilder<DB, UT, TB, O>
 
   set<RE extends ReferenceExpression<DB, UT>>(
