@@ -23,9 +23,18 @@ export type TableExpression<DB, TB extends keyof DB> =
 export type TableExpressionOrList<DB, TB extends keyof DB> =
   TableExpression<DB, TB> | ReadonlyArray<TableExpression<DB, TB>>
 
+export declare const NON_SELECTABLE_TABLES: unique symbol
+
 export type SimpleTableReference<DB> = AnyAliasedTable<DB> | AnyTable<DB>
 export type AnyAliasedTable<DB> = `${AnyTable<DB>} as ${string}`
-export type AnyTable<DB> = keyof DB & string
+export type AnyTable<DB> = 0 extends 1 & DB
+  ? string
+  : Exclude<
+      keyof DB & string,
+      DB extends { readonly [NON_SELECTABLE_TABLES]: infer T extends string }
+        ? T
+        : never
+    >
 
 export type From<DB, TE> = DrainOuterGeneric<{
   [

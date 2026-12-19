@@ -11,6 +11,7 @@ import {
 } from '../parser/binary-operation-parser.js'
 import type { ExpressionOrFactory } from '../parser/expression-parser.js'
 import type { ReferenceExpression } from '../parser/reference-parser.js'
+import type { NON_SELECTABLE_TABLES } from '../parser/table-parser.js'
 import {
   type UpdateObjectExpression,
   parseUpdateObjectExpression,
@@ -280,7 +281,9 @@ export type OnConflictUpdateDatabase<DB, TB extends keyof DB> = {
   [K in keyof DB | 'excluded']: OnConflictTable<
     K extends keyof DB ? DB[K] : DB[TB]
   >
-}
+} & ('excluded' extends keyof DB
+  ? unknown
+  : { readonly [NON_SELECTABLE_TABLES]: 'excluded' })
 
 type OnConflictTable<T> = {
   [C in keyof T]: OnConflictColumn<T[C]>
@@ -301,7 +304,9 @@ type OnConflictColumn<T> =
 // their original column types so reference expressions use the select types.
 export type OnConflictDatabase<DB, TB extends keyof DB> = {
   [K in keyof DB | 'excluded']: K extends keyof DB ? DB[K] : DB[TB]
-}
+} & ('excluded' extends keyof DB
+  ? unknown
+  : { readonly [NON_SELECTABLE_TABLES]: 'excluded' })
 
 export type OnConflictTables<TB> = TB | 'excluded'
 

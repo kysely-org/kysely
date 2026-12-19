@@ -85,8 +85,8 @@ function testUpdateAndSelectTypes() {
       .where((eb) => {
         expectType<Promise<{ createdAt: Date; deletedAt: Date | null }[]>>(
           eb
-            .selectFrom('excluded')
-            .select(['createdAt', 'deletedAt'])
+            .selectFrom('person')
+            .select(['excluded.createdAt', 'excluded.deletedAt'])
             .execute(),
         )
         return eb('person.deletedAt', 'is', null)
@@ -136,4 +136,48 @@ function testImmutableSetColumns() {
       .doUpdateSet({ deletedAt: undefined })
       .where('person.employerId', '=', 1)
   })
+}
+
+function testExcludedIsNotSelectable() {
+  db.insertInto('person').onConflict((oc) =>
+    oc
+      .column('id')
+      .doUpdateSet((eb) => {
+        // @ts-expect-error excluded is not a selectable relation
+        eb.selectFrom('excluded')
+
+        return {
+          // Referencing excluded works:
+          deletedAt: eb.ref('excluded.deletedAt'),
+          // Correlated subquery referencing excluded works:
+          employeeNumber: eb
+            .selectFrom('company')
+            .select('company.id')
+            .whereRef('company.id', '=', 'excluded.employerId')
+            .limit(1),
+        }
+      })
+      .where((eb) => {
+        // @ts-expect-error excluded is not a selectable relation in where subqueries either
+        eb.selectFrom('excluded')
+
+        return eb.exists(
+          eb
+            .selectFrom('company')
+            .select('company.id')
+            .whereRef('company.id', '=', 'excluded.employerId'),
+        )
+      }),
+  )
+
+  // Real table named `excluded` in DB remains selectable:
+  interface DbWithExcluded extends Database {
+    excluded: { id: number; label: string }
+  }
+  const dbWithExcluded = {} as Kysely<DbWithExcluded>
+  dbWithExcluded.insertInto('person').onConflict((oc) =>
+    oc.column('id').doUpdateSet((eb) => ({
+      employeeNumber: eb.selectFrom('excluded').select('excluded.id').limit(1),
+    })),
+  )
 }
