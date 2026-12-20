@@ -1300,14 +1300,30 @@ describe('custom dialect: controlled transaction', () => {
     await expect(trx.rollback().execute()).to.be.rejectedWith(rollbackError)
 
     expect(trx.isCommitted).to.be.false
-    expect(trx.isRolledBack).to.be.true
+    expect(trx.isRolledBack).to.be.false
     await expect(
       trx.selectFrom('person').selectAll().execute(),
-    ).to.be.rejectedWith('Transaction is already rolled back')
+    ).to.be.rejectedWith('Transaction is in an unknown state')
+    await expect(trx.commit().execute()).to.be.rejectedWith(
+      'Transaction is in an unknown state',
+    )
     await expect(trx.rollback().execute()).to.be.rejectedWith(
-      'Transaction is already rolled back',
+      'Transaction is in an unknown state',
     )
     expect(querySpy.notCalled).to.be.true
+    expect(releaseSpy.calledOnce).to.be.true
+  })
+
+  it('should report committed when a failed rollback reports a commit', async () => {
+    const trx = await db.startTransaction().execute()
+    const releaseSpy = sandbox.spy(driver, 'releaseConnection')
+    const rollbackError = new CommittedTransactionError()
+    sandbox.stub(driver, 'rollbackTransaction').rejects(rollbackError)
+
+    await expect(trx.rollback().execute()).to.be.rejectedWith(rollbackError)
+
+    expect(trx.isCommitted).to.be.true
+    expect(trx.isRolledBack).to.be.false
     expect(releaseSpy.calledOnce).to.be.true
   })
 
@@ -1701,6 +1717,31 @@ describe('custom dialect: controlled transaction', () => {
     expect(consumer.calledOnce).to.be.true
   })
 
+  it('should reject every action after a failed commit and a failed rollback', async () => {
+    sandbox
+      .stub(driver, 'commitTransaction')
+      .rejects(new Error('commit failed'))
+    sandbox
+      .stub(driver, 'rollbackTransaction')
+      .rejects(new Error('rollback failed'))
+    const releaseSpy = sandbox.spy(driver, 'releaseConnection')
+    const trx = await db.startTransaction().execute()
+    await expect(trx.commit().execute()).to.be.rejectedWith('commit failed')
+    await expect(trx.rollback().execute()).to.be.rejectedWith('rollback failed')
+    const consumer = sandbox.spy(async () => undefined)
+
+    expect(trx.isCommitted).to.be.false
+    expect(trx.isRolledBack).to.be.false
+    await expect(trx.rollback().execute()).to.be.rejectedWith(
+      'Transaction is in an unknown state',
+    )
+    expect(() => trx.getExecutor().provideConnection(consumer)).to.throw(
+      'Transaction is in an unknown state',
+    )
+    expect(consumer.notCalled).to.be.true
+    expect(releaseSpy.calledOnce).to.be.true
+  })
+
   it('should allow rolling back after a failed commit', async () => {
     sandbox
       .stub(driver, 'commitTransaction')
@@ -1711,14 +1752,18 @@ describe('custom dialect: controlled transaction', () => {
     await expect(trx.commit().execute()).to.be.rejectedWith('commit failed')
 
     await trx.rollback().execute()
-    expect(rollbackSpy.calledOnce).to.be.true
     expect(releaseSpy.calledOnce).to.be.true
-    expect(trx.isRolledBack).to.be.true
+    expect(trx.isCommitted).to.be.false
+    expect(trx.isRolledBack).to.be.false
+    await expect(trx.rollback().execute()).to.be.rejectedWith(
+      'Transaction is in an unknown state',
+    )
+    expect(rollbackSpy.calledOnce).to.be.true
   })
 
   for (const command of ['commit', 'rollback'] as const) {
     const message = `Transaction is already ${command === 'commit' ? 'committed' : 'rolled back'}`
-    const queuedMessage = `Transaction is already ${command === 'commit' ? 'committing' : 'rolled back'}`
+    const queuedMessage = `Transaction is already ${command === 'commit' ? 'committing' : 'rolling back'}`
 
     it(`should reject saved commands after ${command}`, async () => {
       const trx = await startTransactionWithSavepoint()
@@ -1863,7 +1908,7 @@ describe('custom dialect: controlled transaction', () => {
     const completion = trx.rollback().execute()
     const query = expect(
       trx.selectFrom('person').selectAll().execute(),
-    ).to.be.rejectedWith('Transaction is already rolled back')
+    ).to.be.rejectedWith('Transaction is already rolling back')
 
     finished.reject(rollbackError)
     expect(await completion.catch((error: unknown) => error)).to.equal(
@@ -2121,7 +2166,7 @@ describe('custom dialect: controlled transaction', () => {
     await completion
     expect(await queuedQuery)
       .to.be.instanceOf(Error)
-      .with.property('message', 'Transaction is already rolled back')
+      .with.property('message', 'Transaction is already rolling back')
     expect(executeQueryStub.calledOnce).to.be.true
     expect(rollbackSpy.calledOnce).to.be.true
   })
