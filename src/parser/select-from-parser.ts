@@ -20,5 +20,9 @@ export type SelectFrom<
       ? SelectQueryBuilder<ShadowTableWith<DB, A, DB[T]>, TB | A, {}>
       : never
     : TE extends ReadonlyArray<infer T>
-      ? SelectQueryBuilder<From<DB, T>, FromTables<DB, TB, T>, {}>
+      ? SelectQueryBuilder<
+          From<DB, T>,
+          string extends keyof DB ? string : FromTables<DB, TB, T>,
+          {}
+        >
       : SelectQueryBuilder<From<DB, TE>, FromTables<DB, TB, TE>, {}>

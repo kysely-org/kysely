@@ -2,7 +2,11 @@ import type {
   ComparisonOperatorExpression,
   OperandValueExpressionOrList,
 } from '../parser/binary-operation-parser.js'
-import type { ReferenceExpression } from '../parser/reference-parser.js'
+import type {
+  ReferenceExpression,
+  LooseReferenceExpression,
+  ValidReferenceExpression,
+} from '../parser/reference-parser.js'
 
 export interface HavingInterface<DB, TB extends keyof DB> {
   /**
@@ -10,10 +14,10 @@ export interface HavingInterface<DB, TB extends keyof DB> {
    * instead of a `where` statement.
    */
   having<
-    RE extends ReferenceExpression<DB, TB>,
+    RE extends LooseReferenceExpression<DB, TB>,
     VE extends OperandValueExpressionOrList<DB, TB, RE>,
   >(
-    lhs: RE,
+    lhs: ValidReferenceExpression<DB, TB, RE>,
     op: ComparisonOperatorExpression,
     rhs: VE,
   ): HavingInterface<DB, TB>

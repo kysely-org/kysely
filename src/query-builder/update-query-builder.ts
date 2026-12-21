@@ -1,3 +1,4 @@
+import { ParseRowsPlugin } from '../plugin/parse-rows/parse-rows-plugin.js'
 import type { OperationNodeSource } from '../operation-node/operation-node-source.js'
 import type { CompiledQuery } from '../query-compiler/compiled-query.js'
 import {
@@ -5,6 +6,8 @@ import {
   type JoinReferenceExpression,
   type NullifyTablesAndShadowWith,
   parseJoin,
+  type JoinTableExpression,
+  type ValidJoinTableExpression,
 } from '../parser/join-parser.js'
 import {
   type ShadowTableWith,
@@ -13,6 +16,7 @@ import {
   type FromTables,
   parseTableExpressionOrList,
   type TableExpressionOrList,
+  type ValidTableExpression,
 } from '../parser/table-parser.js'
 import {
   parseSelectArg,
@@ -26,7 +30,11 @@ import type {
   ReturningCallbackRow,
   ReturningRow,
 } from '../parser/returning-parser.js'
-import type { ReferenceExpression } from '../parser/reference-parser.js'
+import type {
+  ReferenceExpression,
+  LooseReferenceExpression,
+  ValidReferenceExpression,
+} from '../parser/reference-parser.js'
 import { QueryNode } from '../operation-node/query-node.js'
 import type {
   NarrowPartial,
@@ -92,6 +100,11 @@ import type {
   ExecuteTakeFirstOrThrowOptions,
 } from '../util/executable.js'
 import type { AbortableQueryOptions } from '../util/abort.js'
+import type {
+  StandardSchemaV1,
+  ValidRowSchema,
+} from '../util/standard-schema.js'
+import type { SelectQueryBuilder } from './select-query-builder.js'
 
 export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
   implements
@@ -112,10 +125,10 @@ export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
   }
 
   where<
-    RE extends ReferenceExpression<DB, TB>,
+    RE extends LooseReferenceExpression<DB, TB>,
     VE extends OperandValueExpressionOrList<DB, TB, RE>,
   >(
-    lhs: RE,
+    lhs: ValidReferenceExpression<DB, TB, RE>,
     op: ComparisonOperatorExpression,
     rhs: VE,
   ): UpdateQueryBuilder<DB, UT, TB, O>
@@ -237,15 +250,15 @@ export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
    * where "pet"."owner_id" = "person"."id"
    * ```
    */
-  from<TE extends TableExpression<DB, TB>>(
-    table: ReadonlyArray<TE>,
+  from<TE extends JoinTableExpression<DB, TB>>(
+    table: ValidJoinTableExpression<DB, TE>,
   ): UpdateQueryBuilder<From<DB, TE>, UT, FromTables<DB, TB, TE>, O>
 
   from<TE extends TableExpression<DB, TB>>(
-    table: TE,
+    table: ReadonlyArray<ValidTableExpression<DB, TE>>,
   ): UpdateQueryBuilder<From<DB, TE>, UT, FromTables<DB, TB, TE>, O>
 
-  from(from: TableExpressionOrList<any, any>): any {
+  from(from: any): any {
     return new UpdateQueryBuilder({
       ...this.#props,
       queryNode: UpdateQueryNode.cloneWithFromItems(
@@ -365,19 +378,22 @@ export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
    * ```
    */
   innerJoin<
-    TE extends TableExpression<DB, TB>,
+    TE extends JoinTableExpression<DB, TB>,
     K1 extends JoinReferenceExpression<DB, TB, TE>,
     K2 extends JoinReferenceExpression<DB, TB, TE>,
   >(
-    table: TE,
+    table: ValidJoinTableExpression<DB, TE>,
     k1: K1,
     k2: K2,
   ): UpdateQueryBuilderWithInnerJoin<DB, UT, TB, O, TE>
 
   innerJoin<
-    TE extends TableExpression<DB, TB>,
+    TE extends JoinTableExpression<DB, TB>,
     const FN extends JoinCallbackExpression<DB, TB, TE>,
-  >(table: TE, callback: FN): UpdateQueryBuilderWithInnerJoin<DB, UT, TB, O, TE>
+  >(
+    table: ValidJoinTableExpression<DB, TE>,
+    callback: FN,
+  ): UpdateQueryBuilderWithInnerJoin<DB, UT, TB, O, TE>
 
   innerJoin(...args: any): any {
     return this.#join('InnerJoin', args)
@@ -387,19 +403,22 @@ export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
    * Just like {@link innerJoin} but adds a left join instead of an inner join.
    */
   leftJoin<
-    TE extends TableExpression<DB, TB>,
+    TE extends JoinTableExpression<DB, TB>,
     K1 extends JoinReferenceExpression<DB, TB, TE>,
     K2 extends JoinReferenceExpression<DB, TB, TE>,
   >(
-    table: TE,
+    table: ValidJoinTableExpression<DB, TE>,
     k1: K1,
     k2: K2,
   ): UpdateQueryBuilderWithLeftJoin<DB, UT, TB, O, TE>
 
   leftJoin<
-    TE extends TableExpression<DB, TB>,
+    TE extends JoinTableExpression<DB, TB>,
     const FN extends JoinCallbackExpression<DB, TB, TE>,
-  >(table: TE, callback: FN): UpdateQueryBuilderWithLeftJoin<DB, UT, TB, O, TE>
+  >(
+    table: ValidJoinTableExpression<DB, TE>,
+    callback: FN,
+  ): UpdateQueryBuilderWithLeftJoin<DB, UT, TB, O, TE>
 
   leftJoin(...args: any): any {
     return this.#join('LeftJoin', args)
@@ -417,24 +436,24 @@ export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
    * non-nullable types.
    */
   rightJoin<
-    TE extends TableExpression<DB, TB>,
+    TE extends JoinTableExpression<DB, TB>,
     K1 extends JoinReferenceExpression<DB, TB, TE>,
     K2 extends JoinReferenceExpression<DB, TB, TE>,
     R,
   >(
     this: Compilable<R>,
-    table: TE,
+    table: ValidJoinTableExpression<DB, TE>,
     k1: K1,
     k2: K2,
   ): UpdateQueryBuilderWithRightJoin<DB, UT, TB, R, TE>
 
   rightJoin<
-    TE extends TableExpression<DB, TB>,
+    TE extends JoinTableExpression<DB, TB>,
     const FN extends JoinCallbackExpression<DB, TB, TE>,
     R,
   >(
     this: Compilable<R>,
-    table: TE,
+    table: ValidJoinTableExpression<DB, TE>,
     callback: FN,
   ): UpdateQueryBuilderWithRightJoin<DB, UT, TB, R, TE>
 
@@ -449,24 +468,24 @@ export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
    * nullable, including values that can't be `null`.
    */
   fullJoin<
-    TE extends TableExpression<DB, TB>,
+    TE extends JoinTableExpression<DB, TB>,
     K1 extends JoinReferenceExpression<DB, TB, TE>,
     K2 extends JoinReferenceExpression<DB, TB, TE>,
     R,
   >(
     this: Compilable<R>,
-    table: TE,
+    table: ValidJoinTableExpression<DB, TE>,
     k1: K1,
     k2: K2,
   ): UpdateQueryBuilderWithFullJoin<DB, UT, TB, R, TE>
 
   fullJoin<
-    TE extends TableExpression<DB, TB>,
+    TE extends JoinTableExpression<DB, TB>,
     const FN extends JoinCallbackExpression<DB, TB, TE>,
     R,
   >(
     this: Compilable<R>,
-    table: TE,
+    table: ValidJoinTableExpression<DB, TE>,
     callback: FN,
   ): UpdateQueryBuilderWithFullJoin<DB, UT, TB, R, TE>
 
@@ -751,8 +770,8 @@ export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
     update: UpdateObjectExpression<DB, TB, UT>,
   ): UpdateQueryBuilder<DB, UT, TB, O>
 
-  set<RE extends ReferenceExpression<DB, UT>>(
-    key: RE,
+  set<RE extends LooseReferenceExpression<DB, UT>>(
+    key: ValidReferenceExpression<DB, UT, RE>,
     value: ValueExpression<
       DB,
       TB,
@@ -1167,6 +1186,19 @@ export class UpdateQueryBuilder<DB, UT extends keyof DB, TB extends keyof DB, O>
   }
 
   /**
+   * Similar to {@link SelectQueryBuilder.$parseRows}.
+   */
+  $parseRows<S extends StandardSchemaV1, R>(
+    this: Compilable<R>,
+    rowSchema: S & ValidRowSchema<R, S>,
+  ): Executable<StandardSchemaV1.InferOutput<S>> &
+    Streamable<StandardSchemaV1.InferOutput<S>>
+
+  $parseRows(rowSchema: StandardSchemaV1): Executable<any> & Streamable<any> {
+    return this.withPlugin(new ParseRowsPlugin(rowSchema)) as never
+  }
+
+  /**
    * Returns a copy of this UpdateQueryBuilder instance with the given plugin installed.
    */
   withPlugin(plugin: KyselyPlugin): UpdateQueryBuilder<DB, UT, TB, O> {
@@ -1296,34 +1328,38 @@ export interface UpdateQueryBuilderProps {
   readonly executor: QueryExecutor
 }
 
+type UpdateJoinResultForUnknownTable<O> = UpdateQueryBuilder<any, any, any, O>
+
 export type UpdateQueryBuilderWithInnerJoin<
   DB,
   UT extends keyof DB,
   TB extends keyof DB,
   O,
-  TE extends TableExpression<DB, TB>,
+  TE extends JoinTableExpression<DB, TB>,
 > = TE extends `${infer T} as ${infer A}`
   ? T extends keyof DB
     ? UpdateQueryBuilder<ShadowTableWith<DB, A, DB[T]>, UT, TB | A, O>
-    : never
+    : UpdateJoinResultForUnknownTable<O>
   : TE extends keyof DB
     ? UpdateQueryBuilder<DB, UT, TB | TE, O>
     : TE extends AliasedExpression<infer QO, infer QA>
       ? UpdateQueryBuilder<ShadowTableWith<DB, QA, QO>, UT, TB | QA, O>
       : TE extends (qb: any) => AliasedExpression<infer QO, infer QA>
         ? UpdateQueryBuilder<ShadowTableWith<DB, QA, QO>, UT, TB | QA, O>
-        : never
+        : TE extends string
+          ? UpdateJoinResultForUnknownTable<O>
+          : never
 
 export type UpdateQueryBuilderWithLeftJoin<
   DB,
   UT extends keyof DB,
   TB extends keyof DB,
   O,
-  TE extends TableExpression<DB, TB>,
+  TE extends JoinTableExpression<DB, TB>,
 > = TE extends `${infer T} as ${infer A}`
   ? T extends keyof DB
     ? UpdateQueryBuilder<ShadowTableWith<DB, A, Nullable<DB[T]>>, UT, TB | A, O>
-    : never
+    : UpdateJoinResultForUnknownTable<O>
   : TE extends keyof DB
     ? UpdateQueryBuilder<
         ShadowTableWith<DB, TE, Nullable<DB[TE]>>,
@@ -1345,7 +1381,9 @@ export type UpdateQueryBuilderWithLeftJoin<
             TB | QA,
             O
           >
-        : never
+        : TE extends string
+          ? UpdateJoinResultForUnknownTable<O>
+          : never
 
 type UpdateOutputAfterRightOrFullJoin<UT, TB, O> = [Exclude<TB, UT>] extends [
   never,
@@ -1360,7 +1398,7 @@ export type UpdateQueryBuilderWithRightJoin<
   UT extends keyof DB,
   TB extends keyof DB,
   O,
-  TE extends TableExpression<DB, TB>,
+  TE extends JoinTableExpression<DB, TB>,
 > = TE extends `${infer T} as ${infer A}`
   ? T extends keyof DB
     ? UpdateQueryBuilder<
@@ -1369,7 +1407,9 @@ export type UpdateQueryBuilderWithRightJoin<
         TB | A,
         UpdateOutputAfterRightOrFullJoin<UT, TB, O>
       >
-    : never
+    : UpdateJoinResultForUnknownTable<
+        UpdateOutputAfterRightOrFullJoin<UT, TB, O>
+      >
   : TE extends keyof DB
     ? UpdateQueryBuilder<
         NullifyTablesAndShadowWith<DB, Exclude<TB, UT>, TE, DB[TE]>,
@@ -1391,14 +1431,18 @@ export type UpdateQueryBuilderWithRightJoin<
             TB | QA,
             UpdateOutputAfterRightOrFullJoin<UT, TB, O>
           >
-        : never
+        : TE extends string
+          ? UpdateJoinResultForUnknownTable<
+              UpdateOutputAfterRightOrFullJoin<UT, TB, O>
+            >
+          : never
 
 export type UpdateQueryBuilderWithFullJoin<
   DB,
   UT extends keyof DB,
   TB extends keyof DB,
   O,
-  TE extends TableExpression<DB, TB>,
+  TE extends JoinTableExpression<DB, TB>,
 > = TE extends `${infer T} as ${infer A}`
   ? T extends keyof DB
     ? UpdateQueryBuilder<
@@ -1407,7 +1451,9 @@ export type UpdateQueryBuilderWithFullJoin<
         TB | A,
         UpdateOutputAfterRightOrFullJoin<UT, TB, O>
       >
-    : never
+    : UpdateJoinResultForUnknownTable<
+        UpdateOutputAfterRightOrFullJoin<UT, TB, O>
+      >
   : TE extends keyof DB
     ? UpdateQueryBuilder<
         NullifyTablesAndShadowWith<DB, Exclude<TB, UT>, TE, Nullable<DB[TE]>>,
@@ -1429,4 +1475,8 @@ export type UpdateQueryBuilderWithFullJoin<
             TB | QA,
             UpdateOutputAfterRightOrFullJoin<UT, TB, O>
           >
-        : never
+        : TE extends string
+          ? UpdateJoinResultForUnknownTable<
+              UpdateOutputAfterRightOrFullJoin<UT, TB, O>
+            >
+          : never

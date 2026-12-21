@@ -34,6 +34,7 @@ import type { ColumnUpdateNode } from './column-update-node.js'
 import type { LimitNode } from './limit-node.js'
 import type { OffsetNode } from './offset-node.js'
 import type { OnConflictNode } from './on-conflict-node.js'
+import type { OnConflictDoSelectNode } from './on-conflict-do-select-node.js'
 import type { CreateIndexNode } from './create-index-node.js'
 import type { ListNode } from './list-node.js'
 import type { DropIndexNode } from './drop-index-node.js'
@@ -183,6 +184,7 @@ export class OperationNodeTransformer {
     LimitNode: this.transformLimit.bind(this),
     OffsetNode: this.transformOffset.bind(this),
     OnConflictNode: this.transformOnConflict.bind(this),
+    OnConflictDoSelectNode: this.transformOnConflictDoSelect.bind(this),
     OnDuplicateKeyNode: this.transformOnDuplicateKey.bind(this),
     CreateIndexNode: this.transformCreateIndex.bind(this),
     DropIndexNode: this.transformDropIndex.bind(this),
@@ -641,12 +643,24 @@ export class OperationNodeTransformer {
       kind: 'OnConflictNode',
       columns: this.transformNodeList(node.columns, queryId),
       constraint: this.transformNode(node.constraint, queryId),
+      doNothing: node.doNothing,
+      doSelect: this.transformNode(node.doSelect, queryId),
       indexExpression: this.transformNode(node.indexExpression, queryId),
       indexWhere: this.transformNode(node.indexWhere, queryId),
       updates: this.transformNodeList(node.updates, queryId),
       updateWhere: this.transformNode(node.updateWhere, queryId),
-      doNothing: node.doNothing,
     } satisfies AllProps<OnConflictNode>
+  }
+
+  protected transformOnConflictDoSelect(
+    node: OnConflictDoSelectNode,
+    queryId?: QueryId,
+  ): OnConflictDoSelectNode {
+    return {
+      kind: 'OnConflictDoSelectNode',
+      for: node.for,
+      where: this.transformNode(node.where, queryId),
+    } satisfies AllProps<OnConflictDoSelectNode>
   }
 
   protected transformOnDuplicateKey(

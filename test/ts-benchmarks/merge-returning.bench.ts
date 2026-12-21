@@ -17,29 +17,29 @@ bench.baseline(() => {
 
 bench('kysely.mergeInto(table).returning(column)', () =>
   mergeQuery.returning('col_164b7896ec8e770207febe0812c5f052'),
-).types([421, 'instantiations'])
+).types([409, 'instantiations'])
 
 bench('kysely.mergeInto(table)..returning(~column)', () =>
   // @ts-expect-error
   mergeQuery.returning('col_164b7896ec8e770207febe0812c5f052_'),
-).types([8323, 'instantiations'])
+).types([8311, 'instantiations'])
 
 bench('kysely.mergeInto(table)..returning(table.column)', () =>
   mergeQuery.returning('my_table.col_164b7896ec8e770207febe0812c5f052'),
-).types([412, 'instantiations'])
+).types([400, 'instantiations'])
 
 bench('kysely.mergeInto(table)..returning(~table.column)', () =>
   // @ts-expect-error
   mergeQuery.returning('my_table_.col_164b7896ec8e770207febe0812c5f052'),
-).types([8323, 'instantiations'])
+).types([8311, 'instantiations'])
 
 bench('kysely.mergeInto(table)..returning(table.column as alias)', () =>
   mergeQuery.returning('my_table.col_164b7896ec8e770207febe0812c5f052 as foo'),
-).types([376, 'instantiations'])
+).types([364, 'instantiations'])
 
 bench('kysely.mergeInto(table)..returning(column as alias)', () =>
   mergeQuery.returning('col_164b7896ec8e770207febe0812c5f052 as foo'),
-).types([395, 'instantiations'])
+).types([383, 'instantiations'])
 
 bench('kysely.mergeInto(table)..returningAll()', () =>
   mergeQuery.returningAll(),
@@ -47,17 +47,17 @@ bench('kysely.mergeInto(table)..returningAll()', () =>
 
 bench('kyselyAny.mergeInto(table)..returning(column)', () =>
   mergeQueryAny.returning('col_164b7896ec8e770207febe0812c5f052'),
-).types([333, 'instantiations'])
+).types([318, 'instantiations'])
 
 bench('kyselyAny.mergeInto(table)..returning(table.column)', () =>
   mergeQueryAny.returning('my_table.col_164b7896ec8e770207febe0812c5f052'),
-).types([324, 'instantiations'])
+).types([309, 'instantiations'])
 
 bench('kyselyAny.mergeInto(table)..returning(table.column as alias)', () =>
   mergeQueryAny.returning(
     'my_table.col_164b7896ec8e770207febe0812c5f052 as foo',
   ),
-).types([288, 'instantiations'])
+).types([273, 'instantiations'])
 
 bench('kyselyAny.mergeInto(table)..returningAll()', () =>
   mergeQueryAny.returningAll(),

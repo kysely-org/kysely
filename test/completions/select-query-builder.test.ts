@@ -889,14 +889,21 @@ describe('SelectQueryBuilder', () => {
       db
         .selectFrom('person')
         .innerJoin(
-          (eb) => eb.selectFrom('pet').select('pet.id').as('x'),
-          'x.id',
+          (eb) => eb.selectFrom('pet').select('pet.owner_id').as('x'),
+          'x.owner_id',
           'person.id',
         )
         // @ts-expect-error
         .select(''),
     ).completions({
-      '': ['first_name', 'id', 'person.first_name', 'person.id', 'x.id'],
+      '': [
+        'first_name',
+        'id',
+        'owner_id',
+        'person.first_name',
+        'person.id',
+        'x.owner_id',
+      ],
     })
   })
 
@@ -916,14 +923,21 @@ describe('SelectQueryBuilder', () => {
       db
         .selectFrom('person')
         .leftJoin(
-          (eb) => eb.selectFrom('pet').select('pet.id').as('x'),
-          'x.id',
+          (eb) => eb.selectFrom('pet').select('pet.owner_id').as('x'),
+          'x.owner_id',
           'person.id',
         )
         // @ts-expect-error
         .select(''),
     ).completions({
-      '': ['first_name', 'id', 'person.first_name', 'person.id', 'x.id'],
+      '': [
+        'first_name',
+        'id',
+        'owner_id',
+        'person.first_name',
+        'person.id',
+        'x.owner_id',
+      ],
     })
   })
 
@@ -932,14 +946,21 @@ describe('SelectQueryBuilder', () => {
       db
         .selectFrom('person')
         .rightJoin(
-          (eb) => eb.selectFrom('pet').select('pet.id').as('x'),
-          'x.id',
+          (eb) => eb.selectFrom('pet').select('pet.owner_id').as('x'),
+          'x.owner_id',
           'person.id',
         )
         // @ts-expect-error
         .select(''),
     ).completions({
-      '': ['first_name', 'id', 'person.first_name', 'person.id', 'x.id'],
+      '': [
+        'first_name',
+        'id',
+        'owner_id',
+        'person.first_name',
+        'person.id',
+        'x.owner_id',
+      ],
     })
   })
 
@@ -948,14 +969,21 @@ describe('SelectQueryBuilder', () => {
       db
         .selectFrom('person')
         .fullJoin(
-          (eb) => eb.selectFrom('pet').select('pet.id').as('x'),
-          'x.id',
+          (eb) => eb.selectFrom('pet').select('pet.owner_id').as('x'),
+          'x.owner_id',
           'person.id',
         )
         // @ts-expect-error
         .select(''),
     ).completions({
-      '': ['first_name', 'id', 'person.first_name', 'person.id', 'x.id'],
+      '': [
+        'first_name',
+        'id',
+        'owner_id',
+        'person.first_name',
+        'person.id',
+        'x.owner_id',
+      ],
     })
   })
 
@@ -1123,6 +1151,42 @@ describe('SelectQueryBuilder', () => {
         'pet.name',
         'pet.owner_id',
       ],
+    })
+  })
+
+  it('should complete the value in `where`', () => {
+    attest(() =>
+      db
+        .$extendTables<{ car: { id: number; color: 'blue' | 'red' } }>()
+        .selectFrom('car')
+        // @ts-expect-error
+        .where('color', '<>', ''),
+    ).completions({
+      '': ['blue', 'red'],
+    })
+  })
+
+  it('should complete the value in `having`', () => {
+    attest(() =>
+      db
+        .$extendTables<{ car: { id: number; color: 'blue' | 'red' } }>()
+        .selectFrom('car')
+        // @ts-expect-error
+        .having('color', '<>', ''),
+    ).completions({
+      '': ['blue', 'red'],
+    })
+  })
+
+  it('should complete the value in `on` in `innerJoin` callbacks', () => {
+    attest(() =>
+      db
+        .$extendTables<{ car: { id: number; color: 'blue' | 'red' } }>()
+        .selectFrom('person')
+        // @ts-expect-error
+        .innerJoin('car', (join) => join.on('color', '<>', '')),
+    ).completions({
+      '': ['blue', 'red'],
     })
   })
 })

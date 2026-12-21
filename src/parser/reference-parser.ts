@@ -43,6 +43,30 @@ export type SimpleReferenceExpression<DB, TB extends keyof DB> =
 export type ReferenceExpression<DB, TB extends keyof DB> =
   SimpleReferenceExpression<DB, TB> | ExpressionOrFactory<DB, TB, any>
 
+// Kept loose so that types derived from a type parameter constrained with it are
+// not resolved for every column in `TB`. `ValidReferenceExpression` validates
+// the reference.
+/**
+ * A column reference, expression or expression factory, without checking that the
+ * column exists in `TB`.
+ *
+ * Use it to constrain a type parameter, and {@link ValidReferenceExpression} as the
+ * type of the argument.
+ */
+export type LooseReferenceExpression<DB, TB extends keyof DB> =
+  string | DynamicReferenceBuilder<any> | ExpressionOrFactory<DB, TB, any>
+
+// `{ length: number }` accepts generic strings and, unlike `unknown` or `{}`,
+// keeps column name completions. `StringReference` does too, but creates an
+// intersection for every column when `RE` is not a string.
+/**
+ * Validates `RE`, a type parameter constrained with {@link LooseReferenceExpression}.
+ */
+export type ValidReferenceExpression<DB, TB extends keyof DB, RE> = RE &
+  (RE extends string
+    ? ReferenceExpression<DB, TB>
+    : { length: number } | object)
+
 export type ReferenceExpressionOrList<DB, TB extends keyof DB> =
   ReferenceExpression<DB, TB> | ReadonlyArray<ReferenceExpression<DB, TB>>
 
