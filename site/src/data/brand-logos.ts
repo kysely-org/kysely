@@ -55,6 +55,13 @@ export const brandLogos: Record<string, BrandLogo> = {
     viewBox: '0 0 300 59.636',
     id: 'best-western',
   },
+  // Official wordmark: github.com/betagouv/beta.gouv.fr assets/images/betagouvfr.svg;
+  // its white fill inherits currentColor, viewBox cropped to the artwork.
+  'beta.gouv.fr': {
+    label: 'beta.gouv.fr',
+    viewBox: '0 0 109.11 17.41',
+    id: 'beta-gouv-fr',
+  },
   'Better Auth': {
     label: 'Better Auth',
     viewBox: '0 0 400 51.657',
