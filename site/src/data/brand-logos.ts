@@ -298,6 +298,14 @@ export const brandLogos: Record<string, BrandLogo> = {
     viewBox: '0 0 137 23',
     id: 'open-collective',
   },
+  // Official mark only, from github.com/opengovsg/FormSG
+  // apps/frontend/src/assets/svgs/brand/ogp-logo-full.svg. Black and blue
+  // fills inherit currentColor; unreferenced bounding-box masks dropped.
+  'Open Government Products': {
+    label: 'Open Government Products',
+    viewBox: '0 0.3 54.4 47.4',
+    id: 'open-government-products',
+  },
   // Official apps/mercato/public/open-mercato.svg; omit the gradient tile.
   'Open Mercato': {
     label: 'Open Mercato',

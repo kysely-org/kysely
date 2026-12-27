@@ -415,6 +415,7 @@ const LOGO_WITH_NAME = new Set([
   'inlang',
   'Materialize',
   'Notesnook',
+  'Open Government Products',
   'Open Mercato',
   'OpenClaw',
   'OpenCRVS',
