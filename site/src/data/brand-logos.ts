@@ -149,6 +149,13 @@ export const brandLogos: Record<string, BrandLogo> = {
     viewBox: '0 0 256 64',
     id: 'depot',
   },
+  // Official digitalservice.bund.de header logo (inline svg.logo-header): the
+  // blue square plate is dropped and the white wordmark takes currentColor.
+  DigitalService: {
+    label: 'DigitalService',
+    viewBox: '11.8 14.3 75.6 37.6',
+    id: 'digitalservice',
+  },
   // Wikimedia Commons Disney_wordmark.svg (public domain), a single path.
   Disney: {
     label: 'Disney',
