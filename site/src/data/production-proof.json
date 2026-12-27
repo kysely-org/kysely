@@ -325,6 +325,15 @@
     "provenAt": "2023-08-01"
   },
   {
+    "name": "France Chaleur Urbaine",
+    "repo": "incubateur-ademe/france-chaleur-urbaine",
+    "path": "src/modules/reseaux/server/service.ts",
+    "sha": "6f3c899eed90b8a9d20ed7052e8aaa6bc61b2248",
+    "href": "https://github.com/incubateur-ademe/france-chaleur-urbaine/blob/6f3c899eed90b8a9d20ed7052e8aaa6bc61b2248/src/modules/reseaux/server/service.ts",
+    "group": "production",
+    "provenAt": "2026-12-23"
+  },
+  {
     "name": "Hot Updater",
     "repo": "gronxb/hot-updater",
     "path": "packages/server/src/adapters/kysely.ts",
