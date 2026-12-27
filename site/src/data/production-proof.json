@@ -724,6 +724,15 @@
     "provenAt": "2026-10-31"
   },
   {
+    "name": "Trezor",
+    "repo": "trezor/trezor-suite-sync",
+    "path": "src/storage/limitStorage/methods/createAssignSpaceToOwner.ts",
+    "sha": "246df4b2bb407df367afdbfca306319701a18ffb",
+    "href": "https://github.com/trezor/trezor-suite-sync/blob/246df4b2bb407df367afdbfca306319701a18ffb/src/storage/limitStorage/methods/createAssignSpaceToOwner.ts",
+    "group": "production",
+    "provenAt": "2026-12-09"
+  },
+  {
     "name": "TrueForge",
     "repo": "truefoundry/trueforge",
     "path": "packages/trueforge/src/db/postgres/session-store/queries/turns.ts",
