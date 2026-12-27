@@ -228,6 +228,14 @@ export const brandLogos: Record<string, BrandLogo> = {
     viewBox: '0 0 167 28',
     id: 'founderpath',
   },
+  // Official monogram: github.com/incubateur-ademe/france-chaleur-urbaine
+  // public/FCU_logo_Monogramme.svg. Gradients dropped; the two crescents keep
+  // 0.55 opacity so the solid overlap lens still reads in single-tone.
+  'France Chaleur Urbaine': {
+    label: 'France Chaleur Urbaine',
+    viewBox: '8.2 18.2 498.7 314.4',
+    id: 'france-chaleur-urbaine',
+  },
   'Hot Updater': {
     label: 'Hot Updater',
     viewBox: '0 0 447 652',

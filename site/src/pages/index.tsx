@@ -411,6 +411,7 @@ const LOGO_WITH_NAME = new Set([
   'EmbedPDF',
   'eXeLearning',
   'FastGPT',
+  'France Chaleur Urbaine',
   'Hot Updater',
   'inlang',
   'Materialize',
