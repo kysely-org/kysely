@@ -38,6 +38,15 @@
     "provenAt": "2026-12-14"
   },
   {
+    "name": "BC Government",
+    "repo": "bcgov/range-api",
+    "path": "src/libs/db2/model/agreement.ts",
+    "sha": "629fe365d214094c218a21dc5ddd2a4ff809639b",
+    "href": "https://github.com/bcgov/range-api/blob/629fe365d214094c218a21dc5ddd2a4ff809639b/src/libs/db2/model/agreement.ts",
+    "group": "production",
+    "provenAt": "2026-12-10"
+  },
+  {
     "name": "Best Western",
     "href": "https://github.com/kysely-org/kysely/issues/320#issuecomment-1441061874",
     "group": "production",

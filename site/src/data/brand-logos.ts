@@ -48,6 +48,15 @@ export const brandLogos: Record<string, BrandLogo> = {
     viewBox: '0 0 116.34 97.5',
     id: 'artcraft-autocraft',
   },
+  // Official BC ID mark only, from bcgov/design-system
+  // packages/react-components/src/assets/BCID_H_rgb_pos.svg: the white sun disc
+  // is dropped, blue inks take currentColor and the gold sun keeps its tone as
+  // opacity, so the rays stay apart from the mountains.
+  'BC Government': {
+    label: 'BC Government',
+    viewBox: '70.2 70.2 275.6 184',
+    id: 'bc-government',
+  },
   // Wikimedia Commons Best_Western_Hotels_&_Resorts_logo.svg (public domain);
   // its single fill inherits currentColor.
   'Best Western': {
