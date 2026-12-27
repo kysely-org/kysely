@@ -233,6 +233,13 @@ export const brandLogos: Record<string, BrandLogo> = {
     viewBox: '0 0 447 652',
     id: 'hot-updater',
   },
+  // Official httptoolkit/httptoolkit-website full-logo.tsx lockup, already
+  // currentColor; dropped the clipPath wrapper around the mark.
+  'HTTP Toolkit': {
+    label: 'HTTP Toolkit',
+    viewBox: '0 0 170 26',
+    id: 'http-toolkit',
+  },
   Immich: {
     label: 'Immich',
     viewBox: '0 0 792 266.25',
