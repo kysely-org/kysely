@@ -1151,7 +1151,7 @@ describe('custom dialect: transaction', () => {
     expect(await transaction).to.equal(queryError)
     expect(await queuedQuery)
       .to.be.instanceOf(Error)
-      .with.property('message', 'Transaction is already rolled back')
+      .with.property('message', 'Transaction is already rolling back')
     expect(executeQueryStub.calledTwice).to.be.true
     expect(rollbackSpy.calledOnce).to.be.true
   })
