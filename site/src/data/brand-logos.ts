@@ -474,6 +474,13 @@ export const brandLogos: Record<string, BrandLogo> = {
     viewBox: '0 0 830 185',
     id: 'tempo',
   },
+  // Official hexagon mark only, from the-guild-org/press-kit
+  // full-dark-logo.svg; its dark fills inherit currentColor.
+  'The Guild': {
+    label: 'The Guild',
+    viewBox: '0 0 268.4 289',
+    id: 'the-guild',
+  },
   tldraw: {
     label: 'tldraw',
     viewBox: '0 0 6530 1601',

@@ -697,6 +697,15 @@
     "provenAt": "2026-11-16"
   },
   {
+    "name": "The Guild",
+    "repo": "graphql-hive/graphql-weekly",
+    "path": "packages/api/src/auth/index.ts",
+    "sha": "5e3a00cca565562b19f292caf832c6a8512eb187",
+    "href": "https://github.com/graphql-hive/graphql-weekly/blob/5e3a00cca565562b19f292caf832c6a8512eb187/packages/api/src/auth/index.ts",
+    "group": "production",
+    "provenAt": "2026-12-15"
+  },
+  {
     "name": "tldraw",
     "repo": "tldraw/tldraw",
     "path": "apps/dotcom/sync-worker/src/adminRoutes.ts",
