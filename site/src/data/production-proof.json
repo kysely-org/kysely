@@ -207,6 +207,15 @@
     "provenAt": "2025-05-16"
   },
   {
+    "name": "DigitalService",
+    "repo": "digitalservicebund/a2j-justiz-termin-service",
+    "path": "app/adapters/appointments/appointments.server.ts",
+    "sha": "0d7ef7c22b69186462980fb13e9776aaa0a80cd4",
+    "href": "https://github.com/digitalservicebund/a2j-justiz-termin-service/blob/0d7ef7c22b69186462980fb13e9776aaa0a80cd4/app/adapters/appointments/appointments.server.ts",
+    "group": "production",
+    "provenAt": "2026-12-24"
+  },
+  {
     "name": "Disney",
     "href": "https://github.com/kysely-org/kysely/issues/320#issuecomment-3281189902",
     "group": "production",
