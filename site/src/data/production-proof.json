@@ -44,6 +44,15 @@
     "provenAt": "2023-02-23"
   },
   {
+    "name": "beta.gouv.fr",
+    "repo": "betagouv/espace-membre-next",
+    "path": "src/lib/kysely/queries/users.ts",
+    "sha": "0195369fdf6154a58527463ddb9bd72f1d58c0c0",
+    "href": "https://github.com/betagouv/espace-membre-next/blob/0195369fdf6154a58527463ddb9bd72f1d58c0c0/src/lib/kysely/queries/users.ts",
+    "group": "production",
+    "provenAt": "2026-12-19"
+  },
+  {
     "name": "Better Auth",
     "repo": "better-auth/better-auth",
     "path": "packages/kysely-adapter/src/kysely-adapter.ts",
