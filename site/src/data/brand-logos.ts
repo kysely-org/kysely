@@ -494,6 +494,14 @@ export const brandLogos: Record<string, BrandLogo> = {
     viewBox: '0 0 158 60',
     id: 'trek',
   },
+  // Official lockup: trezor/trezor-suite packages/product-components/src/
+  // images/logos/trezor_logo_horizontal.svg; its unfilled path inherits
+  // currentColor, cropped to the lock's bottom edge.
+  Trezor: {
+    label: 'Trezor',
+    viewBox: '0 0 256 65.368',
+    id: 'trezor',
+  },
   // Official wordmark: truefoundry/trueforge docs/logo/light.svg
   TrueForge: {
     label: 'TrueForge',
