@@ -97,6 +97,15 @@ export const brandLogos: Record<string, BrandLogo> = {
     viewBox: '0 0 720 175',
     id: 'carbon',
   },
+  // CDC mark from the cdc.gov masthead in CDCgov/cdh-lava-react
+  // cdc_react/libs/easi/assets-img-cdclogo-mobile.svg (public domain): the blue
+  // square inks through a mask, the white letters and rays knock out, and the
+  // label is 'CDC' so the chip appends 'eCR Viewer'.
+  'CDC eCR Viewer': {
+    label: 'CDC',
+    viewBox: '0.64 1.82 64.17 38.7',
+    id: 'cdc-ecr-viewer',
+  },
   Civitai: {
     label: 'Civitai',
     viewBox: '0 0 107 22.7',

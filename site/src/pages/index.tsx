@@ -404,6 +404,7 @@ const LOGO_WITH_NAME = new Set([
   'AirTrail',
   'ArtCraft AutoCraft',
   'Capacities',
+  'CDC eCR Viewer',
   'ColorStack',
   'Craig',
   'CS Demo Manager',

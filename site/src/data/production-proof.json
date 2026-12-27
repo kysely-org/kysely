@@ -121,6 +121,15 @@
     "provenAt": "2026-11-07"
   },
   {
+    "name": "CDC eCR Viewer",
+    "repo": "CDCgov/dibbs-ecr-viewer",
+    "path": "containers/ecr-viewer/src/app/services/listEcrDataService.ts",
+    "sha": "a4870f7ee4d1b8aace8beb283b14b37681d4a9ed",
+    "href": "https://github.com/CDCgov/dibbs-ecr-viewer/blob/a4870f7ee4d1b8aace8beb283b14b37681d4a9ed/containers/ecr-viewer/src/app/services/listEcrDataService.ts",
+    "group": "built-into",
+    "provenAt": "2026-12-22"
+  },
+  {
     "name": "Civitai",
     "repo": "civitai/civitai",
     "path": "apps/moderator/src/lib/server/rating-reviews.service.ts",
