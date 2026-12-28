@@ -61,7 +61,7 @@
     "sequelize": "6.37.8",
     "shiki": "4.6.1",
     "supabase": "3.7.0",
-    "twoslash": "0.3.9",
+    "twoslash": "0.3.10",
     "typeorm": "1.1.4",
     "typescript": "7.1.2",
     "typescript-6": "npm:typescript@6.0.3"
