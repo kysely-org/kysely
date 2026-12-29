@@ -1095,14 +1095,18 @@ export class TransactionBuilder<DB> {
             assertNotCommittedOrRolledBack(transactionState)
           }
 
-          await this.#props.driver.commitTransaction(connection)
-          transactionState.status = 'committed'
+          try {
+            await this.#props.driver.commitTransaction(connection)
+            transactionState.status = 'committed'
+          } catch (error) {
+            endTransactionOnError(transactionState, error)
+
+            throw error
+          }
         })
 
         return result
       } catch (error) {
-        endTransactionOnError(transactionState, error)
-
         if (
           transactionBegun &&
           (transactionState.status === 'active' ||
@@ -1831,15 +1835,21 @@ class NotCommittedOrRolledBackAssertingExecutor implements QueryExecutor {
   }
 }
 
+const transactionErrorStates = new WeakMap<object, ControlledTransactionState>()
+
 function assertNotCommittedOrRolledBack(
   transactionState: ControlledTransactionState,
 ): void {
   if (transactionState.status === 'aborted') {
-    throw new AbortedTransactionError()
+    const error = new AbortedTransactionError()
+    transactionErrorStates.set(error, transactionState)
+    throw error
   }
 
   if (transactionState.status === 'committed') {
-    throw new CommittedTransactionError()
+    const error = new CommittedTransactionError()
+    transactionErrorStates.set(error, transactionState)
+    throw error
   }
 
   if (transactionState.status === 'committing') {
@@ -1863,6 +1873,14 @@ function endTransactionOnError(
     transactionState.status !== 'active' &&
     transactionState.status !== 'committing' &&
     transactionState.status !== 'rolling back'
+  ) {
+    return
+  }
+
+  if (
+    isObject(error) &&
+    transactionErrorStates.has(error) &&
+    transactionErrorStates.get(error) !== transactionState
   ) {
     return
   }

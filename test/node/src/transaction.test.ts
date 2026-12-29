@@ -1155,4 +1155,101 @@ describe('custom dialect: transaction', () => {
     expect(executeQueryStub.calledTwice).to.be.true
     expect(rollbackSpy.calledOnce).to.be.true
   })
+
+  it('should roll back a callback transaction when the callback rejects with an error from another finished transaction', async () => {
+    let finishedTrx!: Transaction<Database>
+    await db.transaction().execute(async (trx) => {
+      finishedTrx = trx
+    })
+
+    const staleCommittedError = await finishedTrx
+      .selectFrom('person')
+      .selectAll()
+      .execute()
+      .then(
+        () => undefined,
+        (error: unknown) => error,
+      )
+    expect(staleCommittedError).to.be.instanceOf(CommittedTransactionError)
+
+    const rollbackSpy = sandbox.spy(driver, 'rollbackTransaction')
+    const commitSpy = sandbox.spy(driver, 'commitTransaction')
+    const releaseSpy = sandbox.spy(driver, 'releaseConnection')
+
+    await expect(
+      db.transaction().execute(async (trx) => {
+        await trx.selectFrom('person').selectAll().execute()
+        throw staleCommittedError
+      }),
+    ).to.be.rejectedWith(CommittedTransactionError)
+
+    expect(commitSpy.notCalled).to.be.true
+    expect(rollbackSpy.calledOnce).to.be.true
+    expect(releaseSpy.calledOnce).to.be.true
+  })
+
+  it('should roll back a callback transaction when the callback rejects with an AbortedTransactionError from another transaction', async () => {
+    const executeQueryStub = sandbox
+      .stub(connection, 'executeQuery')
+      .onFirstCall()
+      .rejects(new AbortedTransactionError())
+      .resolves({ rows: [] })
+
+    let abortedTrx!: Transaction<Database>
+    await expect(
+      db.transaction().execute(async (trx) => {
+        abortedTrx = trx
+        await trx.selectFrom('person').selectAll().execute()
+      }),
+    ).to.be.rejectedWith(AbortedTransactionError)
+
+    const staleAbortedError = await abortedTrx
+      .selectFrom('person')
+      .selectAll()
+      .execute()
+      .then(
+        () => undefined,
+        (error: unknown) => error,
+      )
+    expect(staleAbortedError).to.be.instanceOf(AbortedTransactionError)
+
+    const rollbackSpy = sandbox.spy(driver, 'rollbackTransaction')
+    const commitSpy = sandbox.spy(driver, 'commitTransaction')
+    const releaseSpy = sandbox.spy(driver, 'releaseConnection')
+
+    await expect(
+      db.transaction().execute(async (trx) => {
+        await trx.selectFrom('person').selectAll().execute()
+        throw staleAbortedError
+      }),
+    ).to.be.rejectedWith(AbortedTransactionError)
+
+    expect(executeQueryStub.calledTwice).to.be.true
+    expect(commitSpy.notCalled).to.be.true
+    expect(rollbackSpy.calledOnce).to.be.true
+    expect(releaseSpy.calledOnce).to.be.true
+  })
+
+  it("should roll back a callback transaction when getExecutor().provideConnection() rejects with another finished transaction's error", async () => {
+    let finishedTrx!: Transaction<Database>
+    await db.transaction().execute(async (trx) => {
+      finishedTrx = trx
+    })
+
+    const rollbackSpy = sandbox.spy(driver, 'rollbackTransaction')
+    const commitSpy = sandbox.spy(driver, 'commitTransaction')
+    const releaseSpy = sandbox.spy(driver, 'releaseConnection')
+
+    await expect(
+      db.transaction().execute(async (trx) => {
+        await trx.getExecutor().provideConnection(async () => {
+          await finishedTrx.selectFrom('person').selectAll().execute()
+        })
+      }),
+    ).to.be.rejectedWith(CommittedTransactionError)
+
+    expect(commitSpy.notCalled).to.be.true
+    expect(rollbackSpy.calledOnce).to.be.true
+    expect(releaseSpy.calledOnce).to.be.true
+  })
 })
