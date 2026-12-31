@@ -335,7 +335,10 @@ async function testWidenType(db: Kysely<Database>) {
     })
     .onConflict((oc) =>
       oc.column('id').doUpdateSet((eb) => {
-        const deletedAt = eb.ref('excluded.deleted_at').$widenType<Date>()
+        const rawDeletedAt = eb.ref('excluded.deleted_at')
+        expectError(eb.case().when(rawDeletedAt, '>', new Date()))
+
+        const deletedAt = rawDeletedAt.$widenType<Date>()
 
         return {
           first_name: eb

@@ -277,6 +277,8 @@ export class ExpressionWrapper<
    *   .values({ first_name: 'Arnold', gender: 'male' })
    *   .onConflict((oc) =>
    *     oc.column('id').doUpdateSet((eb) => {
+   *       // `excluded.updated_at` has UpdateType `string | null`, so comparing
+   *       // it with `new Date()` fails without widening to `Date`.
    *       const updatedAt = eb.ref('excluded.updated_at').$widenType<Date>()
    *
    *       return {

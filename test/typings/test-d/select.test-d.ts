@@ -226,6 +226,19 @@ async function testSelectSingle(db: Kysely<Database>) {
     first_name: string | null
     last_name: string | number | null
   }>(r21)
+
+  // Widen union row type preserves union members
+  const [r22] = await db
+    .selectFrom('action')
+    .select(['queue_id', 'callback_url'])
+    .$narrowType<NarrowTarget>()
+    .$widenType<{ queue_id: number }>()
+    .execute()
+
+  expectType<
+    | { callback_url: string; queue_id: number | null }
+    | { callback_url: null; queue_id: string | number }
+  >(r22)
 }
 
 async function testSelectAll(db: Kysely<Database>) {
