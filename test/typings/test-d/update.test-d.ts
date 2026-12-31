@@ -249,3 +249,17 @@ async function testUpdateFromReadonlyArray(db: Kysely<Database>) {
 
   expectType<{ first_name: string; name: string; price: number }>(r)
 }
+
+async function testWidenType(db: Kysely<Database>) {
+  const r1 = await db
+    .updateTable('person')
+    .set({ first_name: 'Jennifer' })
+    .where('id', '=', 1)
+    .returningAll()
+    .$widenType<{ id: string; last_name: number }>()
+    .executeTakeFirstOrThrow()
+
+  expectType<number | string>(r1.id)
+  expectType<string | number | null>(r1.last_name)
+  expectType<string>(r1.first_name)
+}

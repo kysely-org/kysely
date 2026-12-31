@@ -162,6 +162,12 @@ export type NarrowPartial<O, T> = T extends object
     }>
   : never
 
+export type WidenPartial<O, T> = T extends object
+  ? DrainOuterGeneric<{
+      [K in keyof O & string]: K extends keyof T ? O[K] | T[K] : O[K]
+    }>
+  : never
+
 export type SimplifyDeep<T> = T extends object
   ? T extends Date | RegExp | Map<any, any> | Set<any>
     ? T

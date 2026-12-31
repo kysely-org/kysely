@@ -381,3 +381,16 @@ async function testUsingReadonlyArray(db: Kysely<Database>) {
 
   expectType<DeleteResult>(r)
 }
+
+async function testWidenType(db: Kysely<Database>) {
+  const r1 = await db
+    .deleteFrom('person')
+    .where('id', '=', 1)
+    .returningAll()
+    .$widenType<{ id: string; last_name: number }>()
+    .executeTakeFirstOrThrow()
+
+  expectType<number | string>(r1.id)
+  expectType<string | number | null>(r1.last_name)
+  expectType<string>(r1.first_name)
+}

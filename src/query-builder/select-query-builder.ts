@@ -36,6 +36,7 @@ import type {
   SimplifyResult,
   SimplifySingleResult,
   SqlBool,
+  WidenPartial,
 } from '../util/type-utils.js'
 import {
   type DirectedOrderByStringReference,
@@ -2101,6 +2102,29 @@ export interface SelectQueryBuilder<DB, TB extends keyof DB, O>
   $narrowType<T>(): SelectQueryBuilder<DB, TB, NarrowPartial<O, T>>
 
   /**
+   * Widens the type of one or more columns in the query's output type to a union
+   * with the given types.
+   *
+   * Unlike {@link $narrowType}, this method accepts any type and widens each
+   * specified column's type to `O[K] | T[K]`.
+   *
+   * This method call doesn't change the SQL in any way.
+   *
+   * ### Examples
+   *
+   * ```ts
+   * const person = await db
+   *   .selectFrom('person')
+   *   .selectAll()
+   *   .$widenType<{ id: string }>()
+   *   .executeTakeFirstOrThrow()
+   *
+   * // `person.id` is now `number | string`
+   * ```
+   */
+  $widenType<T>(): SelectQueryBuilder<DB, TB, WidenPartial<O, T>>
+
+  /**
    * Asserts that query's output row type equals the given type `T`.
    *
    * This method can be used to simplify excessively complex types to make TypeScript happy
@@ -2637,6 +2661,10 @@ class SelectQueryBuilderImpl<
   }
 
   $narrowType<T>(): SelectQueryBuilder<DB, TB, NarrowPartial<O, T>> {
+    return new SelectQueryBuilderImpl(this.#props)
+  }
+
+  $widenType<T>(): SelectQueryBuilder<DB, TB, WidenPartial<O, T>> {
     return new SelectQueryBuilderImpl(this.#props)
   }
 

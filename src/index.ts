@@ -270,6 +270,7 @@ export type {
   SqlBool,
   StringsWhenDataTypeNotAvailable,
   UnknownRow,
+  WidenPartial,
 } from './util/type-utils.js'
 export type * from './util/infer-result.js'
 export { logOnce } from './util/log-once.js'

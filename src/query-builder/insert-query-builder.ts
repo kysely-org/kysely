@@ -17,6 +17,7 @@ import type {
   NarrowPartial,
   SimplifyResult,
   SimplifySingleResult,
+  WidenPartial,
 } from '../util/type-utils.js'
 import {
   type UpdateObjectExpression,
@@ -1208,6 +1209,36 @@ export class InsertQueryBuilder<DB, TB extends keyof DB, out O>
    * ```
    */
   $narrowType<T>(): InsertQueryBuilder<DB, TB, NarrowPartial<O, T>> {
+    return new InsertQueryBuilder(this.#props)
+  }
+
+  /**
+   * Widens the type of one or more columns in the query's output type to a union
+   * with the given types.
+   *
+   * Unlike {@link $narrowType}, this method accepts any type and widens each
+   * specified column's type to `O[K] | T[K]`.
+   *
+   * This method call doesn't change the SQL in any way.
+   *
+   * ### Examples
+   *
+   * ```ts
+   * const person = await db
+   *   .insertInto('person')
+   *   .values({
+   *     first_name: 'John',
+   *     last_name: 'Doe',
+   *     gender: 'male',
+   *   })
+   *   .returningAll()
+   *   .$widenType<{ id: string }>()
+   *   .executeTakeFirstOrThrow()
+   *
+   * // `person.id` is now `number | string`
+   * ```
+   */
+  $widenType<T>(): InsertQueryBuilder<DB, TB, WidenPartial<O, T>> {
     return new InsertQueryBuilder(this.#props)
   }
 

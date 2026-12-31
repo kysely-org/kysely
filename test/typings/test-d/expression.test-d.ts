@@ -8,6 +8,7 @@ import {
   type ColumnType,
   type Expression,
   type ExpressionBuilder,
+  type ExpressionWrapper,
   type Generated,
   type Kysely,
   type KyselyTypeError,
@@ -322,4 +323,24 @@ function testTablelessExpressionBuilder(
   expectError(eb.or({}))
   expectError(eb.and(eb.or([])))
   expectError(eb.or(eb.and([])))
+}
+
+function testExpressionWidenType(eb: ExpressionBuilder<Database, 'person'>) {
+  expectType<ExpressionWrapper<Database, 'person', string | number>>(
+    eb.ref('first_name').$widenType<number>(),
+  )
+
+  expectAssignable<Expression<number | string | null>>(
+    eb
+      .case()
+      .when('age', '=', 10)
+      .then(1)
+      .else(null)
+      .end()
+      .$widenType<string>(),
+  )
+
+  expectType<ExpressionWrapper<Database, 'person', number | Date | null>>(
+    eb.ref('age').$widenType<Date | null>(),
+  )
 }

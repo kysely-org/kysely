@@ -264,6 +264,37 @@ export class ExpressionWrapper<
     return new ExpressionWrapper(this.#node)
   }
 
+  /**
+   * Widens the output type of the expression to a union with `U`.
+   *
+   * This method call doesn't change the SQL in any way. This method simply
+   * returns a copy of this `ExpressionWrapper` with a widened output type.
+   *
+   * ### Examples
+   *
+   * ```ts
+   * db.insertInto('person')
+   *   .values({ first_name: 'Arnold', gender: 'male' })
+   *   .onConflict((oc) =>
+   *     oc.column('id').doUpdateSet((eb) => {
+   *       const updatedAt = eb.ref('excluded.updated_at').$widenType<Date>()
+   *
+   *       return {
+   *         first_name: eb
+   *           .case()
+   *           .when(updatedAt, '>', new Date())
+   *           .then(eb.ref('excluded.first_name'))
+   *           .else(eb.ref('person.first_name'))
+   *           .end(),
+   *       }
+   *     }),
+   *   )
+   * ```
+   */
+  $widenType<U>(): ExpressionWrapper<DB, TB, T | U> {
+    return new ExpressionWrapper(this.#node)
+  }
+
   toOperationNode(): OperationNode {
     return this.#node
   }

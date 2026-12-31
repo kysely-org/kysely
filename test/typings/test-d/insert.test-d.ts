@@ -309,3 +309,45 @@ function testInsertable() {
   expectError(foo(3))
   expectError(foo(Symbol.for('thing')))
 }
+
+async function testWidenType(db: Kysely<Database>) {
+  const r1 = await db
+    .insertInto('person')
+    .values({
+      first_name: 'Jennifer',
+      last_name: 'Aniston',
+      gender: 'other',
+      age: 30,
+    })
+    .returningAll()
+    .$widenType<{ id: string }>()
+    .executeTakeFirstOrThrow()
+
+  expectType<number | string>(r1.id)
+  expectType<string>(r1.first_name)
+
+  const r2 = await db
+    .insertInto('person')
+    .values({
+      first_name: 'Arnold',
+      gender: 'male',
+      age: 40,
+    })
+    .onConflict((oc) =>
+      oc.column('id').doUpdateSet((eb) => {
+        const deletedAt = eb.ref('excluded.deleted_at').$widenType<Date>()
+
+        return {
+          first_name: eb
+            .case()
+            .when(deletedAt, '>', new Date())
+            .then(eb.ref('excluded.first_name'))
+            .else(eb.ref('person.first_name'))
+            .end(),
+        }
+      }),
+    )
+    .executeTakeFirstOrThrow()
+
+  expectType<InsertResult>(r2)
+}

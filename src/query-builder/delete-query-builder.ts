@@ -34,6 +34,7 @@ import type {
   SimplifyResult,
   SimplifySingleResult,
   SqlBool,
+  WidenPartial,
 } from '../util/type-utils.js'
 import type { Compilable } from '../util/compilable.js'
 import type { QueryExecutor } from '../query-executor/query-executor.js'
@@ -1016,6 +1017,32 @@ export class DeleteQueryBuilder<DB, TB extends keyof DB, O>
    * ```
    */
   $narrowType<T>(): DeleteQueryBuilder<DB, TB, NarrowPartial<O, T>> {
+    return new DeleteQueryBuilder(this.#props)
+  }
+
+  /**
+   * Widens the type of one or more columns in the query's output type to a union
+   * with the given types.
+   *
+   * Unlike {@link $narrowType}, this method accepts any type and widens each
+   * specified column's type to `O[K] | T[K]`.
+   *
+   * This method call doesn't change the SQL in any way.
+   *
+   * ### Examples
+   *
+   * ```ts
+   * const person = await db
+   *   .deleteFrom('person')
+   *   .where('id', '=', 3)
+   *   .returningAll()
+   *   .$widenType<{ id: string }>()
+   *   .executeTakeFirstOrThrow()
+   *
+   * // `person.id` is now `number | string`
+   * ```
+   */
+  $widenType<T>(): DeleteQueryBuilder<DB, TB, WidenPartial<O, T>> {
     return new DeleteQueryBuilder(this.#props)
   }
 

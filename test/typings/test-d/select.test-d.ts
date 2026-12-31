@@ -204,6 +204,28 @@ async function testSelectSingle(db: Kysely<Database>) {
 
   const expr2 = db.selectFrom('person').select('deleted_at').$asScalar()
   expectType<ExpressionWrapper<Database, 'person', Date | null>>(expr2)
+
+  // Widen type
+  const r20 = await db
+    .selectFrom('person')
+    .selectAll()
+    .$widenType<{ id: string }>()
+    .executeTakeFirstOrThrow()
+
+  expectType<number | string>(r20.id)
+  expectType<string>(r20.first_name)
+
+  const [r21] = await db
+    .selectFrom('person')
+    .select(['id', 'first_name', 'last_name'])
+    .$widenType<{ id: string; first_name: null; last_name: number }>()
+    .execute()
+
+  expectType<{
+    id: number | string
+    first_name: string | null
+    last_name: string | number | null
+  }>(r21)
 }
 
 async function testSelectAll(db: Kysely<Database>) {
