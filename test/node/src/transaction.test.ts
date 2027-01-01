@@ -913,6 +913,36 @@ describe('custom dialect: transaction', () => {
     expect(rollbackSpy.notCalled).to.be.true
   })
 
+  it("should roll back a callback transaction that rejects with a finished transaction's error", async () => {
+    let finished: Transaction<Database> | undefined
+
+    await db.transaction().execute(async (trx) => {
+      finished = trx
+    })
+
+    const staleError = await finished!
+      .selectFrom('person')
+      .selectAll()
+      .execute()
+      .then(
+        () => undefined,
+        (error) => error,
+      )
+    expect(staleError).to.be.instanceOf(CommittedTransactionError)
+
+    const commitSpy = sandbox.spy(driver, 'commitTransaction')
+    const rollbackSpy = sandbox.spy(driver, 'rollbackTransaction')
+
+    await expect(
+      db.transaction().execute(async () => {
+        throw staleError
+      }),
+    ).to.be.rejectedWith(staleError)
+
+    expect(rollbackSpy.calledOnce, 'rollback called').to.be.true
+    expect(commitSpy.notCalled, 'commit not called').to.be.true
+  })
+
   it('should not commit or roll back a callback transaction when committing reports it is already committed', async () => {
     const committedError = new CommittedTransactionError()
     sandbox.stub(driver, 'commitTransaction').rejects(committedError)

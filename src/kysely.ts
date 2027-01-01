@@ -15,6 +15,10 @@ import {
   isAbortedTransactionError,
   isCommittedTransactionError,
 } from './driver/errors.js'
+import {
+  isTransactionErrorFor,
+  markTransactionErrorSource,
+} from './driver/transaction-error-source.js'
 import { SingleConnectionProvider } from './driver/single-connection-provider.js'
 import {
   type Driver,
@@ -1835,11 +1839,14 @@ function assertNotCommittedOrRolledBack(
   transactionState: ControlledTransactionState,
 ): void {
   if (transactionState.status === 'aborted') {
-    throw new AbortedTransactionError()
+    throw markedForTransaction(new AbortedTransactionError(), transactionState)
   }
 
   if (transactionState.status === 'committed') {
-    throw new CommittedTransactionError()
+    throw markedForTransaction(
+      new CommittedTransactionError(),
+      transactionState,
+    )
   }
 
   if (transactionState.status === 'committing') {
@@ -1855,10 +1862,23 @@ function assertNotCommittedOrRolledBack(
   }
 }
 
+function markedForTransaction<E>(
+  error: E,
+  transactionState: ControlledTransactionState,
+): E {
+  markTransactionErrorSource(error, transactionState)
+
+  return error
+}
+
 function endTransactionOnError(
   transactionState: ControlledTransactionState,
   error: unknown,
 ): void {
+  if (!isTransactionErrorFor(error, transactionState)) {
+    return
+  }
+
   if (
     transactionState.status !== 'active' &&
     transactionState.status !== 'committing' &&
