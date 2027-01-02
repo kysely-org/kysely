@@ -18,6 +18,15 @@
     "provenAt": "2026-11-06"
   },
   {
+    "name": "Allure Report",
+    "repo": "allure-framework/allure-report-storage",
+    "path": "src/repositories/reports.ts",
+    "sha": "d85f7c692e5436809994fbf0d1b4e71782e93396",
+    "href": "https://github.com/allure-framework/allure-report-storage/blob/d85f7c692e5436809994fbf0d1b4e71782e93396/src/repositories/reports.ts",
+    "group": "built-into",
+    "provenAt": "2026-12-18"
+  },
+  {
     "name": "ArtCraft AutoCraft",
     "repo": "storytold/autocraft",
     "path": "src/data/item/index.ts",

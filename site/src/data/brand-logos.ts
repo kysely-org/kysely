@@ -40,6 +40,15 @@ export const brandLogos: Record<string, BrandLogo> = {
     viewBox: '0 0 24 24',
     id: 'airtrail',
   },
+  // Official mark: allurereport.org/public/img/allure-report.svg (embedded by
+  // the allure-framework READMEs). Its five colored segments and gradients
+  // become tonal opacity in a mask over currentColor; the name sits beside
+  // it, since Allure's own ReportLogoFull pairs the bare mark with text.
+  'Allure Report': {
+    label: 'Allure Report',
+    viewBox: '0 0 31.985 31.985',
+    id: 'allure-report',
+  },
   // Official getartcraft.com header mark (artcraft-icon.svg); its blue fill
   // becomes currentColor and the name sits beside it, since the header pairs
   // the bare mark with an "ArtCraft" alt.
