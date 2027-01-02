@@ -531,6 +531,15 @@
     "provenAt": "2026-11-06"
   },
   {
+    "name": "OpenZeppelin",
+    "repo": "OpenZeppelin/canton-dex",
+    "path": "app/backend/src/liquidity-requests/store.ts",
+    "sha": "4c46fc30982bd15eed0f7e727a25bec12a509ab7",
+    "href": "https://github.com/OpenZeppelin/canton-dex/blob/4c46fc30982bd15eed0f7e727a25bec12a509ab7/app/backend/src/liquidity-requests/store.ts",
+    "group": "built-into",
+    "provenAt": "2026-12-23"
+  },
+  {
     "name": "Parabol",
     "repo": "ParabolInc/parabol",
     "path": "packages/server/postgres/select.ts",

@@ -373,6 +373,14 @@ export const brandLogos: Record<string, BrandLogo> = {
     viewBox: '0 0 300.2 47',
     id: 'openwork',
   },
+  // Official openzeppelin.com/brand-kit primary logo (cdn.sanity.io
+  // 371093fe...-165x25.svg): the three blue mark parts and the near-black
+  // wordmark inherit one currentColor, cropped to the artwork.
+  OpenZeppelin: {
+    label: 'OpenZeppelin',
+    viewBox: '0 0.77 165 24.18',
+    id: 'openzeppelin',
+  },
   Parabol: {
     label: 'Parabol',
     viewBox: '0 0 132 27',
