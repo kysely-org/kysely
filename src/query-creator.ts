@@ -47,6 +47,7 @@ import type { SelectFrom } from './parser/select-from-parser.js'
 import type { DeleteFrom } from './parser/delete-from-parser.js'
 import type { UpdateTable } from './parser/update-parser.js'
 import type { MergeInto } from './parser/merge-into-parser.js'
+import type { InsertInto } from './parser/insert-parser.js'
 
 export class QueryCreator<DB> {
   readonly #props: QueryCreatorProps
@@ -114,7 +115,7 @@ export class QueryCreator<DB> {
    * Create a select query from raw sql:
    *
    * ```ts
-   * import { sql } from 'kysely'
+   * import { sql } from 'kysely'
    *
    * const items = await db
    *   .selectFrom(sql<{ one: number }>`(select 1 as one)`.as('q'))
@@ -141,7 +142,7 @@ export class QueryCreator<DB> {
    * the above examples can also be used in an array.
    *
    * ```ts
-   * import { sql } from 'kysely'
+   * import { sql } from 'kysely'
    *
    * const items = await db.selectFrom([
    *     'person as p',
@@ -283,18 +284,39 @@ export class QueryCreator<DB> {
    *   .returning('id')
    *   .executeTakeFirstOrThrow()
    * ```
+   *
+   * On PostgreSQL and SQLite, you can give the target table an alias:
+   *
+   * ```ts
+   * await db
+   *   .insertInto('person as p')
+   *   .values({
+   *     first_name: 'Jennifer',
+   *     last_name: 'Aniston',
+   *     gender: 'female',
+   *     age: 35,
+   *   })
+   *   .returning('p.id')
+   *   .executeTakeFirstOrThrow()
+   * ```
+   *
+   * The generated SQL (PostgreSQL):
+   *
+   * ```sql
+   * insert into "person" as "p" ("first_name", "last_name", "gender", "age") values ($1, $2, $3, $4) returning "p"."id"
+   * ```
    */
-  insertInto<T extends keyof DB & string>(
-    table: T,
-  ): InsertQueryBuilder<DB, T, InsertResult> {
+  insertInto<TE extends SimpleTableReference<DB>>(
+    table: TE,
+  ): InsertInto<DB, TE> {
     return new InsertQueryBuilder({
       queryId: createQueryId(),
       executor: this.#props.executor,
       queryNode: InsertQueryNode.create(
-        parseTable(table),
+        parseAliasedTable(table),
         this.#props.withNode,
       ),
-    })
+    }) as InsertInto<DB, TE>
   }
 
   /**
