@@ -352,6 +352,15 @@
     "provenAt": "2026-11-06"
   },
   {
+    "name": "HTTP Toolkit",
+    "repo": "httptoolkit/accounts",
+    "path": "api/src/user-data-facade.ts",
+    "sha": "17d0236b84085b475a93d02919b08ee7de468d50",
+    "href": "https://github.com/httptoolkit/accounts/blob/17d0236b84085b475a93d02919b08ee7de468d50/api/src/user-data-facade.ts",
+    "group": "production",
+    "provenAt": "2026-12-23"
+  },
+  {
     "name": "Immich",
     "repo": "immich-app/immich",
     "path": "server/src/repositories/asset.repository.ts",
