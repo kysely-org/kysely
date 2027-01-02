@@ -1,4 +1,6 @@
+import { AliasNode } from '../../operation-node/alias-node.js'
 import type { CreateIndexNode } from '../../operation-node/create-index-node.js'
+import type { InsertQueryNode } from '../../operation-node/insert-query-node.js'
 import { DefaultQueryCompiler } from '../../query-compiler/default-query-compiler.js'
 
 const LITERAL_ESCAPE_REGEX = /[\\']/g
@@ -60,6 +62,16 @@ export class MysqlQueryCompiler extends DefaultQueryCompiler {
     return value.replace(JSON_PATH_MEMBER_ESCAPE_REGEX, (char) =>
       char === '\\' ? '\\\\\\\\' : char === "'" ? "''" : '\\\\"',
     )
+  }
+
+  protected override visitInsertQuery(node: InsertQueryNode): void {
+    if (node.into && AliasNode.is(node.into)) {
+      throw new Error(
+        "MySQL doesn't support aliasing the target table in an insert query.",
+      )
+    }
+
+    super.visitInsertQuery(node)
   }
 
   protected override visitCreateIndex(node: CreateIndexNode): void {
