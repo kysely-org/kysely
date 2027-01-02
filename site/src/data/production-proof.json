@@ -427,6 +427,15 @@
     "provenAt": "2026-06-10"
   },
   {
+    "name": "Open Government Products",
+    "repo": "opengovsg/isomer",
+    "path": "apps/studio/src/server/modules/resource/resource.service.ts",
+    "sha": "703be0568ec099f60fade40228304a364d6b607f",
+    "href": "https://github.com/opengovsg/isomer/blob/703be0568ec099f60fade40228304a364d6b607f/apps/studio/src/server/modules/resource/resource.service.ts",
+    "group": "production",
+    "provenAt": "2026-12-25"
+  },
+  {
     "name": "Open Mercato",
     "repo": "open-mercato/open-mercato",
     "path": "packages/core/src/modules/query_index/lib/engine.ts",
