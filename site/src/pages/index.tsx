@@ -405,6 +405,7 @@ const LOGO_WITH_NAME = new Set([
   'Allure Report',
   'ArtCraft AutoCraft',
   'Capacities',
+  'CDC eCR Viewer',
   'ColorStack',
   'Craig',
   'CS Demo Manager',
