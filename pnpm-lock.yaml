@@ -430,8 +430,8 @@ importers:
         specifier: 3.7.0
         version: 3.7.0
       twoslash:
-        specifier: 0.3.9
-        version: 0.3.9(supports-color@10.2.2)(typescript@7.1.2)
+        specifier: 0.3.10
+        version: 0.3.10(supports-color@10.2.2)(typescript@7.1.2)
       typeorm:
         specifier: 1.1.4
         version: 1.1.4(better-sqlite3@13.2.0)(mysql2@3.27.0)(pg@8.23.1)(supports-color@10.2.2)
@@ -7769,13 +7769,13 @@ packages:
     resolution: {integrity: sha512-I8yFsfRzmzK0WV1pNNOA4A7y4RDfFxPRxb3t+e3ui14qSGOxGtiSP6GjeX+Y6CHb7HYaFj7ECUD7VE5kQMZWGQ==}
     engines: {node: '>=18', npm: '>=9'}
 
-  twoslash-protocol@0.3.9:
-    resolution: {integrity: sha512-9/iwp+CXOnjFMPQuPL5PkuRbZnDoNpBvtJCLs9t8kDYkL3YHujbvnHfZA1i5fApDftVEdBw+T/4F+dH5kIzpYQ==}
+  twoslash-protocol@0.3.10:
+    resolution: {integrity: sha512-kf6RxFndjNn/c6nTsvlb2S/1u9I1CbNaMBdGitxuxuH0eiMxbKXjfr+OTxV5RYtXHfsd3btz03jD7HjqSYarew==}
 
-  twoslash@0.3.9:
-    resolution: {integrity: sha512-rDclk+OtzuTX+tnea7DYLCkqGQ3eP0IyfD+kzUJ7t46X/NzlaxwrhecmEBNuSCuEn3V+n1PhcjUUQQ7gUJzX5Q==}
+  twoslash@0.3.10:
+    resolution: {integrity: sha512-I+aVlvFe9WmiJnO19OIJ//1siPGUaepNZ896J6MfyradFU+BEiKTrdAt3R76w9kMb6M6FYqfGY88toegz/mtog==}
     peerDependencies:
-      typescript: ^5.5.0 || ^6.0.0
+      typescript: ^5.5.0 || ^6.0.0 || ^7.0.0
 
   type-detect@4.0.8:
     resolution: {integrity: sha512-0fr/mIH1dlO+x7TlcMy+bIDqKPsw/70tVyeHW787goQjhmqaZe10uwLujubK9q9Lg6Fiho1KUKDYz0Z7k7g5/g==}
@@ -11710,7 +11710,7 @@ snapshots:
     dependencies:
       '@shikijs/core': 4.7.0
       '@shikijs/types': 4.7.0
-      twoslash: 0.3.9(supports-color@10.2.2)(typescript@7.1.2)
+      twoslash: 0.3.10(supports-color@10.2.2)(typescript@7.1.2)
       typescript: 7.1.2
     transitivePeerDependencies:
       - supports-color
@@ -17345,12 +17345,12 @@ snapshots:
     dependencies:
       '@mixmark-io/domino': 2.2.0
 
-  twoslash-protocol@0.3.9: {}
+  twoslash-protocol@0.3.10: {}
 
-  twoslash@0.3.9(supports-color@10.2.2)(typescript@7.1.2):
+  twoslash@0.3.10(supports-color@10.2.2)(typescript@7.1.2):
     dependencies:
       '@typescript/vfs': 1.6.6(supports-color@10.2.2)(typescript@7.1.2)
-      twoslash-protocol: 0.3.9
+      twoslash-protocol: 0.3.10
       typescript: 7.1.2
     transitivePeerDependencies:
       - supports-color
